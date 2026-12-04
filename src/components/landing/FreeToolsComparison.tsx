@@ -55,7 +55,7 @@ function Mark({ value }: { value: Cell }): ReactNode {
 
 export function FreeToolsComparison() {
   return (
-    <section aria-labelledby="tools-title" className="pt-20 md:pt-28">
+    <section aria-labelledby="tools-title" className="pt-16 md:pt-20">
       <Container>
         <SectionHeading
           id="tools-title"

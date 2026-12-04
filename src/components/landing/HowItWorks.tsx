@@ -253,7 +253,7 @@ const COPY: Record<StepSlug, { body: ReactNode; fragment: ReactNode }> = {
 
 export function HowItWorks() {
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-14 border-y border-rule py-20 md:py-28">
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-14 border-y border-rule py-16 md:py-20">
       <Container>
         <SectionHeading
           id="how-title"
@@ -269,7 +269,7 @@ export function HowItWorks() {
           {STEPS.map((s, i) => (
             <li
               key={s.slug}
-              className="grid gap-5 border-t border-rule py-8 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-12 md:py-9"
+              className="grid gap-5 border-t border-rule py-8 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-12 md:gap-12 md:py-9 md:last:pb-0"
             >
               <div className="md:col-span-5">
                 <div className="flex items-baseline gap-3">

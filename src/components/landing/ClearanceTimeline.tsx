@@ -31,7 +31,7 @@ const bswSince = new Date(`${bswFacts.mandatoryFrom}T00:00:00Z`).toLocaleDateStr
 
 export function ClearanceTimeline() {
   return (
-    <section aria-labelledby="problem-title" className="scroll-mt-14 pt-12 pb-20 md:pt-16 md:pb-28">
+    <section aria-labelledby="problem-title" className="scroll-mt-14 pt-12 pb-16 md:pt-16 md:pb-20">
       <Container>
         <SectionHeading
           id="problem-title"
