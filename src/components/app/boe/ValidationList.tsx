@@ -26,8 +26,8 @@ function CheckRow({ c }: { c: CheckView }) {
   const k = KIND[c.kind];
   const anchorLine = c.lines.length > 0 ? c.lines[0] : undefined;
   return (
-    <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 py-3">
-      <k.Icon className={cx("mt-0.5 size-[18px]", k.icon)} strokeWidth={1.5} aria-hidden="true" />
+    <li className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3 py-3">
+      <k.Icon className={cx("mt-0.5 size-4", k.icon)} strokeWidth={1.5} aria-hidden="true" />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="font-medium text-ink">{c.title}</span>
@@ -43,7 +43,7 @@ function CheckRow({ c }: { c: CheckView }) {
             <a
               key={b}
               href={`#${boxAnchor(b, anchorLine)}`}
-              className="text-form-ink underline decoration-form/40 hover:decoration-form"
+              className="text-ink underline decoration-rule-strong hover:decoration-ink"
             >
               Box {b}
             </a>
@@ -54,7 +54,7 @@ function CheckRow({ c }: { c: CheckView }) {
               href={c.source}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-form-ink underline decoration-form/40 hover:decoration-form"
+              className="text-ink underline decoration-rule-strong hover:decoration-ink"
             >
               {sourceLabel(c.source)}
               <span className="sr-only"> (opens in a new tab)</span>
@@ -65,7 +65,7 @@ function CheckRow({ c }: { c: CheckView }) {
           <p className="mt-1">
             <Link
               href={c.fix.href}
-              className="inline-flex h-9 items-center rounded-control border border-rule-strong bg-card px-3.5 text-sm font-medium text-ink transition-[border-color,color] duration-150 ease-form hover:border-form/50 hover:text-form-ink"
+              className="inline-flex h-11 items-center rounded-control border border-rule-strong bg-card px-3.5 text-sm font-medium text-ink sm:h-9 transition-[border-color,color] duration-150 ease-form hover:border-form/50 hover:text-form-ink"
             >
               {c.fix.label}
             </Link>
@@ -76,7 +76,7 @@ function CheckRow({ c }: { c: CheckView }) {
   );
 }
 
-/** "1 fail · 1 to confirm · 2 warnings · 5 pass" */
+/** "1 fail · 1 to confirm · 2 warnings · 5 pass" (the landing's step 6 uses the same words) */
 export function checkTally(checks: CheckView[]): string {
   const n = (k: CheckKind) => checks.filter((c) => c.kind === k).length;
   return [
@@ -103,7 +103,7 @@ export function CheckLine({ c }: { c: CheckView }) {
           <a
             key={b}
             href={`#${boxAnchor(b, anchorLine)}`}
-            className="text-xs text-form-ink underline decoration-form/40 hover:decoration-form"
+            className="text-xs text-ink underline decoration-rule-strong hover:decoration-ink"
           >
             Box {b}
           </a>
@@ -116,9 +116,9 @@ export function CheckLine({ c }: { c: CheckView }) {
 /** The checks run on the draft before filing, failures first. */
 export function ValidationList({ checks, titleId }: { checks: CheckView[]; titleId: string }) {
   return (
-    <section id={CHECKS_ANCHOR} aria-labelledby={titleId} className="flex scroll-mt-28 flex-col gap-1 print:hidden">
+    <section id={CHECKS_ANCHOR} aria-labelledby={titleId} className="flex scroll-mt-4 flex-col gap-1 print:hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={titleId} className="text-lg font-semibold [font-stretch:112%]">
+        <h2 id={titleId} className="text-lg display-soft">
           Checks before filing
         </h2>
         <p className="text-sm text-ink-2">{checkTally(checks)}</p>

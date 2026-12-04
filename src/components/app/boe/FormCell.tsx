@@ -32,7 +32,7 @@ export function FormCell({ box, label, printed = true, na, id, className, note, 
     <div
       id={id}
       className={cx(
-        "min-w-0 scroll-mt-28 border-r border-b border-form/30 p-2 transition-[background-color] duration-300 ease-form target:bg-form-tint",
+        "min-w-0 scroll-mt-4 border-r border-b border-form/30 p-2 transition-[background-color] duration-300 ease-form target:bg-form-tint",
         na ? "bg-raised/70" : tint === "carbon" ? "bg-carbon-tint/50" : "bg-card",
         className,
       )}

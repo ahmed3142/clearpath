@@ -17,11 +17,16 @@ export default function DeclarationLayout({ children }: LayoutProps<"/app/declar
             <StepNav />
           </div>
         </div>
-        <main id="main" className="min-w-0 rounded-panel border border-rule bg-card p-4 sm:p-6">
+        <main id="main" className="min-w-0 rounded-panel border border-rule bg-card p-4 sm:p-6 lg:self-start">
           {children}
         </main>
         <aside className="hidden lg:block" aria-label="Declaration draft">
-          <div className="sticky top-[72px] max-h-[calc(100dvh-88px)] overflow-y-auto pr-1">
+          <div
+            role="region"
+            aria-label="Bill of Entry draft, scrolls"
+            tabIndex={0}
+            className="sticky top-[72px] max-h-[calc(100dvh-88px)] overflow-y-auto pr-1"
+          >
             <DeclarationRail />
           </div>
         </aside>

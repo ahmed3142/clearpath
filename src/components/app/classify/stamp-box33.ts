@@ -99,9 +99,10 @@ export function pressBox33Stamp(): void {
       const mark = cell.querySelector<HTMLElement>(":scope > div:first-child > :last-child");
       if (mark) press(mark, 140);
       if (typeof cell.animate === "function") {
-        // The cell takes the impression: its rule darkens to form green and settles back.
-        const rest = getComputedStyle(cell).borderColor;
-        cell.animate([{ borderColor: formColor(rest) }, { borderColor: rest }], {
+        // The cell takes the impression: a form-green rule inside its edge, settling back.
+        // (The rail's cells draw no border of their own; the hairlines are the grid gap.)
+        const form = formColor("#0e6b4f");
+        cell.animate([{ boxShadow: `inset 0 0 0 1px ${form}` }, { boxShadow: "inset 0 0 0 1px transparent" }], {
           duration: 520,
           delay: 300,
           easing: EASE,

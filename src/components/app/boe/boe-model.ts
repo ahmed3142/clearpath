@@ -3,7 +3,8 @@
 //   - Box 33 follows the agent's confirmed pick (resolveHs), never the module's preset;
 //   - Box 47 follows that pick: verbatim from sadBoxes at the preset code, otherwise the
 //     module's own dutyFor() stack for the picked candidate;
-//   - the BTRC and LED checks follow permitAction and hsPick.
+//   - the BTRC and LED checks follow permitAction and hsPick ("applied" in the store is the
+//     demo's "NOC received" action).
 
 import {
   allHsConfirmed,
@@ -182,12 +183,17 @@ function ledCheck(v: ValidationCheck, hsPick: HsPick): CheckView {
       blocking: true,
     };
   }
-  if (res.code === cls.confirmedCode) return fromData(v);
+  // The C&F agent is the user here; on screen "the agent" would read as an AI agent.
+  const title = "Low-confidence HS line confirmed by you";
+  if (res.code === cls.confirmedCode) {
+    return { ...fromData(v), title, detail: v.detail.replace("The agent confirmed", "You confirmed") };
+  }
   const delta = res.candidate.deltaVsConfirmedBdt;
   const preset = cls.candidates.find((c) => c.code === cls.confirmedCode);
   return {
     ...fromData(v),
-    detail: `${line.shortName} came in at ${conf} confidence. The agent confirmed ${res.code} (TTI ${pct(res.candidate.ttiPct)}).${
+    title,
+    detail: `${line.shortName} came in at ${conf} confidence. You confirmed ${res.code} (TTI ${pct(res.candidate.ttiPct)}).${
       delta > 0 && preset ? ` That is ${bdt(delta)} more tax than ${preset.code} (TTI ${pct(preset.ttiPct)}).` : ""
     }`,
   };
@@ -215,8 +221,8 @@ function btrcCheck(v: ValidationCheck, permitAction: PermitActions): CheckView {
     ...fromData(v),
     kind: stillToCheck ? "warn" : "pass",
     blocking: false,
-    title: "BTRC import NOC for Wi-Fi routers marked as applied",
-    detail: `Marked as applied on BSW in this demo. Customs takes the NOC through BSW, so file once BTRC issues it.${
+    title: "BTRC import NOC for Wi-Fi routers marked as received",
+    detail: `Marked as received in this demo. Customs takes the NOC through BSW: key its number into Box 44 before you file.${
       stillToCheck ? " The earbuds and smartwatches may need the same NOC: confirm." : ""
     }`,
   };

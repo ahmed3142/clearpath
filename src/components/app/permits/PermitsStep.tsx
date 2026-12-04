@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
 import { blockingPermits, permitName, permitsToCheck } from "@/lib/declaration";
 import { bswFacts, lineItems, permits, type PermitCheck } from "@/lib/sample-data";
@@ -11,12 +12,13 @@ import { PermitRow } from "./PermitRow";
 import { andList, lineNamesForSentence, longDate, permitTone, sortedPermits, type PermitTone } from "./permit-view";
 import { sourceLabel } from "./source-label";
 
-// Who the checks are against, in data order: "BTRC, BSTI, CCI&E and the LC-opening bank".
+// Who the checks are against, in data order: "BTRC, BSTI, CCI&E and the L/C-opening bank".
+// The UI spells the document "L/C" throughout, as the invoice prints it.
 const agencies = Array.from(
   new Set(
     permits
       .filter((p) => p.status !== "not required")
-      .map((p) => (p.agencyShort === "Bank" ? `the ${p.agencyFull}` : p.agencyShort)),
+      .map((p) => (p.agencyShort === "Bank" ? "the L/C-opening bank" : p.agencyShort)),
   ),
 );
 
@@ -35,7 +37,7 @@ function ledeStatus(blocking: PermitCheck[], toCheck: PermitCheck[]): string {
     return `${permitFor(blocking[0])} is missing, and the shipment will stall at customs without it.`;
   }
   if (toCheck.length > 0) {
-    return `Nothing blocks the shipment now. The ${andList(toCheck.map(permitFor))} still ${
+    return `No permit blocks the Bill of Entry. The ${andList(toCheck.map(permitFor))} still ${
       toCheck.length === 1 ? "needs" : "need"
     } your confirmation.`;
   }
@@ -44,7 +46,7 @@ function ledeStatus(blocking: PermitCheck[], toCheck: PermitCheck[]): string {
 
 /** Step 5: which Bangladesh Single Window permits the goods need, and which one will stall the shipment. */
 export function PermitsStep() {
-  const { permitAction, hsPick, done, markApplied, markDone } = useDemo();
+  const { permitAction, hsPick, done, explain, markApplied, markDone } = useDemo();
   const [announcement, setAnnouncement] = useState("");
   const headings = useRef(new Map<string, HTMLHeadingElement>());
   const focusAfterApply = useRef<string | null>(null);
@@ -60,7 +62,7 @@ export function PermitsStep() {
     if (blocking.length === 0 && !done.permits) markDone("permits");
   }, [blocking.length, done.permits, markDone]);
 
-  // After "Mark as applied" the button is gone, so move focus to that row's heading.
+  // After "Mark NOC as received" the button is gone, so move focus to that row's heading.
   useEffect(() => {
     const id = focusAfterApply.current;
     if (!id) return;
@@ -79,13 +81,13 @@ export function PermitsStep() {
       return;
     }
     const stillBlocking = blockingPermits({ ...permitAction, [id]: "applied" }).length > 0;
-    setAnnouncement(`${permitFor(p)} marked as applied.${stillBlocking ? "" : " Nothing blocks the Bill of Entry now."}`);
+    setAnnouncement(`${permitFor(p)} marked as received.${stillBlocking ? "" : " No permit blocks the Bill of Entry now."}`);
   }
 
   const summary = [
     tally("blocking") ? `${tally("blocking")} missing` : null,
     tally("confirm") ? `${tally("confirm")} to confirm` : null,
-    tally("applied") ? `${tally("applied")} applied` : null,
+    tally("applied") ? `${tally("applied")} received` : null,
     tally("checked") ? `${tally("checked")} checked` : null,
     tally("on-file") ? `${tally("on-file")} on file` : null,
   ].filter(Boolean);
@@ -94,14 +96,14 @@ export function PermitsStep() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <h1 className="text-[28px] display sm:text-[32px]">
-          Bangladesh Single Window check{" "}
+          {stepBySlug("permits").label}{" "}
           <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
             {stepBySlug("permits").labelBn}
           </span>
         </h1>
         <p className="max-w-[64ch] text-ink-2">
-          {plural(permits.length, "check", "checks")} on the {lineItems.length} invoice lines, across {andList(agencies)}.{" "}
-          {ledeStatus(blocking, toCheck)}
+          Bangladesh Single Window (BSW): {plural(permits.length, "check", "checks")} on the {lineItems.length} invoice
+          lines, across {andList(agencies)}. {ledeStatus(blocking, toCheck)}
         </p>
         <p className="max-w-[64ch] text-sm text-ink-2">
           Since {longDate(bswFacts.mandatoryFrom)}, permits from {bswFacts.organisations} organisations must be submitted
@@ -110,7 +112,7 @@ export function PermitsStep() {
             href={bswFacts.sources[0]}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-form-ink underline decoration-form/40 hover:decoration-form"
+            className="text-ink underline decoration-rule-strong hover:decoration-ink"
           >
             {sourceLabel(bswFacts.sources[0])}
             <span className="sr-only"> (opens in a new tab)</span>
@@ -120,7 +122,7 @@ export function PermitsStep() {
 
       <section aria-labelledby="permit-list-title" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="permit-list-title" className="text-lg font-semibold [font-stretch:112%]">
+          <h2 id="permit-list-title" className="text-lg display-soft">
             Permit checks
           </h2>
           <p className="text-sm text-ink-2">{summary.join(" · ")}</p>
@@ -132,6 +134,7 @@ export function PermitsStep() {
               permit={p}
               tone={permitTone(p, permitAction[p.id])}
               hsPick={hsPick}
+              explain={explain}
               onApply={() => apply(p.id)}
               headingRef={(el) => {
                 if (el) headings.current.set(p.id, el);
@@ -145,16 +148,16 @@ export function PermitsStep() {
         </p>
       </section>
 
-      <div className="flex flex-col gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-[52ch] text-sm text-ink-2">
-          {blocking.length > 0
-            ? `The Bill of Entry stays blocked until the ${permitName(blocking[0])} is marked as applied.`
-            : "No permit blocks the Bill of Entry."}
-        </p>
+      <div className={STEP_BAR}>
         <Button href={next.href} variant={blocking.length > 0 ? "secondary" : "primary"}>
-          Next: {next.label}
+          Draft the {next.label}
           <ArrowRight aria-hidden="true" />
         </Button>
+        <p className="max-w-[52ch] text-sm text-ink-2">
+          {blocking.length > 0
+            ? `The Bill of Entry stays blocked until the ${permitName(blocking[0])} is on file`
+            : "No permit blocks the Bill of Entry"}
+        </p>
       </div>
     </div>
   );

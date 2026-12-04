@@ -31,6 +31,8 @@ export type DemoApi = DemoState & {
   markApplied(id: string): void;
   setExplain(v: boolean): void;
   reset(): void;
+  /** Put back a state taken before "Reset demo" (the header's Undo). */
+  restore(s: DemoState): void;
 };
 
 function emptyDone(): Record<StepSlug, boolean> {
@@ -138,6 +140,10 @@ const actions = {
   reset() {
     load();
     write(INITIAL);
+  },
+  restore(s: DemoState) {
+    load();
+    write(parse(JSON.stringify(s)));
   },
 };
 

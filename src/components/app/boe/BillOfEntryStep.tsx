@@ -10,7 +10,8 @@ import { useDemo } from "@/lib/demo-store";
 import { blockingPermits, permitName } from "@/lib/declaration";
 import { consignment, lineItems } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
-import { asycudaText, checkViews, itemViews } from "./boe-model";
+import { bdt } from "@/lib/format";
+import { asycudaText, checkViews, declarationTotal, itemViews, sadAmount } from "./boe-model";
 import { SadSheet } from "./SadSheet";
 import { CHECKS_ANCHOR, CheckLine, checkTally, ValidationList } from "./ValidationList";
 
@@ -47,6 +48,7 @@ export function BillOfEntryStep() {
   const resetTimer = useRef<number | undefined>(undefined);
 
   const items = itemViews(hsPick);
+  const totalTax = declarationTotal(items);
   const checks = checkViews(hsPick, permitAction);
   const blockers = checks.filter((c) => c.blocking);
   const ready = blockers.length === 0;
@@ -91,7 +93,7 @@ export function BillOfEntryStep() {
         <div className="flex flex-wrap items-center gap-3">
           <Button variant={ready ? "primary" : "secondary"} onClick={onCopy}>
             <Copy aria-hidden="true" />
-            Copy for ASYCUDA
+            Copy box values
           </Button>
           <Button variant="secondary" onClick={() => window.print()}>
             <Printer aria-hidden="true" />
@@ -109,7 +111,7 @@ export function BillOfEntryStep() {
             {copy === "copied" ? (
               <>
                 <Check className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                Copied
+                Copied as plain text, box by box
               </>
             ) : copy === "failed" ? (
               "Copy failed. Your browser blocked the clipboard"
@@ -123,7 +125,7 @@ export function BillOfEntryStep() {
         <div className="flex flex-col overflow-hidden rounded-card border border-rule">
           {ready ? (
             <div className="flex items-start gap-3 bg-card px-4 py-4 sm:px-5">
-              <CircleCheck className="mt-0.5 size-[18px] shrink-0 text-form" strokeWidth={1.5} aria-hidden="true" />
+              <CircleCheck className="mt-0.5 size-4 shrink-0 text-form" strokeWidth={1.5} aria-hidden="true" />
               <p className="text-sm text-ink-2">
                 <span className="font-medium text-ink">Ready to file. No check fails and every HS code is confirmed.</span>{" "}
                 Key the boxes into ASYCUDA World, or print the draft for the file.
@@ -185,7 +187,7 @@ export function BillOfEntryStep() {
             <span className="text-ink-2">{checkTally(checks)}</span>
             <a
               href={`#${CHECKS_ANCHOR}`}
-              className="inline-flex items-center gap-1 font-medium text-form-ink underline decoration-form/40 hover:decoration-form [&_svg]:size-4"
+              className="inline-flex items-center gap-1 font-medium text-ink underline decoration-rule-strong hover:decoration-ink [&_svg]:size-4"
             >
               See all {checks.length} checks
               <ArrowDown strokeWidth={1.5} aria-hidden="true" />
@@ -196,11 +198,12 @@ export function BillOfEntryStep() {
 
       <section aria-labelledby="boe-form-title" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1 print:hidden">
-          <h2 id="boe-form-title" className="text-lg font-semibold [font-stretch:112%]">
+          <h2 id="boe-form-title" className="text-lg display-soft">
             Draft form
           </h2>
           <p className="max-w-[64ch] text-sm text-ink-2">
-            Laid out like NBR&apos;s printed SAD. Values are written the way you key them into ASYCUDA World.
+            Laid out like NBR&apos;s printed SAD. Values are written the way you key them into ASYCUDA World, so
+            amounts in the form read {sadAmount(totalTax)}; elsewhere ClearPath writes {bdt(totalTax)}.
             <span className="sm:hidden"> The form scrolls sideways.</span>
           </p>
         </div>
@@ -210,7 +213,12 @@ export function BillOfEntryStep() {
           tabIndex={0}
           className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0"
         >
-          <SadSheet items={items} ready={ready} explain={explain} />
+          <SadSheet
+            items={items}
+            ready={ready}
+            explain={explain}
+            permitBlock={permitBlock ? permitName(permitBlock) : undefined}
+          />
         </div>
       </section>
 
@@ -219,7 +227,7 @@ export function BillOfEntryStep() {
       <div className="flex flex-col gap-3 border-t border-rule pt-5 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <Link
           href={prev.href}
-          className="inline-flex h-9 items-center gap-2 self-start rounded-control px-2 text-sm font-medium text-ink-2 transition-[background-color,color] duration-150 ease-form hover:bg-raised hover:text-ink [&_svg]:size-4"
+          className="inline-flex h-11 items-center gap-2 self-start rounded-control px-2 text-sm font-medium text-ink-2 sm:h-9 transition-[background-color,color] duration-150 ease-form hover:bg-raised hover:text-ink [&_svg]:size-4"
         >
           <ArrowLeft strokeWidth={1.5} aria-hidden="true" />
           Back: {prev.label}

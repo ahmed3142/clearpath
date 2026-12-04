@@ -1,21 +1,55 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { RotateCcw } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { RotateCcw, Undo2 } from "lucide-react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { SampleNote } from "@/components/ui/SampleNote";
-import { useDemo } from "@/lib/demo-store";
+import { useDemo, type DemoState } from "@/lib/demo-store";
+import { STEPS } from "@/lib/steps";
 import { cx } from "@/lib/cx";
+
+/** How long "Undo reset" stays offered after Reset demo. */
+const UNDO_MS = 8000;
+
+const control =
+  "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-control px-2 text-sm font-medium whitespace-nowrap text-ink-2 transition-colors duration-150 ease-form hover:bg-raised hover:text-ink sm:h-9 sm:min-w-9 sm:px-2.5";
 
 /** App shell header: wordmark, Declarations nav, Explain terms, Reset demo, sample-data marker. */
 export function AppHeader() {
   const pathname = usePathname() ?? "";
-  const { explain, setExplain, reset } = useDemo();
+  const router = useRouter();
+  const { done, hsPick, permitAction, explain, setExplain, reset, restore } = useDemo();
   const onQueue = pathname.replace(/\/$/, "") === "/app";
+  // A reset can be taken back for a few seconds: one stray click should not cost a judge the walk.
+  const [undo, setUndo] = useState<{ state: DemoState; path: string } | null>(null);
+  const undoTimer = useRef<number | undefined>(undefined);
+  const undoRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => () => window.clearTimeout(undoTimer.current), []);
+
+  function onReset() {
+    const snapshot = { state: { done, hsPick, permitAction, explain }, path: pathname };
+    reset();
+    // Reset starts the walk again from the first step.
+    if (pathname.startsWith("/app/declaration")) router.push(STEPS[0].href);
+    setUndo(snapshot);
+    window.clearTimeout(undoTimer.current);
+    undoTimer.current = window.setTimeout(() => setUndo(null), UNDO_MS);
+    requestAnimationFrame(() => undoRef.current?.focus());
+  }
+
+  function onUndo() {
+    if (!undo) return;
+    window.clearTimeout(undoTimer.current);
+    restore(undo.state);
+    if (undo.path !== pathname) router.push(undo.path);
+    setUndo(null);
+  }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
+    <header data-app-header="" className="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-2 px-4 sm:gap-6 sm:px-6">
         <Wordmark />
         <nav aria-label="App">
@@ -23,7 +57,7 @@ export function AppHeader() {
             href="/app/"
             aria-current={onQueue ? "page" : undefined}
             className={cx(
-              "inline-flex h-9 items-center rounded-control px-2 text-sm font-medium whitespace-nowrap transition-colors sm:px-3 duration-150 ease-form",
+              "inline-flex h-11 items-center rounded-control px-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-form sm:h-9 sm:px-3",
               onQueue ? "bg-raised text-ink" : "text-ink-2 hover:bg-raised hover:text-ink",
             )}
           >
@@ -41,7 +75,7 @@ export function AppHeader() {
             role="switch"
             aria-checked={explain}
             onClick={() => setExplain(!explain)}
-            className="inline-flex h-9 items-center gap-2 rounded-control px-2 text-sm font-medium whitespace-nowrap text-ink-2 sm:px-2.5 transition-colors duration-150 ease-form hover:bg-raised hover:text-ink"
+            className={cx(control, "gap-2")}
           >
             <span
               aria-hidden="true"
@@ -52,7 +86,7 @@ export function AppHeader() {
             >
               <span
                 className={cx(
-                  "absolute top-[2px] size-3 rounded-full transition-transform duration-150 ease-form",
+                  "absolute top-[2px] left-0 size-3 rounded-full transition-transform duration-150 ease-form",
                   explain ? "translate-x-[14px] bg-white" : "translate-x-[2px] bg-ink-3",
                 )}
               />
@@ -62,15 +96,22 @@ export function AppHeader() {
             </span>
             <span className="sr-only sm:not-sr-only">Explain terms</span>
           </button>
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-control px-2 text-sm font-medium whitespace-nowrap text-ink-2 sm:px-2.5 transition-colors duration-150 ease-form hover:bg-raised hover:text-ink"
-          >
-            <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden="true" />
-            <span className="hidden sm:inline">Reset demo</span>
-            <span className="sr-only sm:hidden">Reset demo</span>
-          </button>
+          {undo ? (
+            <button ref={undoRef} type="button" onClick={onUndo} className={cx(control, "text-ink")}>
+              <Undo2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
+              <span className="hidden sm:inline">Undo reset</span>
+              <span className="sr-only sm:hidden">Undo reset</span>
+            </button>
+          ) : (
+            <button type="button" onClick={onReset} className={control}>
+              <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden="true" />
+              <span className="hidden sm:inline">Reset demo</span>
+              <span className="sr-only sm:hidden">Reset demo</span>
+            </button>
+          )}
+          <p className="sr-only" aria-live="polite">
+            {undo ? "Demo reset. Undo is available for a few seconds." : ""}
+          </p>
         </div>
       </div>
       <SampleNote className="border-t border-rule px-4 py-1.5 sm:px-6 lg:hidden" />

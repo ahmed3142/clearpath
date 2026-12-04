@@ -8,7 +8,7 @@ import type { PermitAction } from "@/lib/demo-store";
 /**
  * blocking: missing and required, the one shipment-stalling block (stamp red)
  * confirm:  the source is uncertain ("check"), the agent confirms (carbon)
- * applied:  a missing permit the agent marked as applied on BSW in this demo
+ * applied:  a missing permit the agent marked as received in this demo ("NOC received")
  * checked:  a "no permit found" check the agent confirmed (neutral; the store records it as "applied")
  * on-file:  already held (neutral)
  * none:     nothing to apply for
@@ -29,7 +29,7 @@ const toneOrder: Record<PermitTone, number> = { blocking: 0, confirm: 1, applied
 
 /**
  * Blocking first, then what needs confirming, then what is on file; stable within a tone.
- * Ordered by each check's starting tone, so marking one as applied changes the row in place
+ * Ordered by each check's starting tone, so marking one as received changes the row in place
  * instead of moving it out from under the user's focus.
  */
 export const sortedPermits: PermitCheck[] = permits

@@ -21,7 +21,8 @@ type SadCellProps = {
 const stateClass: Record<SadCellState, string> = {
   empty: "border-rule bg-card",
   filled: "border-rule bg-card",
-  stamped: "border-form/40 bg-form-tint/60",
+  // Opaque tint: the rail draws its hairlines from the grid gap behind the cells.
+  stamped: "border-form/40 bg-form-tint",
   blocked: "border-stamp/50 bg-stamp-tint",
 };
 

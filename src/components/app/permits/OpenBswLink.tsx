@@ -15,7 +15,7 @@ export function OpenBswLink({ className }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={cx(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-control border border-rule-strong bg-card px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-[border-color,color] duration-150 ease-form hover:border-form/50 hover:text-form-ink",
+        "inline-flex h-11 items-center justify-center gap-2 rounded-control border border-rule-strong bg-card px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-[border-color,color] duration-150 ease-form hover:border-form/50 hover:text-form-ink sm:h-9",
         className,
       )}
     >

@@ -14,8 +14,10 @@ type PermitRowProps = {
   permit: PermitCheck;
   tone: PermitTone;
   hsPick: Record<string, string>;
+  /** Show the agency's full name (Explain terms). */
+  explain: boolean;
   onApply: () => void;
-  /** Focus lands on the heading after "Mark as applied" removes the button. */
+  /** Focus lands on the heading after "Mark NOC as received" removes the button. */
   headingRef?: Ref<HTMLHeadingElement>;
 };
 
@@ -55,10 +57,11 @@ function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
         </p>
       );
     case "applied":
+      // Applying for a NOC is not holding one: the demo's action records that it arrived.
       return (
         <p className="flex flex-col items-start gap-2 sm:items-end">
-          <Stamp tone="form" size="sm" text="Applied" />
-          <span className="text-sm text-ink-2">Marked as applied on BSW</span>
+          <Stamp tone="form" size="sm" text={permit.document.startsWith("NOC") ? "NOC received" : "Received"} />
+          <span className="text-sm text-ink-2">Marked as received in this demo</span>
         </p>
       );
     case "checked":
@@ -84,7 +87,7 @@ function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
 }
 
 /** One BSW / agency check: who issues it, what the document is, which lines trigger it, the rule and its sources. */
-export function PermitRow({ permit, tone, hsPick, onApply, headingRef }: PermitRowProps) {
+export function PermitRow({ permit, tone, hsPick, explain, onApply, headingRef }: PermitRowProps) {
   const headingId = useId();
   const lines = triggerLines(permit, hsPick);
   const ref = tone === "on-file" ? onFileReference(permit) : undefined;
@@ -93,8 +96,8 @@ export function PermitRow({ permit, tone, hsPick, onApply, headingRef }: PermitR
   const canCheck = tone === "confirm" && permit.status !== "missing";
 
   return (
-    <li className={cx("px-4 py-5 transition-[background-color] duration-200 ease-form sm:px-5", rowTone[tone])}>
-      <article aria-labelledby={headingId} className="grid gap-x-6 gap-y-3 sm:grid-cols-[136px_minmax(0,1fr)]">
+    <li className={cx("px-4 py-5 transition-[background-color] duration-150 ease-form sm:px-5", rowTone[tone])}>
+      <article aria-labelledby={headingId} className="grid gap-x-6 gap-y-3 sm:grid-cols-[96px_minmax(0,1fr)]">
         <div className="flex flex-col-reverse gap-2 sm:col-start-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <h3
             id={headingId}
@@ -109,9 +112,13 @@ export function PermitRow({ permit, tone, hsPick, onApply, headingRef }: PermitR
           </div>
         </div>
 
+        {/* The short name only; the full agency name is a plain-language note (Explain terms). */}
         <p className="flex flex-col text-sm sm:col-start-1 sm:row-span-2 sm:row-start-1">
-          <span className="font-medium text-ink">{permit.agencyShort}</span>
-          <span className="text-ink-2">{permit.agencyFull}</span>
+          <span className="font-medium text-ink">
+            {permit.agencyShort}
+            {explain ? null : <span className="sr-only">, {permit.agencyFull}</span>}
+          </span>
+          {explain ? <span className="text-ink-2">{permit.agencyFull}</span> : null}
         </p>
 
         <div className="flex min-w-0 flex-col gap-4 sm:col-start-2">
@@ -170,7 +177,7 @@ export function PermitRow({ permit, tone, hsPick, onApply, headingRef }: PermitR
                       href={s}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-form-ink underline decoration-form/40 hover:decoration-form"
+                      className="text-ink underline decoration-rule-strong hover:decoration-ink"
                     >
                       {sourceLabel(s)}
                       <span className="sr-only"> (opens in a new tab)</span>
@@ -185,7 +192,7 @@ export function PermitRow({ permit, tone, hsPick, onApply, headingRef }: PermitR
             <div className="flex flex-wrap items-center gap-3">
               <OpenBswLink />
               <Button variant={tone === "blocking" ? "primary" : "secondary"} onClick={onApply}>
-                Mark as applied
+                {permit.document.startsWith("NOC") ? "Mark NOC as received" : "Mark permit as received"}
               </Button>
             </div>
           ) : canCheck ? (

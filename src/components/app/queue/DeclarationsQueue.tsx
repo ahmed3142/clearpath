@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { useDemo } from "@/lib/demo-store";
+import { useDemo, type DemoState } from "@/lib/demo-store";
+import { allHsConfirmed, blockingPermits, permitName } from "@/lib/declaration";
 import { count, usd } from "@/lib/format";
 import { consignment, queue, queueNotes, type QueueItem, type QueueStatus } from "@/lib/sample-data";
 import { STEPS } from "@/lib/steps";
@@ -56,6 +57,17 @@ const scrollEdges = {
   ].join(", "),
 };
 
+/**
+ * The demo row follows the walk: "Ready to file" once the draft is, otherwise the sample
+ * row's own status, or a draft waiting on the agent once the blocking permit is in.
+ */
+function demoRow(item: QueueItem, s: Pick<DemoState, "done" | "hsPick" | "permitAction">): QueueItem {
+  const block = blockingPermits(s.permitAction)[0];
+  if (block) return { ...item, status: "Needs permit", flag: item.flag ?? `${permitName(block)} missing` };
+  if (s.done["bill-of-entry"] && allHsConfirmed(s.hsPick)) return { ...item, status: "Ready to file", flag: "Checked, ready to key into ASYCUDA World" };
+  return { ...item, status: "Draft", flag: allHsConfirmed(s.hsPick) ? "BTRC NOC received" : "HS code for LED bulbs to confirm" };
+}
+
 /** Filed and assessed rows have left the agent's desk: their text steps down to ink-2. */
 const settled = (s: QueueStatus) => s === "Filed" || s === "Assessed";
 
@@ -74,7 +86,8 @@ function FreeDays({ item }: { item: QueueItem }) {
 
 export function DeclarationsQueue() {
   const router = useRouter();
-  const { done, explain } = useDemo();
+  const { done, hsPick, permitAction, explain } = useDemo();
+  const rows = queue.map((q) => (q.id === DEMO_ID ? demoRow(q, { done, hsPick, permitAction }) : q));
 
   // The demo row reopens the declaration where the visitor left it.
   const started = STEPS.some((s) => done[s.slug]);
@@ -82,7 +95,7 @@ export function DeclarationsQueue() {
   const demoHref = started ? resume.href : STEPS[0].href;
   const demoAction = started ? `Continue at ${resume.label}` : "Open";
 
-  const counts = STATUS_ORDER.map((s) => ({ status: s, n: queue.filter((q) => q.status === s).length })).filter(
+  const counts = STATUS_ORDER.map((s) => ({ status: s, n: rows.filter((q) => q.status === s).length })).filter(
     (c) => c.n > 0,
   );
 
@@ -101,9 +114,9 @@ export function DeclarationsQueue() {
             {consignment.customsOffice.name} ({consignment.customsOffice.code})
           </p>
         </div>
-        <Button href={STEPS[0].href}>
-          <Plus aria-hidden="true" />
-          New declaration
+        <Button href={demoHref}>
+          Open the demo declaration
+          <ArrowRight aria-hidden="true" />
         </Button>
       </div>
 
@@ -169,7 +182,7 @@ export function DeclarationsQueue() {
               </tr>
             </thead>
             <tbody>
-              {queue.map((item) => {
+              {rows.map((item) => {
                 const isDemo = item.id === DEMO_ID;
                 const quiet = settled(item.status);
                 return (
@@ -242,9 +255,7 @@ export function DeclarationsQueue() {
                           <ArrowRight className="size-4" strokeWidth={1.5} />
                         </span>
                       ) : (
-                        <span className="text-xs text-ink-3 opacity-0 transition-opacity duration-150 ease-form group-hover:opacity-100">
-                          Sample row
-                        </span>
+                        <span className="text-xs text-ink-3">Sample row</span>
                       )}
                     </td>
                   </tr>

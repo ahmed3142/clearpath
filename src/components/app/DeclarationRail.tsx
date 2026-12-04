@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { SadCell, type SadCellState } from "@/components/sad/SadCell";
 import { Stamp } from "@/components/sad/Stamp";
 import { useDemo, type DemoState } from "@/lib/demo-store";
@@ -16,7 +17,8 @@ import {
 } from "@/lib/declaration";
 import { bdt, count, fx, usd } from "@/lib/format";
 import { consignment, dutyTotals, hsCandidates, lineItems, sadBoxes } from "@/lib/sample-data";
-import type { StepSlug } from "@/lib/steps";
+import { BOX_LABELS } from "@/lib/sad-labels";
+import { stepBySlug, type StepSlug } from "@/lib/steps";
 import { cx } from "@/lib/cx";
 
 type RailBox = {
@@ -48,8 +50,7 @@ const countryOfExport = sadBoxes.general.find((f) => f.box === "15")?.value ?? c
 export const RAIL_BOXES: RailBox[] = [
   {
     box: 1,
-    label: "Declaration",
-    labelBn: "ঘোষণা",
+    ...BOX_LABELS[1],
     filledBy: "upload",
     explain: "The type of declaration. IM 4 means a commercial import for home use.",
     value: () => (
@@ -61,16 +62,14 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 2,
-    label: "Consignor/Exporter",
-    labelBn: "রপ্তানিকারক",
+    ...BOX_LABELS[2],
     filledBy: "upload",
     explain: "The supplier who sold and shipped the goods.",
     value: () => consignment.exporter.name,
   },
   {
     box: 8,
-    label: "Consignee/Importer",
-    labelBn: "আমদানিকারক",
+    ...BOX_LABELS[8],
     filledBy: "upload",
     explain: "The importer in Bangladesh, with its VAT Business Identification Number (BIN).",
     value: () => (
@@ -82,8 +81,7 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 14,
-    label: "Declarant/Agent",
-    labelBn: "ঘোষণাকারী",
+    ...BOX_LABELS[14],
     filledBy: "upload",
     explain: "The licensed C&F agent filing the declaration, with their Agent Identification Number (AIN).",
     value: () => (
@@ -95,16 +93,14 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 15,
-    label: "Country of export",
-    labelBn: "রপ্তানির দেশ",
+    ...BOX_LABELS[15],
     filledBy: "upload",
     explain: "Where the goods were shipped from.",
     value: () => `${countryOfExport} (${consignment.exporter.country})`,
   },
   {
     box: 22,
-    label: "Cur. Total Invoice Value",
-    labelBn: "মোট চালান মূল্য",
+    ...BOX_LABELS[22],
     filledBy: "upload",
     explain: "The invoice total in the invoice currency.",
     value: () => (
@@ -118,8 +114,7 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 23,
-    label: "Exch. rate",
-    labelBn: "বিনিময় হার",
+    ...BOX_LABELS[23],
     filledBy: "upload",
     explain: "Taka per US dollar used to value the goods. Illustrative rate in this sample.",
     value: () => (
@@ -131,8 +126,7 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 31,
-    label: "Packages and description of goods",
-    labelBn: "পণ্যের বিবরণ",
+    ...BOX_LABELS[31],
     filledBy: "extract",
     explain: "What is in the shipment and how it is packed, one item block per invoice line.",
     value: () => (
@@ -144,8 +138,7 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 33,
-    label: "HS Code",
-    labelBn: "এইচএস কোড",
+    ...BOX_LABELS[33],
     filledBy: "classify",
     explain: "The 8-digit customs code for each item. It decides the duty rate and which permits apply.",
     state: (s) => (allHsConfirmed(s.hsPick) ? "stamped" : "filled"),
@@ -172,8 +165,7 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 37,
-    label: "CPC",
-    labelBn: "সিপিসি",
+    ...BOX_LABELS[37],
     // Consignment-level data, so it fills with the other extracted values (controller ruling).
     filledBy: "extract",
     explain:
@@ -182,8 +174,7 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 42,
-    label: "Item price",
-    labelBn: "পণ্যের মূল্য",
+    ...BOX_LABELS[42],
     filledBy: "extract",
     explain: "The price of each item including its share of freight and insurance, added up here.",
     value: () => (
@@ -195,8 +186,7 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 46,
-    label: "Item Assessable value",
-    labelBn: "শুল্কায়নযোগ্য মূল্য",
+    ...BOX_LABELS[46],
     filledBy: "duty",
     explain: "The value customs taxes: cost, insurance and freight plus a 1% landing charge, in taka.",
     value: () => (
@@ -208,17 +198,16 @@ export const RAIL_BOXES: RailBox[] = [
   },
   {
     box: 47,
-    label: "Calculation of taxes",
-    labelBn: "করের হিসাব",
+    ...BOX_LABELS[47],
     filledBy: "duty",
-    explain: "All import taxes together: CD, RD, SD, VAT, AIT and AT.",
+    explain: "All import taxes together: CD, RD, SD, VAT, AT and AIT.",
     value: (s) => {
       const { totalTax, provisional } = consignmentTax(s.hsPick);
       if (!provisional) {
         return (
           <>
             {bdt(totalTax)}
-            <Sub>CD, RD, SD, VAT, AIT, AT</Sub>
+            <Sub>CD, RD, SD, VAT, AT, AIT</Sub>
           </>
         );
       }
@@ -235,21 +224,35 @@ export const RAIL_BOXES: RailBox[] = [
   },
 ];
 
-/** Live Bill of Entry draft: boxes fill as each step completes. */
-export function DeclarationRail({ className }: { className?: string }) {
+/**
+ * Live Bill of Entry draft: boxes fill as each step completes. Rendered twice: in the aside
+ * from lg ("aside") and in the bottom sheet below lg ("drawer").
+ */
+export function DeclarationRail({ className, placement = "aside" }: { className?: string; placement?: "aside" | "drawer" }) {
   const demo = useDemo();
+  const pathname = usePathname() ?? "";
   // The rail renders twice (aside and drawer), so its ids must be unique per instance.
   const titleId = useId();
   const countId = useId();
   const filled = RAIL_BOXES.filter((b) => demo.done[b.filledBy]).length;
   const blocking = blockingPermits(demo.permitAction);
   const toCheck = permitsToCheck(demo.permitAction);
-  const ready = demo.done["bill-of-entry"] && blocking.length === 0 && allHsConfirmed(demo.hsPick);
+  // Only a complete draft is stamped: every box filled, no blocking permit, every code confirmed.
+  const ready =
+    filled === RAIL_BOXES.length &&
+    demo.done["bill-of-entry"] &&
+    blocking.length === 0 &&
+    allHsConfirmed(demo.hsPick);
+  // On the Bill of Entry step the sheet beside the aside carries the same stamp; print it once.
+  const onBoe = pathname.replace(/\/+$/, "") === stepBySlug("bill-of-entry").href.replace(/\/+$/, "");
+  const showReady = ready && !(placement === "aside" && onBoe);
+  // The permit check runs on the step after Duty, so from then on the draft shows its verdict.
+  const showPermits = demo.done.duty || demo.done.permits;
 
   return (
     <section aria-labelledby={titleId} aria-describedby={countId} className={cx("flex flex-col gap-3", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={titleId} className="text-base font-semibold [font-stretch:112%]">
+        <h2 id={titleId} className="text-base display-soft">
           Bill of Entry draft
         </h2>
         <p id={countId} className="text-xs text-ink-2" aria-live="polite">
@@ -260,28 +263,42 @@ export function DeclarationRail({ className }: { className?: string }) {
         {consignment.id} · {consignment.customsOffice.name}
       </p>
 
-      <div className="grid gap-px">
+      {/* One form-green hairline between cells, as on the hero excerpt and the SAD sheet */}
+      <div className="grid gap-px bg-form/30 p-px">
         {RAIL_BOXES.map((b) => {
           const isFilled = demo.done[b.filledBy];
           const state: SadCellState = isFilled ? (b.state?.(demo) ?? "filled") : "empty";
           return (
-            <SadCell key={b.box} box={b.box} label={b.label} labelBn={b.labelBn} state={state} value={isFilled ? b.value(demo) : undefined}>
+            <SadCell
+              key={b.box}
+              box={b.box}
+              label={b.label}
+              labelBn={b.labelBn}
+              state={state}
+              value={isFilled ? b.value(demo) : undefined}
+              className="rounded-none! border-transparent!"
+            >
               {demo.explain ? <p className="text-xs text-ink-2">{b.explain}</p> : null}
             </SadCell>
           );
         })}
       </div>
 
-      {demo.done.permits ? (
-        <div className="rounded-cell border border-rule bg-card px-3 py-2.5">
+      {showPermits ? (
+        <div
+          className={cx(
+            "border px-3 py-2.5",
+            blocking.length > 0 ? "border-stamp/40 bg-stamp-tint" : "border-form/30 bg-card",
+          )}
+        >
           <p className="text-xs text-ink-2">BSW permits</p>
           {blocking.length > 0 ? (
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <Stamp tone="stamp" text={`${permitName(blocking[0])} missing`} />
-              <span className="text-xs text-ink-2">Shipment will stall until applied</span>
+              <span className="text-xs text-ink">The Bill of Entry will stall until it is on file</span>
             </div>
           ) : (
-            <p className="mt-1 text-sm font-medium">No permit is blocking the shipment</p>
+            <p className="mt-1 text-sm font-medium">No permit blocks the Bill of Entry</p>
           )}
           {toCheck.length > 0 ? (
             <p className="mt-1.5 text-xs text-ink-2">
@@ -301,7 +318,7 @@ export function DeclarationRail({ className }: { className?: string }) {
         </div>
       ) : null}
 
-      {ready ? (
+      {showReady ? (
         <div className="flex justify-center py-2">
           <Stamp tone="form" size="lg" text="Ready to file" />
         </div>

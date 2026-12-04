@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
 import { STEPS } from "@/lib/steps";
+import { allHsConfirmed } from "@/lib/declaration";
 import { useDemo } from "@/lib/demo-store";
 import { cx } from "@/lib/cx";
 
@@ -15,8 +16,35 @@ function norm(p: string) {
 /** The six steps. Horizontal strip on top below xl, a vertical list on the left from xl. */
 export function StepNav() {
   const pathname = norm(usePathname() ?? "");
-  const { done } = useDemo();
+  const { done, hsPick, markDone } = useDemo();
   const listRef = useRef<HTMLOListElement>(null);
+  const firstPath = useRef(pathname);
+  const idx = STEPS.findIndex((s) => norm(s.href) === pathname);
+
+  // Jumping ahead (step nav, deep link) counts the steps before this one as walked, so the
+  // draft's boxes fill as they would have. Classify counts only once every code is confirmed;
+  // BSW permits marks itself once nothing blocks (PermitsStep), so neither is ever faked.
+  useEffect(() => {
+    if (idx <= 0) return;
+    for (const s of STEPS.slice(0, idx)) {
+      if (s.slug === "permits") continue;
+      if (s.slug === "classify" && !allHsConfirmed(hsPick)) continue;
+      markDone(s.slug);
+    }
+    // Run on arrival at a step only; later picks are handled by the steps themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx]);
+
+  // After a client-side step change, focus the new step's heading so keyboard and screen
+  // reader users start at the top of the step, not on <body>. Not on the first load.
+  useEffect(() => {
+    if (pathname === firstPath.current) return;
+    firstPath.current = "";
+    const h1 = document.querySelector<HTMLElement>("main h1");
+    if (!h1) return;
+    if (!h1.hasAttribute("tabindex")) h1.setAttribute("tabindex", "-1");
+    h1.focus({ preventScroll: true });
+  }, [pathname]);
 
   // On the horizontal strip, keep the current step in view.
   useEffect(() => {
@@ -38,7 +66,7 @@ export function StepNav() {
                 href={step.href}
                 aria-current={current ? "step" : undefined}
                 className={cx(
-                  "flex h-9 items-center gap-2.5 rounded-control border px-2.5 text-sm transition-colors duration-150 ease-form",
+                  "flex h-11 items-center gap-2.5 rounded-control border px-2.5 text-sm transition-colors duration-150 ease-form xl:h-9",
                   current
                     ? "border-rule-strong bg-card font-medium text-ink"
                     : "border-transparent text-ink-2 hover:bg-raised hover:text-ink",

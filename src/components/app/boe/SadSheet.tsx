@@ -13,6 +13,8 @@ type SheetProps = {
   items: ItemView[];
   ready: boolean;
   explain: boolean;
+  /** The missing permit that stalls the Bill of Entry, stamped on the sheet until it is received. */
+  permitBlock?: string;
 };
 
 /** Left or right half of a band. Nested grids tile exactly, so the hairlines meet. */
@@ -108,7 +110,7 @@ function HsCell({ v, explain }: { v: ItemView; explain: boolean }) {
         Top suggestion {v.hs.top.code}, {v.hs.top.confidence.toFixed(2)} confidence.{" "}
         <Link
           href="/app/declaration/classify/"
-          className="text-form-ink underline decoration-form/40 hover:decoration-form print:hidden"
+          className="text-ink underline decoration-rule-strong hover:decoration-ink print:hidden"
         >
           Confirm on Classify
         </Link>
@@ -167,7 +169,7 @@ function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain:
  * halves, one item block per invoice line, accounting box B at the end. Values are the
  * strings to key into ASYCUDA World, verbatim from the sample data.
  */
-export function SadSheet({ items, ready, explain }: SheetProps) {
+export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
   const total = declarationTotal(items);
   const provisional = items.some((i) => i.provisional);
 
@@ -188,6 +190,8 @@ export function SadSheet({ items, ready, explain }: SheetProps) {
           </div>
           {ready ? (
             <Stamp tone="form" size="lg" text="Ready to file" className="mt-1 shrink-0 animate-box-in bg-card/60" />
+          ) : permitBlock ? (
+            <Stamp tone="stamp" size="lg" text={`${permitBlock} missing`} className="mt-1 shrink-0 bg-card/60" />
           ) : null}
         </div>
         <div className="col-span-6 grid grid-cols-3 grid-rows-[1fr_auto]">
@@ -311,7 +315,7 @@ export function SadSheet({ items, ready, explain }: SheetProps) {
               href={sadBoxes.formSource}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-form-ink underline decoration-form/40 hover:decoration-form"
+              className="text-ink underline decoration-rule-strong hover:decoration-ink"
             >
               NBR&apos;s SAD hardcopy
               <span className="sr-only"> (opens in a new tab)</span>

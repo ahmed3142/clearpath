@@ -31,7 +31,7 @@ export function RailDrawer() {
           className="flex h-11 w-full items-center gap-2.5 rounded-control border border-rule-strong bg-card px-3.5 text-sm font-medium text-ink"
           aria-haspopup="dialog"
         >
-          <FileText className="size-[18px] text-form" strokeWidth={1.5} aria-hidden="true" />
+          <FileText className="size-[18px] text-ink-2" strokeWidth={1.5} aria-hidden="true" />
           Bill of Entry draft
           <span className="ml-auto text-xs font-normal text-ink-2">
             {filled} of {RAIL_BOXES.length} boxes filled
@@ -51,13 +51,13 @@ export function RailDrawer() {
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className="inline-flex size-9 items-center justify-center rounded-control text-ink-2 hover:bg-raised hover:text-ink"
+            className="inline-flex size-11 items-center justify-center rounded-control text-ink-2 transition-colors duration-150 ease-form hover:bg-raised hover:text-ink md:size-9"
             aria-label="Close the draft"
           >
             <X className="size-[18px]" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
-        <DeclarationRail className="px-4 pb-6" />
+        <DeclarationRail className="px-4 pb-6" placement="drawer" />
       </dialog>
     </div>
   );
