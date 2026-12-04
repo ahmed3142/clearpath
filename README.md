@@ -41,7 +41,7 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 - There is no OCR, LLM, HS model, rule engine, backend, database or API call in this repo. Competition rule 5.3 bans backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We build those parts from 11 to 20 Dec 2026.
 - The upload step does not read your files. If you choose or drop a file, the app says it reads only the sample documents. "Use the sample documents" then plays a short reading animation.
 - Every extraction, HS suggestion, confidence score, duty figure, permit flag and validation check on screen is precomputed and stored in `src/lib/sample-data.ts`. App screens carry a "Round 1 prototype · sample data" label.
-- Confirming an HS code or marking a permit as applied switches between precomputed states. Nothing is recalculated. Your choices stay in the browser's `sessionStorage` and are not sent anywhere.
+- Confirming an HS code or marking a permit as applied switches between precomputed states. If you confirm a code other than the preset pick, its duty and Box 47 values are worked out in the browser from that code's sample rates (`dutyFor()` in `src/lib/sample-data.ts`, plain arithmetic). Your choices stay in the browser's `sessionStorage` and are not sent anywhere.
 - The confidence scores are sample numbers for the static mockup. They are not measured model accuracy. We will measure HS accuracy on a test set during the build and report the result.
 
 ### Invented for the demo
@@ -211,7 +211,9 @@ Listed as required by Aethermind 2026 rule 7.2.
 | Claude Code, running Claude Opus 5.5 | Anthropic | Copy: drafts of the UI copy and this README. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Research: helped with desk research on tariffs, BSW permits, the SAD form and the problem figures. A person checked every figure we use against its cited source. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Design review: reviewed the screens for layout, accessibility and copy problems. |
-| Claude Code, running Claude Opus 5.5 | Anthropic | Video pitch: helped write the Remotion project that assembles it and the script that records the prototype footage. The end card says so. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Video pitch: helped write the narration script, the Remotion project that assembles the video, the script that records the prototype footage, and `make_bed.py`, which synthesises the background music bed (an original pad from sine tones, no samples or third-party music). The end card says so. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Project Idea Doc: helped draft the text, the HTML/CSS layout, and the Python scripts that capture the prototype screenshots and print the PDF. |
+| Claude Code plugins and skills: superpowers, frontend-design, impeccable, ui-ux-pro-max, unslop | Their authors (frontend-design is by Anthropic); they run inside Claude Code | Planning and design: the spec and plan in `docs/superpowers/`, the design brief in `.impeccable/`, `PRODUCT.md` and `DESIGN.md`, and the design reviews. |
 | macOS text-to-speech, voice "Rishi" | Apple | The narration of the video pitch. It is an AI voiceover, and the video labels it "AI voiceover" on every frame. |
 
 - The mockup calls no AI service at runtime.
@@ -252,7 +254,7 @@ Their own dependencies are listed in `package-lock.json`. We run them on [Node.j
 
 ### Video pitch toolchain
 
-The video pitch is assembled in code, in a separate Remotion project kept outside this repo. The footage is screen capture of this prototype; the narration is the AI voice listed above.
+The video pitch is assembled in code, in a separate Remotion project kept outside this repo. The footage is screen capture of this prototype, the narration is the AI voice listed above, and the quiet music bed is synthesised in code for this video (no third-party music).
 
 | Tool | Version | Used for | License |
 |---|---|---|---|
@@ -260,10 +262,23 @@ The video pitch is assembled in code, in a separate Remotion project kept outsid
 | @remotion/captions, @remotion/google-fonts | 4.0.548 | Captions; loading Anek Latin and Anek Bangla | MIT |
 | [React](https://react.dev), react-dom | 19.3.1 | Remotion scenes | MIT |
 | [Playwright for Python](https://playwright.dev/python/) | 1.60.0 | Drives the prototype in Chromium and captures the footage | Apache-2.0 |
-| [FFmpeg](https://ffmpeg.org) | 8.1.1 | Encoding the footage and the voice (H.264, loudness normalisation) | LGPL-2.1-or-later; the Homebrew build we used is GPL-3.0-or-later |
+| [FFmpeg](https://ffmpeg.org) | 8.1.1 | Encoding the footage, the voice and the music bed (H.264, AAC, loudness normalisation) | LGPL-2.1-or-later; the Homebrew build we used is GPL-3.0-or-later |
+| [Python](https://www.python.org) with [NumPy](https://numpy.org) and [SciPy](https://scipy.org) | 3.12 / 2.4.6 / 1.18.1 | `make_bed.py`: synthesises the music bed, a quiet pad from sine partials (no samples, no third-party music) | PSF-2.0 (Python), BSD-3-Clause (NumPy, SciPy) |
 | macOS `say`, voice "Rishi" | | Text-to-speech for the AI voiceover | Part of macOS (Apple software license) |
 | [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) | | Type in the video, same as the app | SIL Open Font License 1.1 |
 | TypeScript, ESLint, Prettier, @remotion/eslint-config-flat, @types/react, @types/web | | Type checks and formatting for the video project | Apache-2.0 (TypeScript, @types/web), MIT (the rest) |
+
+### Project Idea Doc toolchain
+
+The Idea Doc PDF is laid out in HTML and CSS and printed to A4, in a build folder kept outside this repo. Its screenshots are of the live prototype.
+
+| Tool | Version | Used for | License |
+|---|---|---|---|
+| [Playwright for Python](https://playwright.dev/python/) with Chromium | 1.60.0 | Prints the layout to PDF; captures the three prototype screenshots from the live site | Apache-2.0 (Playwright), BSD-3-Clause (Chromium) |
+| [Pillow](https://python-pillow.org) | 10.4.0 | Crops the screenshots | HPND |
+| [pypdf](https://github.com/py-pdf/pypdf) | 6.14.2 | Checks the page count and links | BSD-3-Clause |
+| [Poppler](https://poppler.freedesktop.org) (pdffonts, pdftoppm) | 26.04.0 | Font check and page previews | GPL-2.0-or-later |
+| [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) | | Type, same as the app | SIL Open Font License 1.1 |
 
 ### Data
 
