@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { sourceNumber } from "./sources";
 
@@ -32,18 +32,23 @@ export function SectionHeading({
   );
 }
 
-/** Superscript link to a numbered source in the footer. */
-export function Cite({ id }: { id: string }) {
-  const n = sourceNumber(id);
+/** Superscript link to one or more numbered sources in the footer. Several read "4,5", never "45". */
+export function Cite({ id }: { id: string | readonly string[] }) {
+  const numbers = (typeof id === "string" ? [id] : id).map((x) => sourceNumber(x));
   return (
     <sup className="text-[0.62em] leading-none font-medium">
-      <a
-        href={`#source-${n}`}
-        aria-label={`Source ${n}`}
-        className="rounded-[2px] px-px text-ink-2 no-underline transition-colors duration-150 ease-form hover:text-ink hover:underline"
-      >
-        {n}
-      </a>
+      {numbers.map((n, i) => (
+        <Fragment key={n}>
+          {i > 0 ? <span className="text-ink-2">,</span> : null}
+          <a
+            href={`#source-${n}`}
+            aria-label={`Source ${n}`}
+            className="rounded-cell px-px text-ink-2 no-underline transition-colors duration-150 ease-form hover:text-ink hover:underline"
+          >
+            {n}
+          </a>
+        </Fragment>
+      ))}
     </sup>
   );
 }

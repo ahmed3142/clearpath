@@ -21,12 +21,12 @@ const INDICATORS: Array<{ name: string; measure: string; baseline: ReactNode }> 
     baseline: <>On the sample consignment, {blocking} missing permit and 1 costly HS pick, caught before filing</>,
   },
   {
-    name: "Paper CLPs replaced",
-    measure: "Permits identified and applied for on the Bangladesh Single Window instead of chased on paper",
+    name: "Permits sorted before filing",
+    measure: "Missing permits flagged on each declaration and applied for on the Bangladesh Single Window before the Bill of Entry is filed, not after customs asks",
     baseline: (
       <>
-        Since 1 July 2025, CLPs from {bswFacts.organisations} organisations must go through BSW
-        <Cite id="bsw-2025" />
+        Since 1 July 2025, CLPs from {bswFacts.organisations} organisations go through BSW
+        <Cite id="bsw-2025" />, and a missing one stalls the Bill of Entry
       </>
     ),
   },
@@ -52,7 +52,7 @@ export function SdgImpact() {
         <SectionHeading
           id="impact-title"
           title="Measured against SDG 9.4"
-          lead="Target 9.4 asks industries to upgrade for resource-use efficiency. For a customs declaration that means less time, fewer amended filings and fewer paper permits, each one counted."
+          lead="Target 9.4 asks industries to upgrade for resource-use efficiency. For a customs declaration that means less time, fewer amended filings and fewer permits chased after filing, each one counted."
         />
 
         <div className="mt-10 rounded-panel border border-rule bg-card p-5 md:mt-12 md:p-8">
@@ -60,34 +60,50 @@ export function SdgImpact() {
             <span className="text-2xl font-medium text-ink [font-stretch:116%]">SDG 9.4</span>
             <span className="text-base text-ink-2">Primary target · three indicators</span>
           </p>
-          <div className="mt-6 overflow-x-auto" tabIndex={0} role="region" aria-label="SDG 9.4 indicators">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-rule-strong text-ink-2">
-                  <th scope="col" className="w-[26%] py-3 pr-6 font-normal">
-                    Indicator
+          {/* Below lg: one block per indicator, so no prose is cut off at the panel edge */}
+          <dl className="mt-6 grid gap-6 lg:hidden">
+            {INDICATORS.map((r) => (
+              <div key={r.name} className="border-t border-rule-strong pt-4">
+                <dt className="text-base font-medium text-ink">{r.name}</dt>
+                <dd className="mt-3">
+                  <span className="block text-sm text-ink-2">How ClearPath measures it</span>
+                  <span className="mt-0.5 block text-base text-ink">{r.measure}</span>
+                </dd>
+                <dd className="mt-3">
+                  <span className="block text-sm text-ink-2">Starting point</span>
+                  <span className="mt-0.5 block text-base text-ink">{r.baseline}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {/* From lg the table fits the panel, so it needs no scroll region */}
+          <table className="mt-6 hidden w-full border-collapse text-left text-sm lg:table">
+            <caption className="sr-only">SDG 9.4 indicators</caption>
+            <thead>
+              <tr className="border-b border-rule-strong text-ink-2">
+                <th scope="col" className="w-[26%] py-3 pr-6 font-normal">
+                  Indicator
+                </th>
+                <th scope="col" className="w-[40%] py-3 pr-6 font-normal">
+                  How ClearPath measures it
+                </th>
+                <th scope="col" className="py-3 font-normal">
+                  Starting point
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {INDICATORS.map((r) => (
+                <tr key={r.name} className="border-b border-rule align-top last:border-b-0">
+                  <th scope="row" className="py-4 pr-6 text-base font-medium text-ink">
+                    {r.name}
                   </th>
-                  <th scope="col" className="w-[40%] py-3 pr-6 font-normal">
-                    How ClearPath measures it
-                  </th>
-                  <th scope="col" className="py-3 font-normal">
-                    Starting point
-                  </th>
+                  <td className="py-4 pr-6 text-base text-ink-2">{r.measure}</td>
+                  <td className="py-4 text-base text-ink">{r.baseline}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {INDICATORS.map((r) => (
-                  <tr key={r.name} className="border-b border-rule align-top last:border-b-0">
-                    <th scope="row" className="py-4 pr-6 text-base font-medium text-ink">
-                      {r.name}
-                    </th>
-                    <td className="py-4 pr-6 text-base text-ink-2">{r.measure}</td>
-                    <td className="py-4 text-base text-ink">{r.baseline}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
 
         <div className="mt-6 grid gap-6 md:grid-cols-2">

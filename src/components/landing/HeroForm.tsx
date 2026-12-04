@@ -167,7 +167,7 @@ export function HeroForm() {
           <div className="relative col-span-2 sm:col-span-1">
             <span
               aria-hidden="true"
-              className={cx("hv hv-scan absolute -inset-x-1.5 -inset-y-1 origin-left rounded-[3px] bg-form-tint", ARMED)}
+              className={cx("hv hv-scan absolute -inset-x-1.5 -inset-y-1 origin-left rounded-cell bg-form-tint", ARMED)}
             />
             <p className="relative text-[15px] leading-snug font-medium tracking-[0.01em] text-ink">{line.rawText}</p>
           </div>

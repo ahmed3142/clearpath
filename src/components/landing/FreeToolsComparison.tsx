@@ -62,8 +62,8 @@ export function FreeToolsComparison() {
           title="Where the free tools stop"
           lead="DutyBD, dutycalculatorbd and NBR’s own calculator work out the duty once you know the HS code. The slow part is getting from a supplier’s invoice to that code, onto the form and past the permits."
         />
-        {/* Below md: one block per capability, ClearPath first, so nothing hides off-screen */}
-        <dl className="mt-10 grid gap-6 md:hidden">
+        {/* Below lg: one block per capability, ClearPath first, so nothing hides off-screen */}
+        <dl className="mt-10 grid gap-6 md:grid-cols-2 md:gap-x-10 lg:hidden">
           {ROWS.map((r) => (
             <div key={r.capability} className="border-t border-rule pt-4">
               <dt className="text-base font-medium text-ink">{r.capability}</dt>
@@ -84,46 +84,45 @@ export function FreeToolsComparison() {
             </div>
           ))}
         </dl>
-        <div className="mt-12 hidden overflow-x-auto md:block" tabIndex={0} role="region" aria-labelledby="tools-title">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-            <caption className="sr-only">Free duty tools compared with ClearPath</caption>
-            <thead>
-              <tr className="border-b border-rule-strong">
-                <th scope="col" className="w-[22%] py-3 pr-4 font-normal text-ink-2">
-                  <span className="sr-only">Capability</span>
+        {/* From lg the table fits the page width, so it needs no scroll region */}
+        <table className="mt-12 hidden w-full border-collapse text-left text-sm lg:table">
+          <caption className="sr-only">Free duty tools compared with ClearPath</caption>
+          <thead>
+            <tr className="border-b border-rule-strong">
+              <th scope="col" className="w-[22%] py-3 pr-4 font-normal text-ink-2">
+                <span className="sr-only">Capability</span>
+              </th>
+              {TOOLS.map((t) => (
+                <th key={t} scope="col" className="w-[17%] px-4 py-3 font-medium text-ink">
+                  {t}
                 </th>
-                {TOOLS.map((t) => (
-                  <th key={t} scope="col" className="w-[17%] px-4 py-3 font-medium text-ink">
-                    {t}
-                  </th>
-                ))}
-                <th scope="col" className="bg-raised px-4 py-3 font-medium text-ink [font-stretch:112%]">
-                  ClearPath
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map((r) => (
-                <tr key={r.capability} className="border-b border-rule align-top">
-                  <th scope="row" className="py-4 pr-4 font-medium text-ink">
-                    {r.capability}
-                  </th>
-                  {r.tools.map((v, j) => (
-                    <td key={TOOLS[j]} className="px-4 py-4">
-                      <Mark value={v} />
-                    </td>
-                  ))}
-                  <td className="bg-raised px-4 py-4 text-ink">
-                    <span className="inline-flex items-start gap-1.5">
-                      <Check className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                      {r.clearpath}
-                    </span>
-                  </td>
-                </tr>
               ))}
-            </tbody>
-          </table>
-        </div>
+              <th scope="col" className="bg-raised px-4 py-3 font-medium text-ink [font-stretch:112%]">
+                ClearPath
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((r) => (
+              <tr key={r.capability} className="border-b border-rule align-top">
+                <th scope="row" className="py-4 pr-4 font-medium text-ink">
+                  {r.capability}
+                </th>
+                {r.tools.map((v, j) => (
+                  <td key={TOOLS[j]} className="px-4 py-4">
+                    <Mark value={v} />
+                  </td>
+                ))}
+                <td className="bg-raised px-4 py-4 text-ink">
+                  <span className="inline-flex items-start gap-1.5">
+                    <Check className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    {r.clearpath}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <p className="mt-4 max-w-[70ch] text-sm text-ink-2">
           From each tool&rsquo;s public pages.
           <Cite id="free-tools" /> ClearPath keeps HS search and the duty estimate free too, and charges for the

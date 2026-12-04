@@ -62,14 +62,6 @@ export const SOURCES: Source[] = [
     ],
   },
   {
-    id: "sad-form",
-    title: "NBR, Bill of Entry (SAD) hardcopy for ASYCUDA World",
-    note: "Box numbers and labels used in the demo",
-    links: [
-      { label: "bangladeshcustoms.gov.bd (PDF)", href: "https://bangladeshcustoms.gov.bd/download/Bill_of_Entry_SAD_form.pdf" },
-    ],
-  },
-  {
     id: "tariff",
     title: "NBR Operative Tariff FY2026-27 and duty calculator",
     note: "HS codes and CD, RD, SD, VAT, AIT and AT rates in the sample data, checked 4 Dec 2026",
@@ -91,6 +83,14 @@ export const SOURCES: Source[] = [
         label: "BSW manual (PDF)",
         href: "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/04/CLP-380138023803-38053811-3813-Submission-Manual.pdf",
       },
+    ],
+  },
+  {
+    id: "sad-form",
+    title: "NBR, Bill of Entry (SAD) hardcopy for ASYCUDA World",
+    note: "Box numbers and labels used in the demo",
+    links: [
+      { label: "bangladeshcustoms.gov.bd (PDF)", href: "https://bangladeshcustoms.gov.bd/download/Bill_of_Entry_SAD_form.pdf" },
     ],
   },
   {

@@ -50,7 +50,7 @@ export function Pricing() {
         <SectionHeading
           id="pricing-title"
           title="Free for the lookup, paid for the declaration"
-          lead="HS search and duty estimates stay free, like the tools agents already use. Plans pay for the work they do not do: drafting, permit checks and validation."
+          lead="HS search and duty estimates stay free, like the tools agents already use, and the Free plan includes 3 drafts a month. Plans pay for what those tools do not do: drafting, permit checks and validation."
         />
 
         <div className="mt-10 md:mt-12">
@@ -75,8 +75,9 @@ export function Pricing() {
                     <>
                       <span className="text-[28px] leading-none font-medium tracking-[-0.01em] [font-stretch:112%]">
                         {bdt(p.monthly)}
-                      </span>
-                      <span className="ml-1 text-sm text-ink-2 md:hidden">a month</span>
+                      </span>{" "}
+                      {/* Visible below md; from md the column header says it, but screen readers still need it here */}
+                      <span className="text-sm text-ink-2 md:sr-only">a month</span>
                     </>
                   )}
                 </p>
@@ -92,10 +93,13 @@ export function Pricing() {
                   <span className="block text-sm text-ink-2">{p.includes}</span>
                 </p>
                 <p className="text-base text-ink">
-                  <span className="mr-2 text-sm text-ink-2 md:hidden">Per draft, used in full:</span>
+                  <span className="mr-1 text-sm text-ink-2 md:sr-only">Per draft, used in full:</span>{" "}
                   {perDraft(p)}
                 </p>
-                <p className="text-base text-ink-2">{p.suits}</p>
+                <p className="text-base text-ink-2">
+                  <span className="sr-only">Suits: </span>
+                  {p.suits}
+                </p>
               </li>
             ))}
           </ul>

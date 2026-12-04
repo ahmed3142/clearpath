@@ -79,7 +79,7 @@ export function ClearanceTimeline() {
               {DAY_TICKS.filter((d) => d % 2 === 0).map((d) => (
                 <span
                   key={`l${d}`}
-                  className="absolute top-2 -translate-x-1/2 text-xs text-ink-3 first:translate-x-0"
+                  className={`absolute top-2 text-xs text-ink-3 ${d === 0 ? "" : "-translate-x-1/2"}`}
                   style={{ left: day(d) }}
                 >
                   {d}
@@ -150,8 +150,7 @@ export function ClearanceTimeline() {
             <li className="border-t border-rule pt-8">
               <p className="text-lg text-ink">
                 Chattogram Custom House handles about 2,205 import Bills of Entry a day.
-                <Cite id="fe-2026" />
-                <Cite id="tbs-2026" />
+                <Cite id={["fe-2026", "tbs-2026"]} />
               </p>
               <p className="mt-2 text-sm text-ink-2">
                 Each one prepared from the shipping documents and keyed into ASYCUDA World by a C&amp;F agent.

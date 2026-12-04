@@ -76,6 +76,13 @@ const shownPermits = ["btrc-noc-router", "btrc-noc-bluetooth", "bsti-led"]
   .map((id) => permits.find((p) => p.id === id))
   .filter((p): p is PermitCheck => Boolean(p));
 
+/** Step 6 shows money the way the rest of the page does: taka in lakh grouping, dollars with their currency. */
+function boxValue(box: string, raw: string | undefined): ReactNode {
+  if (box === "42") return usd(line.cifUsd);
+  if (box === "46" && duty) return bdt(duty.avBdt);
+  return raw;
+}
+
 const checks = {
   pass: validations.filter((v) => v.result === "pass").length,
   warn: validations.filter((v) => v.result === "warn").length,
@@ -86,7 +93,13 @@ const COPY: Record<StepSlug, { body: ReactNode; fragment: ReactNode }> = {
   upload: {
     body: "Drop in the commercial invoice, packing list, bill of lading and L/C, as PDFs, scans or phone photos. Their reference numbers go straight to the boxes they belong in.",
     fragment: (
-      <Fragment caption={`Sample consignment ${consignment.id}, Shenzhen to Chattogram`}>
+      <Fragment
+        caption={
+          <>
+            Sample consignment <span className="whitespace-nowrap">{consignment.id}</span>, Shenzhen to Chattogram
+          </>
+        }
+      >
         {[
           { doc: "Commercial invoice", value: consignment.invoice.number, box: 44 },
           { doc: "Packing list", value: `${count(consignment.packages.count)} ${consignment.packages.kind}`, box: 6 },
@@ -228,7 +241,7 @@ const COPY: Record<StepSlug, { body: ReactNode; fragment: ReactNode }> = {
                   <BoxTag n={b} />
                   <span>{b === "42" ? "Item price" : f?.label}</span>
                 </span>
-                <span className="text-sm text-ink">{f?.value}</span>
+                <span className="text-sm text-ink">{boxValue(b, f?.value)}</span>
               </div>
             );
           })}
@@ -247,7 +260,7 @@ export function HowItWorks() {
           title="Six steps from invoice to a file-ready Bill of Entry"
           lead={
             <>
-              The demo runs one sample consignment, {consignment.id}: six lines of electronics from Shenzhen to
+              The demo runs one sample consignment, <span className="whitespace-nowrap">{consignment.id}</span>: six lines of electronics from Shenzhen to
               Chattogram. Every value carries the number of the SAD box it lands in, like this <BoxTag n={33} />.
             </>
           }
@@ -256,13 +269,11 @@ export function HowItWorks() {
           {STEPS.map((s, i) => (
             <li
               key={s.slug}
-              className="grid gap-6 border-t border-rule py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-12 md:py-12"
+              className="grid gap-5 border-t border-rule py-8 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-12 md:py-9"
             >
               <div className="md:col-span-5">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-raised text-sm font-medium text-ink-2">
-                    {i + 1}
-                  </span>
+                <div className="flex items-baseline gap-3">
+                  <span className="w-7 shrink-0 text-xl font-medium text-ink-2 [font-stretch:112%]">{i + 1}</span>
                   <h3 className="text-xl font-medium text-ink [font-stretch:112%]">
                     {s.label}
                     <span lang="bn" className="ml-3 text-base font-normal text-ink-2">

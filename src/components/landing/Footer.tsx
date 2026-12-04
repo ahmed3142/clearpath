@@ -31,7 +31,7 @@ export function Footer() {
                       className="inline-flex items-center gap-1 text-ink-2 underline decoration-rule-strong hover:text-ink hover:decoration-ink"
                     >
                       {l.label}
-                      <ExternalLink className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                      <ExternalLink className="size-4" strokeWidth={1.5} aria-hidden="true" />
                       <span className="sr-only">(opens in a new tab)</span>
                     </a>
                   </span>
