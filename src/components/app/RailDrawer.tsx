@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FileText, X } from "lucide-react";
 import { useDemo } from "@/lib/demo-store";
 import { DeclarationRail, RAIL_BOXES } from "./DeclarationRail";
@@ -10,6 +10,17 @@ export function RailDrawer() {
   const ref = useRef<HTMLDialogElement>(null);
   const { done } = useDemo();
   const filled = RAIL_BOXES.filter((b) => done[b.filledBy]).length;
+
+  // The sheet sits in an lg:hidden wrapper. If the viewport grows past lg while it is
+  // open (a tablet rotated to landscape), close it so the page does not stay inert.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 64rem)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) ref.current?.close();
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   return (
     <div className="lg:hidden">

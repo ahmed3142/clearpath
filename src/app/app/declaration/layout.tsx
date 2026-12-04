@@ -8,8 +8,8 @@ export default function DeclarationLayout({ children }: LayoutProps<"/app/declar
   return (
     <div className="mx-auto w-full max-w-[1600px] px-4 pt-4 pb-24 sm:px-6 lg:pb-10">
       <p className="mb-3 text-sm text-ink-2">
-        <span className="font-medium text-ink">{consignment.ref}</span> · {consignment.consignee.name} ·{" "}
-        {lineItems.length} lines · {consignment.vessel}
+        <span className="font-medium text-ink">{consignment.id}</span> · {consignment.importer.name} ·{" "}
+        {lineItems.length} lines · {consignment.transport.vessel}
       </p>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6 xl:grid-cols-[232px_minmax(0,1fr)_340px]">
         <div className="min-w-0 lg:col-span-2 xl:col-span-1">

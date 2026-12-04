@@ -15,10 +15,10 @@ export function StepPlaceholder({ slug, summary }: { slug: StepSlug; summary: st
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="text-sm text-ink-2">
+        <h1 className="text-[28px] display sm:text-[32px]">{step.label}</h1>
+        <p className="mt-1 text-sm text-ink-2">
           Step {stepIndex(slug) + 1} of 6 · <span lang="bn">{step.labelBn}</span>
         </p>
-        <h1 className="mt-1 text-[28px] display sm:text-[32px]">{step.label}</h1>
         <p className="mt-2 max-w-[60ch] text-ink-2">{summary}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
