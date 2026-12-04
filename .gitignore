@@ -1,0 +1,14 @@
+# deps / build
+node_modules/
+.next/
+out/
+# env
+.env*
+!.env.example
+# local tooling
+.superpowers/
+.impeccable/review/
+.impeccable/build/
+.DS_Store
+*.log
+.vercel
