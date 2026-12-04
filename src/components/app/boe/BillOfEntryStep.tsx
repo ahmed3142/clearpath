@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, CircleCheck, Copy, Printer } from "lucide-react";
+import { ArrowDown, ArrowLeft, Check, CircleCheck, Copy, Printer } from "lucide-react";
 import { Stamp } from "@/components/sad/Stamp";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
@@ -12,7 +12,7 @@ import { consignment, lineItems } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { asycudaText, checkViews, itemViews } from "./boe-model";
 import { SadSheet } from "./SadSheet";
-import { ValidationList } from "./ValidationList";
+import { CHECKS_ANCHOR, CheckLine, checkTally, ValidationList } from "./ValidationList";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -51,7 +51,8 @@ export function BillOfEntryStep() {
   const blockers = checks.filter((c) => c.blocking);
   const ready = blockers.length === 0;
   const permitBlock = blockingPermits(permitAction)[0];
-  const warnings = checks.filter((c) => c.kind === "warn").length;
+  // Non-blocking checks that still deserve a look; listed above the form so they are not five screens down.
+  const notes = checks.filter((c) => !c.blocking && c.kind !== "pass");
   const step = stepBySlug("bill-of-entry");
   const prev = stepBySlug("permits");
 
@@ -63,9 +64,11 @@ export function BillOfEntryStep() {
   useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   async function onCopy() {
-    const ok = await copyText(asycudaText(hsPick));
-    setCopy(ok ? "copied" : "failed");
+    // Clear the status first so a repeat click changes the live region and is announced again.
     window.clearTimeout(resetTimer.current);
+    setCopy("idle");
+    const ok = await copyText(asycudaText(hsPick));
+    window.requestAnimationFrame(() => setCopy(ok ? "copied" : "failed"));
     resetTimer.current = window.setTimeout(() => setCopy("idle"), 4000);
   }
 
@@ -98,7 +101,7 @@ export function BillOfEntryStep() {
             role="status"
             aria-live="polite"
             className={cx(
-              "inline-flex items-center gap-1.5 text-sm transition-opacity duration-150 ease-form",
+              "inline-flex items-center gap-1 text-sm transition-opacity duration-150 ease-form",
               copy === "idle" ? "opacity-0" : "opacity-100",
               copy === "failed" ? "text-ink" : "text-ink-2",
             )}
@@ -115,62 +118,80 @@ export function BillOfEntryStep() {
         </div>
       </div>
 
-      {/* Verdict: ready, or what blocks filing and where to fix it */}
+      {/* Verdict: ready, or what blocks filing and where to fix it; then every other non-pass check, one line each */}
       <section aria-label="Filing status" className="print:hidden">
-        {ready ? (
-          <div className="flex items-start gap-3 rounded-card border border-rule bg-card p-4 sm:p-5">
-            <CircleCheck className="mt-0.5 size-[18px] shrink-0 text-form" strokeWidth={1.5} aria-hidden="true" />
-            <p className="text-sm text-ink-2">
-              <span className="font-medium text-ink">Ready to file. No check fails and every HS code is confirmed.</span> Key
-              the boxes into ASYCUDA World, or print the draft for the file.
-              {warnings > 0 ? ` ${warnings} ${warnings === 1 ? "warning is" : "warnings are"} worth a look before you file.` : ""}
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-col overflow-hidden rounded-card border border-rule">
-            <p className="flex items-center gap-2 border-b border-rule bg-card px-4 py-3 text-sm font-medium text-ink sm:px-5">
-              Not ready to file: {blockers.length} {blockers.length === 1 ? "thing" : "things"} to fix first
-            </p>
-            {permitBlock ? (
-              <div className="flex flex-col gap-3 bg-stamp-tint px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                  <Stamp tone="stamp" text="Missing" className="self-start sm:self-center" />
-                  <p className="text-sm text-ink">
-                    <span className="font-medium">{permitName(permitBlock)} for the Wi-Fi routers.</span>{" "}
-                    <span className="text-ink-2">Apply on BSW before filing, or the Bill of Entry will stall at customs.</span>
-                  </p>
-                </div>
-                <Button href={`${prev.href}`} variant="primary" className="self-start sm:self-center">
-                  <ArrowLeft aria-hidden="true" />
-                  Back to {prev.label}
-                </Button>
-              </div>
-            ) : null}
-            {blockers
-              .filter((b) => b.kind === "confirm")
-              .map((b) => (
-                <div
-                  key={b.id}
-                  className={cx(
-                    "flex flex-col gap-3 bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5",
-                    permitBlock && "border-t border-rule",
-                  )}
-                >
+        <div className="flex flex-col overflow-hidden rounded-card border border-rule">
+          {ready ? (
+            <div className="flex items-start gap-3 bg-card px-4 py-4 sm:px-5">
+              <CircleCheck className="mt-0.5 size-[18px] shrink-0 text-form" strokeWidth={1.5} aria-hidden="true" />
+              <p className="text-sm text-ink-2">
+                <span className="font-medium text-ink">Ready to file. No check fails and every HS code is confirmed.</span>{" "}
+                Key the boxes into ASYCUDA World, or print the draft for the file.
+                {notes.length > 0
+                  ? ` ${notes.length} ${notes.length === 1 ? "warning is" : "warnings are"} worth a look before you file.`
+                  : ""}
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="flex items-center gap-2 bg-card px-4 py-3 text-sm font-medium text-ink sm:px-5">
+                Not ready to file: {blockers.length} {blockers.length === 1 ? "thing" : "things"} to fix first
+              </p>
+              {permitBlock ? (
+                <div className="flex flex-col gap-3 border-t border-rule bg-stamp-tint px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                    <span className="self-start rounded-cell bg-carbon-tint px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-carbon-ink sm:self-center">
-                      Needs your confirmation
-                    </span>
-                    <p className="text-sm font-medium text-ink">{b.title}</p>
+                    <Stamp tone="stamp" text="Missing" className="self-start sm:self-center" />
+                    <p className="text-sm text-ink">
+                      <span className="font-medium">{permitName(permitBlock)} for the Wi-Fi routers.</span>{" "}
+                      <span className="text-ink-2">Apply on BSW before filing, or the Bill of Entry will stall at customs.</span>
+                    </p>
                   </div>
-                  {b.fix ? (
-                    <Button href={b.fix.href} variant="secondary" className="self-start sm:self-center">
-                      {b.fix.label}
-                    </Button>
-                  ) : null}
+                  <Button href={`${prev.href}`} variant="primary" className="self-start sm:self-center">
+                    <ArrowLeft aria-hidden="true" />
+                    Back to {prev.label}
+                  </Button>
                 </div>
+              ) : null}
+              {blockers
+                .filter((b) => b.kind === "confirm")
+                .map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex flex-col gap-3 border-t border-rule bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                  >
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                      <span className="self-start rounded-cell bg-carbon-tint px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-carbon-ink sm:self-center">
+                        Needs your confirmation
+                      </span>
+                      <p className="text-sm font-medium text-ink">{b.title}</p>
+                    </div>
+                    {b.fix ? (
+                      <Button href={b.fix.href} variant="secondary" className="self-start sm:self-center">
+                        {b.fix.label}
+                      </Button>
+                    ) : null}
+                  </div>
+                ))}
+            </>
+          )}
+          {notes.length > 0 ? (
+            <ul aria-label="Also worth a look" className="divide-y divide-rule border-t border-rule bg-card">
+              {notes.map((c) => (
+                <CheckLine key={c.id} c={c} />
               ))}
-          </div>
-        )}
+            </ul>
+          ) : null}
+          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-rule bg-card px-4 py-3 text-sm sm:px-5">
+            <span className="text-ink-2">{checkTally(checks)}</span>
+            <a
+              href={`#${CHECKS_ANCHOR}`}
+              className="inline-flex items-center gap-1 font-medium text-form-ink underline decoration-form/40 hover:decoration-form [&_svg]:size-4"
+            >
+              See all {checks.length} checks
+              <ArrowDown strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          </p>
+        </div>
       </section>
 
       <section aria-labelledby="boe-form-title" className="flex flex-col gap-3">

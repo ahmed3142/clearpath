@@ -37,13 +37,13 @@ export function FormCell({ box, label, printed = true, na, id, className, note, 
         className,
       )}
     >
-      <div className="flex min-w-0 items-start gap-1.5">
+      <div className="flex min-w-0 items-start gap-1">
         <BoxTag n={box} />
         <span className={cx("min-w-0 text-[11px] leading-[18px]", printed ? "text-ink-2" : "text-ink-3")}>{label}</span>
       </div>
       {na ? <span className="sr-only">Not used</span> : null}
       {children ? <div className="mt-1 min-w-0 text-[13px] leading-5 font-medium break-words text-ink">{children}</div> : null}
-      {note ? <p className="mt-1.5 text-[11px] leading-4 font-normal text-ink-2 print:hidden">{note}</p> : null}
+      {note ? <p className="mt-2 text-[11px] leading-4 font-normal text-ink-2 print:hidden">{note}</p> : null}
     </div>
   );
 }

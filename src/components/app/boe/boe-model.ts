@@ -248,7 +248,7 @@ function fieldLines(f: SadField, prefix = "Box"): string[] {
   const hasParts = (f.parts ?? []).some((p) => p.value !== "");
   const showValue = f.value !== "" && !valueRepeatsPart(f);
   if (!showValue && !hasParts) return out;
-  out.push(`${prefix} ${f.box} ${f.label}${showValue ? `: ${f.value}` : ""}`);
+  out.push(`${prefix} ${f.box} ${cellLabel(f).text}${showValue ? `: ${f.value}` : ""}`);
   for (const p of f.parts ?? []) if (p.value !== "") out.push(`  ${p.label.replace(/:$/, "")}: ${p.value}`);
   return out;
 }
@@ -273,7 +273,9 @@ export function asycudaText(hsPick: HsPick): string {
     out.push("", `Item ${v.item.itemNo} of ${items.length} (invoice line ${v.item.lineNo}, ${v.shortName})`);
     for (const f of v.item.boxes) {
       if (f.box === "33") {
-        out.push(`Box 33 ${f.label}: ${v.hs.confirmed ? v.hs.code : "not confirmed yet, needs the agent's confirmation"}`);
+        out.push(
+          `Box 33 ${cellLabel(f).text}: ${v.hs.confirmed ? v.hs.code : "not confirmed yet, needs the agent's confirmation"}`,
+        );
         continue;
       }
       out.push(...fieldLines(f));
@@ -286,9 +288,13 @@ export function asycudaText(hsPick: HsPick): string {
   }
   out.push("");
   for (const box of ["48", "49"]) out.push(...fieldLines(generalField(box)));
-  out.push("Box B ACCOUNTING DETAILS");
+  const provisional = items.some((i) => i.provisional);
+  out.push("Box B Accounting details");
   for (const a of sadBoxes.accounting) {
-    const value = a.label === "Total declaration BDT" ? sadAmount(declarationTotal(items)) : a.value;
+    const value =
+      a.label === "Total declaration BDT"
+        ? `${sadAmount(declarationTotal(items))}${provisional ? " (provisional, until every HS code is confirmed)" : ""}`
+        : a.value;
     if (value !== "") out.push(`  ${a.label}: ${value}`);
   }
   return out.join("\n");

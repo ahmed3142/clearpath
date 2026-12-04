@@ -23,6 +23,7 @@ const rowTone: Record<PermitTone, string> = {
   blocking: "bg-stamp-tint",
   confirm: "bg-card",
   applied: "bg-card",
+  checked: "bg-card",
   "on-file": "bg-card",
   none: "bg-card",
 };
@@ -40,7 +41,7 @@ function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
   switch (tone) {
     case "blocking":
       return (
-        <p className="flex flex-col items-start gap-1.5 sm:items-end">
+        <p className="flex flex-col items-start gap-2 sm:items-end">
           <Stamp tone="stamp" text="Missing" />
           <span className="sr-only">: </span>
           <span className="text-sm font-medium text-stamp">This shipment will stall at customs</span>
@@ -55,14 +56,24 @@ function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
       );
     case "applied":
       return (
-        <p className="flex flex-col items-start gap-1.5 sm:items-end">
+        <p className="flex flex-col items-start gap-2 sm:items-end">
           <Stamp tone="form" size="sm" text="Applied" />
           <span className="text-sm text-ink-2">Marked as applied on BSW</span>
         </p>
       );
+    case "checked":
+      return (
+        <p className="flex flex-col items-start gap-1 sm:items-end">
+          <span className="flex items-center gap-1 text-sm font-medium text-ink">
+            <Check className="size-4 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
+            Checked
+          </span>
+          <span className="text-sm text-ink-2">You confirmed no permit is needed</span>
+        </p>
+      );
     case "on-file":
       return (
-        <p className="flex items-center gap-1.5 text-sm font-medium text-ink">
+        <p className="flex items-center gap-1 text-sm font-medium text-ink">
           <Check className="size-4 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
           On file
         </p>
@@ -78,6 +89,8 @@ export function PermitRow({ permit, tone, hsPick, onApply, headingRef }: PermitR
   const lines = triggerLines(permit, hsPick);
   const ref = tone === "on-file" ? onFileReference(permit) : undefined;
   const canApply = tone === "blocking" || (tone === "confirm" && permit.status === "missing");
+  // "No permit found" can't be applied for on BSW; the agent confirms the absence instead.
+  const canCheck = tone === "confirm" && permit.status !== "missing";
 
   return (
     <li className={cx("px-4 py-5 transition-[background-color] duration-200 ease-form sm:px-5", rowTone[tone])}>
@@ -173,6 +186,12 @@ export function PermitRow({ permit, tone, hsPick, onApply, headingRef }: PermitR
               <OpenBswLink />
               <Button variant={tone === "blocking" ? "primary" : "secondary"} onClick={onApply}>
                 Mark as applied
+              </Button>
+            </div>
+          ) : canCheck ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="secondary" onClick={onApply}>
+                Mark as checked
               </Button>
             </div>
           ) : null}

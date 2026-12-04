@@ -9,10 +9,11 @@ import type { PermitAction } from "@/lib/demo-store";
  * blocking: missing and required, the one shipment-stalling block (stamp red)
  * confirm:  the source is uncertain ("check"), the agent confirms (carbon)
  * applied:  a missing permit the agent marked as applied on BSW in this demo
+ * checked:  a "no permit found" check the agent confirmed (neutral; the store records it as "applied")
  * on-file:  already held (neutral)
  * none:     nothing to apply for
  */
-export type PermitTone = "blocking" | "confirm" | "applied" | "on-file" | "none";
+export type PermitTone = "blocking" | "confirm" | "applied" | "checked" | "on-file" | "none";
 
 export function permitTone(p: PermitCheck, action: PermitAction): PermitTone {
   if (p.status === "missing") {
@@ -20,10 +21,11 @@ export function permitTone(p: PermitCheck, action: PermitAction): PermitTone {
     return p.confidence === "required" ? "blocking" : "confirm";
   }
   if (p.status === "on file") return "on-file";
-  return p.confidence === "check" ? "confirm" : "none";
+  if (p.confidence !== "check") return "none";
+  return action === "applied" ? "checked" : "confirm";
 }
 
-const toneOrder: Record<PermitTone, number> = { blocking: 0, confirm: 1, applied: 2, "on-file": 3, none: 4 };
+const toneOrder: Record<PermitTone, number> = { blocking: 0, confirm: 1, applied: 2, checked: 3, "on-file": 4, none: 5 };
 
 /**
  * Blocking first, then what needs confirming, then what is on file; stable within a tone.
@@ -52,6 +54,21 @@ export function onFileReference(p: PermitCheck): string | undefined {
     default:
       return undefined;
   }
+}
+
+/** "Wi-Fi 6 router", "Bluetooth earbuds and smartwatch": the lines a check covers, for a sentence. */
+export function lineNamesForSentence(p: PermitCheck): string {
+  const names = p.lines.map((n, i) => {
+    const name = lineByNo(n)?.shortName ?? `line ${n}`;
+    // Mid-sentence, a common noun drops its capital ("Smartwatch" → "smartwatch"); "Bluetooth", "LED", "USB-C" keep theirs.
+    return i > 0 && /^[A-Z][a-z]/.test(name) && !/^Bluetooth/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+  });
+  return andList(names);
+}
+
+/** ["a", "b", "c"] → "a, b and c" */
+export function andList(names: string[]): string {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 export type TriggerLine = { lineNo: number; name: string; hs?: string };

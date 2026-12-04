@@ -6,9 +6,12 @@ import { lineItems } from "@/lib/sample-data";
 import { sourceLabel } from "@/components/app/permits/source-label";
 import { boxAnchor, type CheckKind, type CheckView } from "./boe-model";
 
+/** The full checks list's anchor, so the status panel above the form can link down to it. */
+export const CHECKS_ANCHOR = "checks";
+
 // Every result reads as icon + word, never colour alone. Red only for the fail (the BTRC
 // block), carbon only for "needs your confirmation"; warnings and passes stay neutral.
-const KIND: Record<CheckKind, { label: string; Icon: LucideIcon; icon: string; text: string }> = {
+export const KIND: Record<CheckKind, { label: string; Icon: LucideIcon; icon: string; text: string }> = {
   fail: { label: "Fail", Icon: CircleX, icon: "text-stamp", text: "text-stamp" },
   confirm: { label: "Needs your confirmation", Icon: CircleHelp, icon: "text-carbon-ink", text: "text-carbon-ink" },
   warn: { label: "Warning", Icon: TriangleAlert, icon: "text-ink-2", text: "text-ink-2" },
@@ -23,7 +26,7 @@ function CheckRow({ c }: { c: CheckView }) {
   const k = KIND[c.kind];
   const anchorLine = c.lines.length > 0 ? c.lines[0] : undefined;
   return (
-    <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 py-3.5">
+    <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 py-3">
       <k.Icon className={cx("mt-0.5 size-[18px]", k.icon)} strokeWidth={1.5} aria-hidden="true" />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -73,23 +76,52 @@ function CheckRow({ c }: { c: CheckView }) {
   );
 }
 
-/** The checks run on the draft before filing, failures first. */
-export function ValidationList({ checks, titleId }: { checks: CheckView[]; titleId: string }) {
+/** "1 fail · 1 to confirm · 2 warnings · 5 pass" */
+export function checkTally(checks: CheckView[]): string {
   const n = (k: CheckKind) => checks.filter((c) => c.kind === k).length;
-  const tally = [
+  return [
     n("fail") ? `${n("fail")} fail` : null,
     n("confirm") ? `${n("confirm")} to confirm` : null,
     n("warn") ? `${n("warn")} ${n("warn") === 1 ? "warning" : "warnings"}` : null,
     `${n("pass")} pass`,
-  ].filter(Boolean);
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
+/** One check in a single line, for the status panel above the form: icon, word, title, its boxes. */
+export function CheckLine({ c }: { c: CheckView }) {
+  const k = KIND[c.kind];
+  const anchorLine = c.lines.length > 0 ? c.lines[0] : undefined;
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-1 print:hidden">
+    <li className="grid grid-cols-[16px_minmax(0,1fr)] gap-x-3 px-4 py-3 sm:px-5">
+      <k.Icon className={cx("mt-0.5 size-4", k.icon)} strokeWidth={1.5} aria-hidden="true" />
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+        <span className={cx("text-xs font-medium", k.text)}>{k.label}</span>
+        <span className="text-ink">{c.title}</span>
+        {c.sadBoxes.map((b) => (
+          <a
+            key={b}
+            href={`#${boxAnchor(b, anchorLine)}`}
+            className="text-xs text-form-ink underline decoration-form/40 hover:decoration-form"
+          >
+            Box {b}
+          </a>
+        ))}
+      </p>
+    </li>
+  );
+}
+
+/** The checks run on the draft before filing, failures first. */
+export function ValidationList({ checks, titleId }: { checks: CheckView[]; titleId: string }) {
+  return (
+    <section id={CHECKS_ANCHOR} aria-labelledby={titleId} className="flex scroll-mt-28 flex-col gap-1 print:hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id={titleId} className="text-lg font-semibold [font-stretch:112%]">
           Checks before filing
         </h2>
-        <p className="text-sm text-ink-2">{tally.join(" · ")}</p>
+        <p className="text-sm text-ink-2">{checkTally(checks)}</p>
       </div>
       <ul className="divide-y divide-rule border-y border-rule">
         {checks.map((c) => (
