@@ -54,14 +54,14 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 
 **HS codes and duty rates** for the six sample lines are FY2026-27 values (1 July 2026 to 30 June 2027) from NBR's Operative Tariff and the Bangladesh Customs duty calculator. Descriptions and statutory CD match the NBR First Schedule for FY2026-27. Rates are percentages of assessable value. AIT and AT assume a commercial importer.
 
-| # | Sample item | HS code | CD | RD | SD | VAT | AIT | AT | TTI | Check it |
+| # | Sample item | HS code | CD | RD | SD | VAT | AT | AIT | TTI | Check it |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Wi-Fi 6 router, dual-band | 8517.62.30 | 10 | 0 | 0 | 0 (see note) | 2 | 7.5 | 20.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85176230) |
-| 2 | Bluetooth earbuds | 8518.30.00 | 25 | 5 | 0 | 15 | 5 | 7.5 | 64.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85183000) |
-| 3 | LED bulbs | 8539.52.00 | 25 | 5 | 0 | 15 | 5 | 7.5 | 64.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85395200) |
-| 4 | Li-ion power bank | 8507.80.10 | 10 | 0 | 0 | 15 | 5 | 7.5 | 39.75% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85078010) |
-| 5 | USB-C PD wall charger, 20 W or more | 8504.40.90 | 10 | 0 | 0 | 15 | 5 | 7.5 | 39.75% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85044090) |
-| 6 | Smartwatch | 8517.62.70 | 25 | 5 | 0 | 15 | 5 | 7.5 | 64.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85176270) |
+| 1 | Wi-Fi 6 router, dual-band | 8517.62.30 | 10 | 0 | 0 | 0 (see note) | 7.5 | 2 | 20.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85176230) |
+| 2 | Bluetooth earbuds | 8518.30.00 | 25 | 5 | 0 | 15 | 7.5 | 5 | 64.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85183000) |
+| 3 | LED bulbs | 8539.52.00 | 25 | 5 | 0 | 15 | 7.5 | 5 | 64.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85395200) |
+| 4 | Li-ion power bank | 8507.80.10 | 10 | 0 | 0 | 15 | 7.5 | 5 | 39.75% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85078010) |
+| 5 | USB-C PD wall charger, 20 W or more | 8504.40.90 | 10 | 0 | 0 | 15 | 7.5 | 5 | 39.75% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85044090) |
+| 6 | Smartwatch | 8517.62.70 | 25 | 5 | 0 | 15 | 7.5 | 5 | 64.25% | [calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=85176270) |
 
 Notes on the rates:
 
@@ -112,7 +112,7 @@ OCR + extraction ──▶ HS code engine ──▶ Bill of Entry generator (SAD
 | OCR | Tesseract and/or a cloud OCR API. English documents first, Bangla later. |
 | Extraction | An LLM with structured output turns raw text into normalised line items. |
 | HS code engine | Embeddings and vector search (RAG) over the NBR operative tariff's 8-digit lines. Returns the top 3 codes with confidence. The agent confirms. |
-| Duty engine | Rule-based CD, RD, SD, VAT, AIT and AT from the tariff and current SROs. |
+| Duty engine | Rule-based CD, RD, SD, VAT, AT and AIT from the tariff and current SROs. |
 | Permit checker | Rules that map HS codes and product attributes to BSW permits. |
 | SAD generator | Fills the Bill of Entry boxes from confirmed data and runs the validation checklist. |
 | Backend | Python, FastAPI |

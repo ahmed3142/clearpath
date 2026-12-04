@@ -26,8 +26,8 @@ const TERMS: Array<[string, string]> = [
   ["RD", "Regulatory duty, also on the assessable value. In FY2026-27 it is 5% on items whose customs duty is 25%."],
   ["SD", "Supplementary duty, on the assessable value plus CD and RD."],
   ["VAT", "Value added tax, on the assessable value plus CD, RD and SD."],
-  ["AIT", "Advance income tax, collected at import on the assessable value."],
   ["AT", "Advance tax, collected at import on the same base as VAT."],
+  ["AIT", "Advance income tax, collected at import on the assessable value."],
   ["TTI", "Total tax incidence: all six taxes together as a share of the assessable value."],
 ];
 
