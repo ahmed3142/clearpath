@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T15:39:39.404133+00:00",
+  "title": "Design System: ClearPath",
+  "extensions": {
+    "colorMeta": {
+      "form": {
+        "role": "primary",
+        "displayName": "Customs-Form Green",
+        "canonical": "#0e6b4f",
+        "tonalRamp": [
+          "#052a1f",
+          "#08402f",
+          "#0a5a42",
+          "#0e6b4f",
+          "#2f8a6c",
+          "#6fb39a",
+          "#b5dccb",
+          "#e4f1ea"
+        ]
+      },
+      "form-ink": {
+        "role": "primary",
+        "displayName": "Deep Form Green",
+        "canonical": "#0a5a42"
+      },
+      "form-tint": {
+        "role": "primary",
+        "displayName": "Form Wash",
+        "canonical": "#e4f1ea"
+      },
+      "stamp": {
+        "role": "secondary",
+        "displayName": "Stamp Red",
+        "canonical": "#c8321f",
+        "tonalRamp": [
+          "#4a120b",
+          "#76200f",
+          "#a02916",
+          "#c8321f",
+          "#dd5a48",
+          "#ec9184",
+          "#f6c6be",
+          "#fbeae7"
+        ]
+      },
+      "stamp-tint": {
+        "role": "secondary",
+        "displayName": "Stamp Wash",
+        "canonical": "#fbeae7"
+      },
+      "carbon": {
+        "role": "tertiary",
+        "displayName": "Carbon Amber",
+        "canonical": "#e2a23b",
+        "tonalRamp": [
+          "#3d2803",
+          "#5c3c05",
+          "#7a4e06",
+          "#a96f12",
+          "#e2a23b",
+          "#eebf73",
+          "#f7dcad",
+          "#fdf3e0"
+        ]
+      },
+      "carbon-ink": {
+        "role": "tertiary",
+        "displayName": "Carbon Ink",
+        "canonical": "#7a4e06"
+      },
+      "carbon-tint": {
+        "role": "tertiary",
+        "displayName": "Carbon Wash",
+        "canonical": "#fdf3e0"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Cool Form Paper",
+        "canonical": "#f6f7f4",
+        "tonalRamp": [
+          "#172033",
+          "#2e3748",
+          "#4a5468",
+          "#667085",
+          "#9aa1ab",
+          "#c9cdd0",
+          "#eef0ec",
+          "#f6f7f4"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Clean Sheet",
+        "canonical": "#ffffff"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "#eef0ec"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink Navy",
+        "canonical": "#172033",
+        "tonalRamp": [
+          "#0b1019",
+          "#172033",
+          "#2e3748",
+          "#4a5468",
+          "#667085",
+          "#9aa1ab",
+          "#c9cdd0",
+          "#eef0ec"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Navy Secondary",
+        "canonical": "#4a5468"
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink Navy Tertiary",
+        "canonical": "#667085"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "rgb(23 32 51 / 0.1)"
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "rgb(23 32 51 / 0.2)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline only; wide Anek at 120%."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section headings and large timeline figures; width 116%."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "App step titles via the display utility; width 118%."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "App copy at 14px, landing leads 16-18px; tabular figures."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Cell labels, Bangla glosses, box tags (11px/500). Sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-sheet",
+        "value": "0 1px 2px rgb(23 32 51 / 0.06), 0 10px 28px -12px rgb(23 32 51 / 0.22)",
+        "purpose": "Only on a rendered source document (the sample invoice), so it reads as paper on the desk."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 2px 8px rgb(23 32 51 / 0.12)",
+        "purpose": "Only on floating chart tooltips."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-form",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The one easing for every transition."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Colour and border state changes on controls and cells."
+      },
+      {
+        "name": "box-in",
+        "value": "320ms ease-form; opacity 0 to 1, translateY(4px) to none",
+        "purpose": "A value arriving in its SAD cell."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 0.01ms",
+        "purpose": "End states shown immediately under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action per view, e.g. Open the demo declaration.",
+      "html": "<button class=\"ds-btn-primary\">Open the demo declaration</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:8px;background:#0e6b4f;color:#fff;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-primary:hover{background:#0a5a42}.ds-btn-primary:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternate action on a white sheet, e.g. How it works.",
+      "html": "<button class=\"ds-btn-secondary\">How it works</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid rgb(23 32 51/.2);border-radius:8px;background:#fff;color:#172033;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:border-color 150ms cubic-bezier(0.22,1,0.36,1),color 150ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-secondary:hover{border-color:rgb(14 107 79/.5);color:#0a5a42}.ds-btn-secondary:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis chrome actions such as Reset demo.",
+      "html": "<button class=\"ds-btn-quiet\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>Reset demo</button>",
+      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#4a5468;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),color 150ms}.ds-btn-quiet:hover{background:#eef0ec;color:#172033}.ds-btn-quiet:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+    },
+    {
+      "name": "SAD Cell",
+      "kind": "custom",
+      "refersTo": "sad-cell",
+      "description": "One numbered Bill of Entry box; square against the soft UI.",
+      "html": "<div class=\"ds-cell\"><div class=\"ds-cell-head\"><span class=\"ds-boxtag\">31</span><span class=\"ds-cell-label\">Packages and description of goods</span></div><div class=\"ds-cell-value\">Wi-Fi router, dual band, 40 pcs</div></div>",
+      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif;font-variant-numeric:tabular-nums;transition:border-color 150ms,background-color 150ms}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#4a5468}.ds-cell-value{font-size:14px;font-weight:500;line-height:1.35;color:#172033}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#0a5a42;font-size:11px;font-weight:500;line-height:1}"
+    },
+    {
+      "name": "SAD Cell, Stamped",
+      "kind": "custom",
+      "refersTo": "sad-cell-stamped",
+      "description": "A confirmed box: form wash fill plus a green rubber stamp.",
+      "html": "<div class=\"ds-cell ds-cell--stamped\"><div class=\"ds-cell-head\"><span class=\"ds-boxtag\">33</span><span class=\"ds-cell-label\">Commodity code</span><span class=\"ds-stamp\">Confirmed</span></div><div class=\"ds-cell-value\">8517.62.30</div></div>",
+      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif;font-variant-numeric:tabular-nums}.ds-cell--stamped{border-color:rgb(14 107 79/.4);background:#e4f1ea}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#4a5468}.ds-cell-value{font-size:14px;font-weight:500;color:#172033}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#0a5a42;font-size:11px;font-weight:500;line-height:1}.ds-stamp{margin-left:auto;display:inline-flex;padding:0 6px;border:2px solid #0e6b4f;border-radius:4px;color:#0e6b4f;font-size:12px;font-weight:600;font-stretch:112%;line-height:1.25;transform:rotate(-3deg)}"
+    },
+    {
+      "name": "SAD Cell, Blocked",
+      "kind": "custom",
+      "refersTo": "sad-cell-blocked",
+      "description": "The one shipment-stalling block: stamp wash plus a red Missing stamp.",
+      "html": "<div class=\"ds-cell ds-cell--blocked\"><div class=\"ds-cell-head\"><span class=\"ds-boxtag\">44</span><span class=\"ds-cell-label\">BTRC NOC</span><span class=\"ds-stamp ds-stamp--red\">Missing</span></div><div class=\"ds-cell-value\">Required before ASYCUDA filing</div></div>",
+      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif}.ds-cell--blocked{border-color:rgb(200 50 31/.5);background:#fbeae7}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#4a5468}.ds-cell-value{font-size:14px;font-weight:500;color:#172033}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#0a5a42;font-size:11px;font-weight:500;line-height:1}.ds-stamp{margin-left:auto;display:inline-flex;padding:0 6px;border:2px solid;border-radius:4px;font-size:12px;font-weight:600;font-stretch:112%;line-height:1.25;transform:rotate(-3deg)}.ds-stamp--red{border-color:#c8321f;color:#c8321f}"
+    },
+    {
+      "name": "Confirmation Note",
+      "kind": "card",
+      "refersTo": "note-confirm",
+      "description": "Carbon amber note, only where a human must confirm.",
+      "html": "<section class=\"ds-note-confirm\"><strong>2 codes waiting</strong><p>Confirm the HS codes on lines 3 and 6 to finish the duty estimate.</p></section>",
+      "css": ".ds-note-confirm{max-width:420px;padding:12px 16px;border:1px solid rgb(226 162 59/.4);border-radius:12px;background:#fdf3e0;color:#172033;font:400 14px/1.5 'Anek Latin',sans-serif}.ds-note-confirm strong{font-weight:500;color:#7a4e06}.ds-note-confirm p{margin:4px 0 0;color:#4a5468}"
+    },
+    {
+      "name": "Landing Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky 56px paper bar with a bottom hairline rule.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-nav-mark\">ClearPath</span><nav><a href=\"#how\">How it works</a><a href=\"#pricing\">Pricing</a><a href=\"#sources\">Sources</a></nav></header>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:24px;height:56px;padding:0 20px;border-bottom:1px solid rgb(23 32 51/.1);background:#f6f7f4;font-family:'Anek Latin',sans-serif}.ds-nav-mark{font-weight:500;font-stretch:118%;color:#172033}.ds-nav nav{display:flex;gap:4px}.ds-nav a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;color:#4a5468;font-size:14px;font-weight:500;text-decoration:none;transition:background-color 150ms,color 150ms}.ds-nav a:hover{background:#eef0ec;color:#172033}.ds-nav a:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+    },
+    {
+      "name": "Step Bar Item",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "App step: round marker (never square), current step on a white sheet.",
+      "html": "<ol class=\"ds-steps\"><li><a class=\"ds-step\"><span class=\"ds-step-n ds-step-n--done\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M20 6 9 17l-5-5\"/></svg></span>Extract</a></li><li><a class=\"ds-step ds-step--current\" aria-current=\"step\"><span class=\"ds-step-n ds-step-n--current\">3</span>Classify</a></li><li><a class=\"ds-step\"><span class=\"ds-step-n\">4</span>Duty</a></li></ol>",
+      "css": ".ds-steps{display:flex;flex-direction:column;gap:4px;width:220px;margin:0;padding:0;list-style:none;font-family:'Anek Latin',sans-serif}.ds-step{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:1px solid transparent;border-radius:8px;color:#4a5468;font-size:14px;cursor:pointer;transition:background-color 150ms,color 150ms}.ds-step:hover{background:#eef0ec;color:#172033}.ds-step--current{border-color:rgb(23 32 51/.2);background:#fff;color:#172033;font-weight:500}.ds-step-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#eef0ec;color:#4a5468;font-size:12px;font-variant-numeric:tabular-nums}.ds-step-n--current{background:#172033;color:#fff}.ds-step-n--done{background:#0e6b4f;color:#fff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Customs Form",
+    "overview": "ClearPath does not describe a declaration; it is one. Every value that will land in the Bill of Entry wears its SAD box number, sits in a square-cornered numbered cell, and is ruled off with form-green hairlines on cool form paper. The interface around the form (buttons, cards, the step bar, the app panel) is softly rounded, so the eye can always tell the paper form apart from the tool that fills it.\n\nThe palette is a clerk's desk: green form ink, navy writing, one red rubber stamp, one amber carbon copy. Colour is semantic before it is decorative; red means a shipment will stall, amber means a human must confirm, green means the box is settled. Density is desk-grade (36px controls from `sm` up, 44px tap targets on phones), with tabular figures on every number because the product is mostly numbers.\n\nDepth is flat. Bands of the landing page are separated by full-width form rules, not by alternating backgrounds or floating cards. Motion is short and settling: a value arrives in its box, a stamp lands, nothing bounces.",
+    "keyCharacteristics": [
+      "Square form cells (2px) against softly rounded controls (8px), cards (12px) and panels (16px).",
+      "SAD box tags on every value bound for the declaration, and nowhere else.",
+      "Rubber-stamp marks (2px border, rotated -3deg) for confirmed and blocked states.",
+      "Wide Anek (width 112-120%) at weight 500 for display; size carries hierarchy, not weight.",
+      "Tabular figures everywhere; Anek Bangla for every Bangla label, set with `lang=\"bn\"`.",
+      "Flat surfaces, hairline rules, no gradients, no glows."
+    ],
+    "rules": [
+      {
+        "name": "The One Stamp Rule",
+        "body": "Stamp red marks a shipment-stalling block, one at a time. It is never used for emphasis, for errors in general, or for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Carbon Means Confirm Rule",
+        "body": "Amber appears only where a human must confirm something. If nothing waits on the user, there is no amber on screen.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Blend Rule",
+        "body": "No gradients between hues and no glows. Every surface is one flat colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Width Not Weight Rule",
+        "body": "Hierarchy comes from size and font width (112% to 120%). Weight stays at 500 for headings and 400 for text; nothing goes heavier except the stamp mark (600).",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on the body and inherited everywhere. HS codes, duty amounts and box numbers line up in columns.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Desk Rule",
+        "body": "Cards, cells, panels and buttons have no shadow. A shadow means a physical sheet of paper or a floating tooltip, nothing else.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do put a box tag on every value that will land in the Bill of Entry, and keep box tags off everything else.",
+      "Do keep form material square (2px) and UI chrome soft (8px, 12px, 16px).",
+      "Do show state as a whole-cell tint, a 40% to 50% border and a rubber stamp.",
+      "Do set headings in wide Anek at weight 500 (width 112% to 120%) and let size carry the hierarchy.",
+      "Do separate landing sections with a full-width hairline form rule.",
+      "Do mark Bangla text with `lang=\"bn\"` so it renders in Anek Bangla.",
+      "Do keep motion at 150ms for state changes and 320ms for a value arriving, on `cubic-bezier(0.22, 1, 0.36, 1)`, and show end states under reduced motion."
+    ],
+    "donts": [
+      "Don't use stamp red for anything except a shipment-stalling block, and show only one at a time.",
+      "Don't use carbon amber except where something waits for the user's confirmation.",
+      "Don't add hues beyond green, red, amber and the navy-on-paper neutrals, and never blend hues in a gradient or add a glow.",
+      "Don't put a shadow on cards, cells, panels or buttons.",
+      "Don't mark state with a coloured stripe down one side of a cell or card.",
+      "Don't use square step markers or square badges outside the form, because they read as SAD box tags.",
+      "Don't set labels in uppercase with wide tracking."
+    ]
+  }
+}

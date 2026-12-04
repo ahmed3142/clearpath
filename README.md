@@ -2,9 +2,9 @@
 
 An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and drafts the Bill of Entry: HS codes, a duty estimate and the Single Window permits the goods need, ready to key into ASYCUDA World.
 
-[Live prototype](TODO) · [Video pitch](TODO) · [Project Idea Doc](TODO)
+[Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](TODO) · [Project Idea Doc](TODO)
 
-<!-- TODO(submission): replace the three TODO links with the public Vercel URL, the YouTube link and the Google Drive PDF link. -->
+<!-- TODO(submission): swap these three links before submitting. Confirm the Vercel URL, then replace the two TODOs with the YouTube link (public or unlisted) and the Google Drive PDF link (anyone with the link can view). Make the GitHub repo public before submitting (rule 3.2). -->
 
 > **Round 1 prototype.** This repo holds a static frontend mockup and docs. Every AI result on screen is precomputed sample data. There is no OCR, LLM or backend code yet. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
 
@@ -39,16 +39,18 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 ### Not built yet
 
 - There is no OCR, LLM, HS model, rule engine, backend, database or API call in this repo. Competition rule 5.3 bans backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We build those parts from 11 to 20 Dec 2026.
-- The upload step simulates progress. It does not read your files.
-- Every extraction, HS suggestion, confidence score, duty figure and permit flag on screen is precomputed and stored as static data. App screens carry a "Round 1 prototype · sample data" label.
-- The confidence scores are illustrative. We have no accuracy measurements yet. We will measure HS accuracy on a test set during the build and report the result.
+- The upload step does not read your files. If you choose or drop a file, the app says it reads only the sample documents. "Use the sample documents" then plays a short reading animation.
+- Every extraction, HS suggestion, confidence score, duty figure, permit flag and validation check on screen is precomputed and stored in `src/lib/sample-data.ts`. App screens carry a "Round 1 prototype · sample data" label.
+- Confirming an HS code or marking a permit as applied switches between precomputed states. Nothing is recalculated. Your choices stay in the browser's `sessionStorage` and are not sent anywhere.
+- The confidence scores are sample numbers for the static mockup. They are not measured model accuracy. We will measure HS accuracy on a test set during the build and report the result.
 
 ### Invented for the demo
 
 - The consignment: a Dhaka electronics importer shipping six product lines from Shenzhen to Chattogram.
-- All company names, BIN, IRC, AIN, LC, invoice and Bill of Entry numbers. They follow the official formats but are made up.
-- The declarations queue on the dashboard and its numbers.
-- Any persona or scenario on the landing page. It is marked as illustrative.
+- All company names, addresses and vessels, and every BIN, IRC, AIN, LC, invoice and Bill of Entry number. They follow published formats where we found one, but they are made up. Notes in `src/lib/sample-data.ts` say which formats we could not confirm.
+- The declarations queue on the dashboard and its numbers. Free days before demurrage are sample values; port free-time rules were not checked. B/E references are dummy numbers, zero-padded so they cannot match a real Chattogram filing.
+- The people and workflows on the landing page. They are marked as illustrative, not customer stories.
+- The pricing on the landing page. It is a proposal. Nothing is charged in the prototype.
 
 ### Real, checked against official sources on 4 Dec 2026
 
@@ -123,23 +125,26 @@ OCR + extraction ──▶ HS code engine ──▶ Bill of Entry generator (SAD
 
 - Next.js 16.5, App Router, static export (`output: "export"`, `trailingSlash: true`)
 - React 19.3
-- TypeScript 5
+- TypeScript 5.9
 - Tailwind CSS 4.3
 - Anek Latin and Anek Bangla from Google Fonts, loaded with `next/font` and served from the site
 - lucide-react 1.87 for icons
 - motion 14.14 for the landing hero animation
 - Vercel for static hosting
 
-## Run locally
+## Run it locally
 
-You need Node.js 20 or newer.
+You need Node.js 20.19 or newer. We build with Node.js 24.
 
 ```bash
-npm install
-npm run dev     # dev server at http://localhost:3000
+npm ci          # install the exact versions in package-lock.json
+npm run dev     # dev server at http://localhost:3000 (the demo starts at /app/)
 npm run build   # static export to out/
 npx serve out   # preview the export (npm start does not apply to a static export)
+npm run lint    # ESLint
 ```
+
+`npm run build` writes plain HTML, CSS and JavaScript to `out/`. Any static host can serve that folder.
 
 ## Project structure
 
@@ -149,6 +154,7 @@ Routes (every one is a static page; the demo keeps its progress in `sessionStora
 |---|---|
 | `/` | Landing page |
 | `/app/` | Declarations queue (sample data) |
+| `/app/declaration/` | Start of the demo declaration |
 | `/app/declaration/upload/` | Step 1: the four shipping documents |
 | `/app/declaration/extract/` | Step 2: line items traced to the invoice |
 | `/app/declaration/classify/` | Step 3: HS codes, top 3 with confidence; the agent confirms |
@@ -156,67 +162,120 @@ Routes (every one is a static page; the demo keeps its progress in `sessionStora
 | `/app/declaration/permits/` | Step 5: BSW permit checks |
 | `/app/declaration/bill-of-entry/` | Step 6: the SAD-format draft and the checks before filing |
 
-Source:
+Source, two levels deep:
 
-- `src/app/`: routes and layouts
-- `src/components/landing/`: landing page sections
-- `src/components/app/`: the app shell, the Bill of Entry rail and one folder per step
-- `src/components/sad/`: SAD form pieces (box tag, cell, stamp)
-- `src/lib/sample-data.ts`: every value on screen (sample consignment, FY2026-27 tariff lines, BSW permits, SAD boxes, checks)
-- `src/lib/demo-store.tsx`: demo progress in `sessionStorage`
+```
+src/
+├── app/                  routes (App Router); every page is prerendered to static HTML
+│   ├── app/              the demo: declarations queue, then declaration/ with one folder per step
+│   ├── globals.css       design tokens and the Tailwind theme
+│   ├── icon.svg          favicon
+│   ├── layout.tsx        root layout; loads Anek Latin and Anek Bangla
+│   └── page.tsx          landing page
+├── components/
+│   ├── app/              app shell, step nav, Bill of Entry rail; one folder per step
+│   │                     (upload, extract, classify, duty, permits, boe) plus queue
+│   ├── brand/            wordmark
+│   ├── landing/          landing page sections and the sources they cite
+│   ├── sad/              SAD form pieces: box tag, cell, stamp
+│   └── ui/               button and the "Round 1 prototype · sample data" label
+└── lib/
+    ├── cx.ts             class-name helper
+    ├── declaration.ts    declaration state derived from the sample data; recalculates nothing
+    ├── demo-store.tsx    demo progress in sessionStorage; "Reset demo" clears it
+    ├── format.ts         number formatting for taka, dollars and kilograms
+    ├── sad-labels.ts     SAD box labels in English and Bangla
+    ├── sample-data.ts    every value on screen, with the source for each tariff and permit figure
+    └── steps.ts          the six steps and their routes
+```
 
-Docs in this repo:
+Other files:
 
+- `next.config.ts`: static export settings
+- `vercel.json`: tells Vercel to use the Next.js preset
 - `PRODUCT.md`: product brief, users and principles
-- `docs/`: Round 1 design notes
+- `DESIGN.md`: design system (colours, type, layout, components)
+- `docs/superpowers/`: Round 1 design spec and implementation plan
+- `.impeccable/surfaces/`: design brief for the landing page and the demo app
+- `AGENTS.md`: notes for coding agents, written by `next dev`
 
-## AI and tools used
+## AI tools, APIs and open-source software used
 
 Listed as required by Aethermind 2026 rule 7.2.
 
-### AI tools
+### AI tools used to build ClearPath
 
-| Tool | What we used it for |
-|---|---|
-| Claude Code (Anthropic) | Helped write the mockup code, the UI copy, this README and the sample data. |
-| Claude Code (Anthropic) | Helped with desk research on tariffs, BSW permits, the SAD form and the problem figures. A person checked every figure we use against its cited source. |
-| macOS built-in text-to-speech | Narration of the video pitch. The video labels it as an AI voiceover. |
-| Claude Code (Anthropic) | Helped write the video pitch: the Remotion project that assembles it and the script that records the prototype footage. The end card says so. |
+| Tool | Maker | What we used it for |
+|---|---|---|
+| Claude Code, running Claude Opus 5.5 | Anthropic | Code: helped write the mockup code and the sample data module. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Copy: drafts of the UI copy and this README. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Research: helped with desk research on tariffs, BSW permits, the SAD form and the problem figures. A person checked every figure we use against its cited source. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Design review: reviewed the screens for layout, accessibility and copy problems. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Video pitch: helped write the Remotion project that assembles it and the script that records the prototype footage. The end card says so. |
+| macOS text-to-speech, voice "Rishi" | Apple | The narration of the video pitch. It is an AI voiceover, and the video labels it "AI voiceover" on every frame. |
 
 - The mockup calls no AI service at runtime.
 - Any AI-made image or video we use carries a visible label.
 
-### Video tools
+### External APIs used at runtime
 
-The video pitch is assembled in code. The footage is screen capture of this prototype; the narration is the AI voice above.
+None in Round 1. The deployed mockup is static HTML, CSS and JavaScript. It sends no requests to any API, AI service or analytics service. Links to NBR, BSW, BTRC and other official pages open those sites like any link; the app fetches nothing from them.
 
-| Name | Used for | License |
+### Open-source libraries in this repo
+
+Every dependency and devDependency in `package.json`. Versions are the ones locked in `package-lock.json`; licenses are from each package's own `package.json`.
+
+| Package | Version | Type | Used for | License |
+|---|---|---|---|---|
+| [next](https://nextjs.org) | 16.5.0 | dependency | Framework and static export | MIT |
+| [react](https://react.dev) | 19.3.1 | dependency | UI | MIT |
+| [react-dom](https://react.dev) | 19.3.1 | dependency | Renders React in the browser | MIT |
+| [lucide-react](https://lucide.dev) | 1.87.0 | dependency | Icons | ISC |
+| [motion](https://motion.dev) | 14.14.0 | dependency | Landing hero animation | MIT |
+| [tailwindcss](https://tailwindcss.com) | 4.3.3 | devDependency | Styling | MIT |
+| [@tailwindcss/turbopack](https://tailwindcss.com) | 4.3.3 | devDependency | Tailwind CSS build integration | MIT |
+| [typescript](https://www.typescriptlang.org) | 5.9.3 | devDependency | Language | Apache-2.0 |
+| [eslint](https://eslint.org) | 10.16.0 | devDependency | Linting | MIT |
+| [eslint-config-next](https://nextjs.org/docs/app/api-reference/config/eslint) | 16.5.0 | devDependency | Next.js lint rules | MIT |
+| [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 20.19.43 | devDependency | Type definitions | MIT |
+| [@types/react](https://github.com/DefinitelyTyped/DefinitelyTyped) | 19.3.3 | devDependency | Type definitions | MIT |
+| [@types/react-dom](https://github.com/DefinitelyTyped/DefinitelyTyped) | 19.3.0 | devDependency | Type definitions | MIT |
+
+Their own dependencies are listed in `package-lock.json`. We run them on [Node.js](https://nodejs.org) (MIT) with npm (Artistic-2.0). The preview command `npx serve out` uses [serve](https://github.com/vercel/serve) (MIT).
+
+### Fonts and icons
+
+| Name | Source | License |
 |---|---|---|
-| [Remotion](https://www.remotion.dev) 4.0.548 | Video assembly: scenes, captions, timing | Remotion License, free for individuals and teams of 3 or fewer |
-| [Playwright](https://playwright.dev) | Footage capture: drives the prototype in Chromium and records it | Apache-2.0 |
-| [FFmpeg](https://ffmpeg.org) | Encoding the footage and the voice (H.264, loudness normalisation) | LGPL-2.1 / GPL |
-| [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) | Type in the video, same as the app | SIL Open Font License 1.1 |
+| [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) by Ek Type | Google Fonts, through `next/font`; downloaded at build time and served from our site | SIL Open Font License 1.1 |
+| [Lucide](https://lucide.dev) icons | lucide-react | ISC |
 
-### Open-source libraries and fonts
+### Video pitch toolchain
 
-| Name | Used for | License |
-|---|---|---|
-| [Next.js](https://nextjs.org) | Framework and static export | MIT |
-| [React](https://react.dev) | UI | MIT |
-| [TypeScript](https://www.typescriptlang.org) | Language | Apache-2.0 |
-| [Tailwind CSS](https://tailwindcss.com) | Styling | MIT |
-| [lucide-react](https://lucide.dev) | Icons | ISC |
-| [motion](https://motion.dev) | Animation | MIT |
-| [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) by Ek Type | Latin and Bangla type | SIL Open Font License 1.1 |
-| [@tailwindcss/turbopack](https://tailwindcss.com) (dev) | Tailwind CSS build integration | MIT |
-| [ESLint](https://eslint.org) and [eslint-config-next](https://nextjs.org/docs/app/api-reference/config/eslint) (dev) | Linting | MIT |
-| [@types/node, @types/react, @types/react-dom](https://github.com/DefinitelyTyped/DefinitelyTyped) (dev) | Type definitions | MIT |
+The video pitch is assembled in code, in a separate Remotion project kept outside this repo. The footage is screen capture of this prototype; the narration is the AI voice listed above.
+
+| Tool | Version | Used for | License |
+|---|---|---|---|
+| [Remotion](https://www.remotion.dev): remotion, @remotion/cli, @remotion/media | 4.0.548 | Scenes, timing, audio and rendering to H.264 | Remotion License. Source-available, not an OSI open-source license. Free for individuals, for-profit companies with up to 3 employees and non-profits; larger companies need a paid Company License. We are a student team, not a company, and use the Free License. |
+| @remotion/captions, @remotion/google-fonts | 4.0.548 | Captions; loading Anek Latin and Anek Bangla | MIT |
+| [React](https://react.dev), react-dom | 19.3.1 | Remotion scenes | MIT |
+| [Playwright for Python](https://playwright.dev/python/) | 1.60.0 | Drives the prototype in Chromium and captures the footage | Apache-2.0 |
+| [FFmpeg](https://ffmpeg.org) | 8.1.1 | Encoding the footage and the voice (H.264, loudness normalisation) | LGPL-2.1-or-later; the Homebrew build we used is GPL-3.0-or-later |
+| macOS `say`, voice "Rishi" | | Text-to-speech for the AI voiceover | Part of macOS (Apple software license) |
+| [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) | | Type in the video, same as the app | SIL Open Font License 1.1 |
+| TypeScript, ESLint, Prettier, @remotion/eslint-config-flat, @types/react, @types/web | | Type checks and formatting for the video project | Apache-2.0 (TypeScript, @types/web), MIT (the rest) |
+
+### Data
+
+Tariff lines, rates and permit rules in the sample data come from public NBR, Bangladesh Customs, Bangladesh Bank, BSW, BTRC, BSTI and Ministry of Commerce documents. The problem figures come from NBR studies and Bangladeshi newspapers. Every source is listed under [Data sources](#data-sources).
 
 ### Services
 
 - **Vercel**: hosts the static mockup.
 - **Google Fonts**: font files. `next/font` downloads them at build time and serves them from our own site.
 - **GitHub**: code hosting.
+- **YouTube**: hosts the video pitch.
+- **Google Drive**: hosts the Project Idea Doc PDF.
 
 ### Planned for the build phase
 
@@ -231,11 +290,16 @@ Tariff, duty and the Bill of Entry:
 - NBR First Schedule FY2026-27: [Chapter 85](https://nbr.gov.bd/uploads/tariff_schedule/Chapter_851.pdf), [Chapter 91](https://nbr.gov.bd/uploads/tariff_schedule/Chapter_91.pdf), [Chapter 94](https://nbr.gov.bd/uploads/tariff_schedule/Chapter_94.pdf)
 - [Regulatory duty SRO 248-Ain/2026/78](https://nbr.gov.bd/uploads/sros/248._%E2%80%8DSRO-RD-2026-New_.pdf) (5% RD on 25% CD lines from 1 Jul 2026)
 - [VAT exemption SRO 127-Ain/2026/332-Mushak](https://nbr.gov.bd/uploads/sros/VAT_SRO-127.pdf)
+- [AT exemption SRO 139-Ain/2026/344-Mushak](https://nbr.gov.bd/uploads/sros/VAT_SRO-139.pdf)
 - [Finance Bill 2026-27](https://bangladeshcustoms.gov.bd/budget/Finance-BILL-2026-2027.pdf) (SD Table-1)
 - [Customs Valuation Rules 2000](https://bangladeshcustoms.gov.bd/sro/9._SRO57-Law-2000-1821-Cus_2000_CustomsValuation(DeterminationOfValueForImportedGoods)Rules-2000_.pdf), rule 10(2)
+- [Customs Act 2023](https://bdlaws.minlaw.gov.bd/upload/act/2026-01-18-15-26-57-124.-Customs-Act,-2023.pdf) (s.27, s.30)
 - [Bill of Entry SAD form](https://bangladeshcustoms.gov.bd/download/Bill_of_Entry_SAD_form.pdf), linked from the [Customs Clearance page](https://bangladeshcustoms.gov.bd/trade_info/customs_clearance)
+- [NBR Order 120/2001](https://bangladeshcustoms.gov.bd/download/11._ORDER120-2001-Cus_2001_PrescribedBillOfEntryAndBillOfExportOrder-2001_.pdf) (documents filed with the Bill of Entry)
+- [CPC national codes](https://customs.gov.bd/files/CPC_New_2022.pdf)
 - [Customs office codes](https://customs.gov.bd/portal/services/billTracking/billTracking.jsf) (bill tracking dropdown)
 - [Bangladesh Bank exchange rate, 2 Dec 2026](https://www.bb.org.bd/econdata/exchange_rate/exchange_rate_02_12_2026.pdf)
+- [KPMG, Bangladesh Tax 2026](https://assets.kpmg.com/content/dam/kpmg/bd/pdf/Tax/Bangladesh_Tax_2026.pdf) (the base each tax is charged on)
 
 Bangladesh Single Window and permits:
 
@@ -252,6 +316,19 @@ Problem figures:
 - [NBR Time Release Study 2022](https://nbr.gov.bd/uploads/publications/TRS_2022.pdf) (11 days 6 hours at Chattogram; 75% importers and C&F agents, 14% port, 8% customs)
 - [The Daily Star, 23 Oct 2026](https://www.thedailystar.net/business/economy/news/ctg-port-clearance-slows-post-declaration-delays-double-4305231) (NBR April 2026 study: 13.2 days; 7.4 days before filing)
 - [The Business Standard, 30 Jun 2025](https://www.tbsnews.net/node/1177691) (paper permits no longer valid)
+- [The Financial Express, 17 Aug 2026](https://today.thefinancialexpress.com.bd/public/last-page/capital-machinery-faces-longest-port-delays-1786905133) and [The Business Standard, 12 Oct 2026](https://www.tbsnews.net/bangladesh/pay-48-more-container-cargo-clearance-time-drags-11-days-1569816) (about 2,205 import Bills of Entry a day at Chattogram Custom House)
+
+Free tools compared on the landing page:
+
+- [DutyBD](https://dutybd.app/), [dutycalculatorbd](https://www.dutycalculatorbd.com/) and the [NBR duty calculator](https://bangladeshcustoms.gov.bd/trade_info/duty_calculator) (public pages)
+
+## Competition compliance
+
+- **Repo created after 25 Nov 2026** (rules 3.2 and 5.3). The repository was created on 4 Dec 2026. The first commit is dated 4 Dec 2026, 18:52 (UTC+6).
+- **Static mockup and docs only before 11 Dec 2026, 12:00 PM** (rules 3.2 and 5.3). `next.config.ts` sets `output: "export"`, and the build is plain HTML, CSS and JavaScript in `out/`. There are no API routes, server actions, middleware, database schemas, API integrations or AI/ML code. Every AI result is precomputed sample data.
+- **Open-source license** (rule 7.1). MIT, see [LICENSE](LICENSE).
+- **AI and outside tools listed** (rule 7.2). See [AI tools, APIs and open-source software used](#ai-tools-apis-and-open-source-software-used). The AI voiceover is labelled in the video.
+- **Public links** (rule 3.2). The repo, the live prototype, the video pitch and the Project Idea Doc are public at submission.
 
 ## Team
 
