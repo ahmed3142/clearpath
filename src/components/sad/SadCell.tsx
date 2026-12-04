@@ -16,8 +16,8 @@ type SadCellProps = {
   className?: string;
 };
 
-// Whole-cell tint and border per state; no side stripes. A confirmed (stamped) cell
-// also carries a rubber-stamp mark.
+// Whole-cell tint and border per state; no side stripes. Confirmed and blocked cells
+// also carry a rubber-stamp mark in the header, like a clerk's stamp on the paper form.
 const stateClass: Record<SadCellState, string> = {
   empty: "border-rule bg-card",
   filled: "border-rule bg-card",
@@ -25,9 +25,15 @@ const stateClass: Record<SadCellState, string> = {
   blocked: "border-stamp/50 bg-stamp-tint",
 };
 
+const stateMark: Partial<Record<SadCellState, { text: string; tone: "form" | "stamp" }>> = {
+  stamped: { text: "Confirmed", tone: "form" },
+  blocked: { text: "Missing", tone: "stamp" },
+};
+
 /** One numbered cell of the Bill of Entry. Square-cornered on purpose: the form against the softer UI. */
 export function SadCell({ box, label, labelBn, value, state = "filled", children, className }: SadCellProps) {
   const isEmpty = state === "empty";
+  const mark = stateMark[state];
   return (
     <div
       className={cx(
@@ -45,8 +51,8 @@ export function SadCell({ box, label, labelBn, value, state = "filled", children
             {labelBn}
           </span>
         ) : null}
-        {state === "stamped" ? (
-          <Stamp tone="form" size="sm" text="Confirmed" className={cx("shrink-0", labelBn ? "ml-1" : "ml-auto")} />
+        {mark ? (
+          <Stamp tone={mark.tone} size="sm" text={mark.text} className={cx("shrink-0", labelBn ? "ml-1" : "ml-auto")} />
         ) : null}
       </div>
       {isEmpty ? (

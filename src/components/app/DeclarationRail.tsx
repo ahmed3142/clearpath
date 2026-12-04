@@ -31,6 +31,11 @@ type RailBox = {
   state?: (s: DemoState) => SadCellState;
 };
 
+/** "2", "2 and 6", "1, 2 and 6" */
+function andList(items: Array<string | number>): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 function Sub({ children }: { children: ReactNode }) {
   return <span className="block text-xs font-normal text-ink-2">{children}</span>;
 }
@@ -169,8 +174,10 @@ export const RAIL_BOXES: RailBox[] = [
     box: 37,
     label: "CPC",
     labelBn: "সিপিসি",
-    filledBy: "duty",
-    explain: "Customs procedure code: 4000 is release for home use with no previous procedure.",
+    // Consignment-level data, so it fills with the other extracted values (controller ruling).
+    filledBy: "extract",
+    explain:
+      "Customs procedure code. 4000 000 is read as home use with no previous procedure and no national code; this sample has not verified that reading.",
     value: () => `${consignment.declaration.cpcA} ${consignment.declaration.cpcB}`,
   },
   {
@@ -231,19 +238,21 @@ export const RAIL_BOXES: RailBox[] = [
 /** Live Bill of Entry draft: boxes fill as each step completes. */
 export function DeclarationRail({ className }: { className?: string }) {
   const demo = useDemo();
+  // The rail renders twice (aside and drawer), so its ids must be unique per instance.
   const titleId = useId();
+  const countId = useId();
   const filled = RAIL_BOXES.filter((b) => demo.done[b.filledBy]).length;
   const blocking = blockingPermits(demo.permitAction);
   const toCheck = permitsToCheck(demo.permitAction);
   const ready = demo.done["bill-of-entry"] && blocking.length === 0 && allHsConfirmed(demo.hsPick);
 
   return (
-    <section aria-labelledby={titleId} className={cx("flex flex-col gap-3", className)}>
+    <section aria-labelledby={titleId} aria-describedby={countId} className={cx("flex flex-col gap-3", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={titleId} className="text-base font-semibold [font-stretch:112%]">
           Bill of Entry draft
         </h2>
-        <p className="text-xs text-ink-2" aria-live="polite">
+        <p id={countId} className="text-xs text-ink-2" aria-live="polite">
           {filled} of {RAIL_BOXES.length} boxes filled
         </p>
       </div>
@@ -280,10 +289,11 @@ export function DeclarationRail({ className }: { className?: string }) {
               {toCheck
                 .map(
                   (p) =>
-                    `${permitName(p)} for ${p.lines
-                      .map((n) => lineByNo(n)?.shortName.toLowerCase())
+                    // Item names as printed (no lowercasing: "Bluetooth", "LED", "Wi-Fi" are names).
+                    `${permitName(p)} for line${p.lines.length > 1 ? "s" : ""} ${andList(p.lines)} (${p.lines
+                      .map((n) => lineByNo(n)?.shortName)
                       .filter(Boolean)
-                      .join(" and ")}`,
+                      .join(", ")})`,
                 )
                 .join("; ")}
             </p>

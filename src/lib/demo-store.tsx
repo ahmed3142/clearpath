@@ -4,6 +4,7 @@
 // mid-flow keeps the user's place; "Reset demo" clears it. No server, no network.
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { DEFAULT_HS_PICK, isKnownPick } from "./declaration";
 import { STEP_SLUGS, type StepSlug } from "./steps";
 
 export const DEMO_STORAGE_KEY = "clearpath-demo-v1";
@@ -12,7 +13,11 @@ export type PermitAction = "applied" | undefined;
 
 export type DemoState = {
   done: Record<StepSlug, boolean>;
-  /** lineId → confirmed HS code (dotted, e.g. "8517.62.30") */
+  /**
+   * lineId → confirmed HS code (dotted, e.g. "8517.62.30"). lineId is lineKey(lineNo),
+   * i.e. "1"–"6". Starts as DEFAULT_HS_PICK: the agent-confirmed pick from the sample data
+   * for every line except the LED line ("3"), which starts unconfirmed.
+   */
   hsPick: Record<string, string>;
   /** permitId → action the user took in this demo */
   permitAction: Record<string, PermitAction>;
@@ -34,7 +39,7 @@ function emptyDone(): Record<StepSlug, boolean> {
 
 const INITIAL: DemoState = Object.freeze({
   done: emptyDone(),
-  hsPick: {},
+  hsPick: { ...DEFAULT_HS_PICK },
   permitAction: {},
   explain: false,
 }) as DemoState;
@@ -58,9 +63,11 @@ function parse(raw: string | null): DemoState {
     if (isRecord(data.done)) {
       for (const s of STEP_SLUGS) done[s] = data.done[s] === true;
     }
-    const hsPick: Record<string, string> = {};
+    // Defaults first, then stored picks that name a real line and one of its candidates
+    // (drops stale keys such as the stub's "L3").
+    const hsPick: Record<string, string> = { ...DEFAULT_HS_PICK };
     if (isRecord(data.hsPick)) {
-      for (const [k, v] of Object.entries(data.hsPick)) if (typeof v === "string") hsPick[k] = v;
+      for (const [k, v] of Object.entries(data.hsPick)) if (typeof v === "string" && isKnownPick(k, v)) hsPick[k] = v;
     }
     const permitAction: Record<string, PermitAction> = {};
     if (isRecord(data.permitAction)) {

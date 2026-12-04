@@ -34,20 +34,52 @@ export function candidateFor(cls: LineClassification, code: string): HsCandidate
   return cls.candidates.find((c) => c.code === code);
 }
 
-export type HsResolution =
-  | { code: string; confirmed: true; byAgent: boolean }
-  | { code: undefined; confirmed: false; byAgent: false };
+/**
+ * The code a line starts the demo with: the agent's confirmed pick from the sample data,
+ * except on a needsReview line (the LED bulbs, line 3). That line starts unconfirmed even
+ * though the data module carries a confirmedCode for it; the agent confirms it in the demo.
+ */
+export function presetPick(cls: LineClassification): string | undefined {
+  return cls.needsReview ? undefined : cls.confirmedCode;
+}
 
 /**
- * The HS code a line carries right now (Review Focus 1). With no agent pick yet, a
- * line defaults to its top candidate; a needsReview line (the LED bulbs) has no code
- * until the agent picks one, even though the data module carries a confirmedCode for it.
+ * Starting value of the demo store's hsPick (Review Focus 1): lineKey → agent-confirmed
+ * code for every line except needsReview lines. Here: lines 1, 2, 4, 5 and 6.
+ */
+export const DEFAULT_HS_PICK: Readonly<Record<string, string>> = Object.freeze(
+  Object.fromEntries(
+    hsCandidates.flatMap((cls) => {
+      const code = presetPick(cls);
+      return code ? [[lineKey(cls.lineNo), code]] : [];
+    }),
+  ),
+);
+
+/** True when key is a line's lineKey and code is one of that line's candidates. */
+export function isKnownPick(key: string, code: string): boolean {
+  const cls = hsCandidates.find((c) => lineKey(c.lineNo) === key);
+  return cls !== undefined && candidateFor(cls, code) !== undefined;
+}
+
+export type HsResolution =
+  | { code: string; confirmed: true; byAgent: boolean; candidate: HsCandidate }
+  | { code: undefined; confirmed: false; byAgent: false; candidate: undefined };
+
+/**
+ * The HS code a line carries right now. hsPick normally holds DEFAULT_HS_PICK plus the
+ * agent's picks; if a key is absent the line falls back to its presetPick, so a bare {}
+ * behaves like the defaults. A needsReview line has no code until the agent picks one.
+ * A code that is not one of the line's candidates does not count as confirmed.
+ * byAgent is true when the code differs from the line's preset, i.e. the agent picked it
+ * in this demo (always true for a needsReview line once confirmed).
  */
 export function resolveHs(cls: LineClassification, hsPick: Record<string, string>): HsResolution {
-  const picked = hsPick[lineKey(cls.lineNo)];
-  if (picked) return { code: picked, confirmed: true, byAgent: true };
-  if (!cls.needsReview) return { code: topCandidate(cls).code, confirmed: true, byAgent: false };
-  return { code: undefined, confirmed: false, byAgent: false };
+  const preset = presetPick(cls);
+  const code = hsPick[lineKey(cls.lineNo)] ?? preset;
+  const candidate = code === undefined ? undefined : candidateFor(cls, code);
+  if (!candidate) return { code: undefined, confirmed: false, byAgent: false, candidate: undefined };
+  return { code: candidate.code, confirmed: true, byAgent: candidate.code !== preset, candidate };
 }
 
 export function allHsConfirmed(
@@ -74,8 +106,8 @@ export function unconfirmedLines(hsPick: Record<string, string>): LineItem[] {
 export function consignmentTax(hsPick: Record<string, string>): { totalTax: number; provisional: boolean } {
   let totalTax: number = dutyTotals.totalTax;
   for (const cls of hsCandidates) {
-    const code = resolveHs(cls, hsPick).code ?? topCandidate(cls).code;
-    totalTax += candidateFor(cls, code)?.deltaVsConfirmedBdt ?? 0;
+    const candidate = resolveHs(cls, hsPick).candidate ?? topCandidate(cls);
+    totalTax += candidate.deltaVsConfirmedBdt;
   }
   return { totalTax, provisional: !allHsConfirmed(hsPick) };
 }

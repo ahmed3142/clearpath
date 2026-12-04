@@ -5,7 +5,7 @@
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useDemo } from "@/lib/demo-store";
-import { nextStep, stepBySlug, stepIndex, type StepSlug } from "@/lib/steps";
+import { nextStep, stepBySlug, type StepSlug } from "@/lib/steps";
 
 export function StepPlaceholder({ slug, summary }: { slug: StepSlug; summary: string }) {
   const { done, markDone } = useDemo();
@@ -15,10 +15,12 @@ export function StepPlaceholder({ slug, summary }: { slug: StepSlug; summary: st
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-[28px] display sm:text-[32px]">{step.label}</h1>
-        <p className="mt-1 text-sm text-ink-2">
-          Step {stepIndex(slug) + 1} of 6 · <span lang="bn">{step.labelBn}</span>
-        </p>
+        <h1 className="text-[28px] display sm:text-[32px]">
+          {step.label}{" "}
+          <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
+            {step.labelBn}
+          </span>
+        </h1>
         <p className="mt-2 max-w-[60ch] text-ink-2">{summary}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
