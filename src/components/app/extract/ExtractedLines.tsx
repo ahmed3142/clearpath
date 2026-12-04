@@ -27,10 +27,19 @@ export type ExtractedLinesProps = {
   explain: boolean;
 };
 
-/** One ruled entry per invoice line: the values it puts into boxes 31, 34, 38 and 42. */
+/**
+ * One ruled entry per invoice line: the values it puts into boxes 31, 34, 38 and 42.
+ * Boxes 34, 38 and 42 sit in fixed columns, box number over value, so they line up down
+ * the list. When the list has the full width (560px and up) they move beside Box 31.
+ */
 export function ExtractedLines({ selected, hovered, onSelect, onHover, explain }: ExtractedLinesProps) {
+  const values = (line: LineItem) => [
+    { box: 34, name: "Origin", value: line.countryOfOrigin },
+    { box: 38, name: "Net weight", value: kg(line.netKg) },
+    { box: 42, name: "Item price", value: usd(line.cifUsd) },
+  ];
   return (
-    <ol className="border-y border-rule">
+    <ol className="@container border-y border-rule">
       {lineItems.map((line) => {
         const b = box31(line);
         const isSelected = selected === line.lineNo;
@@ -64,41 +73,31 @@ export function ExtractedLines({ selected, hovered, onSelect, onHover, explain }
               {line.lineNo}
             </button>
 
-            <div className="min-w-0">
-              <p className="flex items-start gap-2">
-                <BoxTag n={31} className="mt-[3px]" />
-                <span className="text-sm leading-snug font-medium text-ink">{b.description}</span>
-              </p>
-              <p className="mt-0.5 pl-[30px] text-xs text-ink-2">
-                {b.packages} · {b.marks}
-              </p>
+            <div className="grid min-w-0 gap-y-2 @min-[560px]:grid-cols-[minmax(0,1fr)_auto] @min-[560px]:gap-x-6">
+              <div className="min-w-0">
+                <p className="flex items-start gap-2">
+                  <BoxTag n={31} className="mt-[3px]" />
+                  <span className="text-sm leading-snug font-medium text-ink">{b.description}</span>
+                </p>
+                <p className="mt-0.5 pl-[30px] text-xs text-ink-2">
+                  {b.packages} · {b.marks}
+                </p>
+              </div>
 
-              <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 pl-[30px] text-sm">
-                <div className="flex items-center gap-1.5">
-                  <dt>
-                    <BoxTag n={34} />
-                    <span className={explain ? "ml-1.5 text-xs text-ink-2" : "sr-only"}>Origin</span>
-                  </dt>
-                  <dd className="font-medium text-ink">{line.countryOfOrigin}</dd>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <dt>
-                    <BoxTag n={38} />
-                    <span className={explain ? "ml-1.5 text-xs text-ink-2" : "sr-only"}>Net weight</span>
-                  </dt>
-                  <dd className="font-medium whitespace-nowrap text-ink">{kg(line.netKg)}</dd>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <dt>
-                    <BoxTag n={42} />
-                    <span className={explain ? "ml-1.5 text-xs text-ink-2" : "sr-only"}>Item price</span>
-                  </dt>
-                  <dd className="font-medium whitespace-nowrap text-ink">{usd(line.cifUsd)}</dd>
-                </div>
+              <dl className="grid grid-cols-[minmax(0,3fr)_minmax(0,4fr)_minmax(0,5fr)] gap-x-3 text-sm @min-[560px]:grid-cols-[64px_96px_124px]">
+                {values(line).map((v) => (
+                  <div key={v.box} className="flex min-w-0 flex-col gap-1">
+                    <dt className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <BoxTag n={v.box} />
+                      <span className={explain ? "text-xs leading-none text-ink-2" : "sr-only"}>{v.name}</span>
+                    </dt>
+                    <dd className="font-medium whitespace-nowrap text-ink">{v.value}</dd>
+                  </div>
+                ))}
               </dl>
 
               {isSelected ? (
-                <ul className="mt-2.5 space-y-1 pl-[30px] text-xs text-ink-2">
+                <ul className="space-y-1 text-xs text-ink-2 @min-[560px]:col-span-2">
                   <li>
                     As printed, invoice row {line.invoiceSource.row}:{" "}
                     <span className="text-ink [font-stretch:84%]">{line.rawText}</span>

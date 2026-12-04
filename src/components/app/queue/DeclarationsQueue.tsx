@@ -43,6 +43,19 @@ const dotClass: Record<QueueStatus, string> = {
   Assessed: "bg-ink-3",
 };
 
+// When the table is wider than the screen, a soft edge shows on the side that has more
+// columns. The card-coloured covers scroll with the table ("local") and hide each edge
+// once that end is reached; the edges themselves stay put ("scroll").
+const scrollEdges = {
+  background: [
+    "linear-gradient(to right, var(--color-card) 40%, transparent) left / 40px 100% no-repeat local",
+    "linear-gradient(to left, var(--color-card) 40%, transparent) right / 40px 100% no-repeat local",
+    "linear-gradient(to right, rgb(23 32 51 / 0.09), transparent) left / 16px 100% no-repeat scroll",
+    "linear-gradient(to left, rgb(23 32 51 / 0.09), transparent) right / 16px 100% no-repeat scroll",
+    "var(--color-card)",
+  ].join(", "),
+};
+
 /** Filed and assessed rows have left the agent's desk: their text steps down to ink-2. */
 const settled = (s: QueueStatus) => s === "Filed" || s === "Assessed";
 
@@ -122,8 +135,8 @@ export function DeclarationsQueue() {
       ) : null}
 
       <div className="overflow-hidden rounded-panel border border-rule bg-card">
-        <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+        <div className="relative overflow-x-auto" style={scrollEdges}>
+          <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
             <caption className="sr-only">
               Declarations in the queue. Only {DEMO_ID} opens in this prototype; the other rows are sample rows.
             </caption>
@@ -184,7 +197,7 @@ export function DeclarationsQueue() {
                       )}
                       {isDemo ? <span className="mt-0.5 block text-xs text-ink-2">Demo declaration</span> : null}
                     </td>
-                    <td className="max-w-[300px] px-3 py-3.5">
+                    <td className="max-w-[300px] min-w-[240px] px-3 py-3.5">
                       <span className={cx("block font-medium", quiet ? "text-ink-2" : "text-ink")}>
                         <SampleName value={item.importer} />
                       </span>

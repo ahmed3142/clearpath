@@ -22,10 +22,17 @@ export function ExtractStep() {
   const { markDone, explain } = useDemo();
   const [selected, setSelected] = useState<number>(lineItems[0].lineNo);
   const [hovered, setHovered] = useState<number | null>(null);
+  const figureRef = useRef<HTMLElement>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  /** Side by side (wide content area) rather than stacked. */
+  // Layout, by the width of the content area (container queries below):
+  //   from 860px  invoice and list side by side, the invoice pinned (1600 wide screens)
+  //   560-860px   invoice at full width in a viewer pinned above the list (1440, tablets),
+  //               so a selection on either side is always in view with its match
+  //   below 560   phones: the sheet fits the width, the list follows, nothing is pinned
+
+  /** Side by side rather than stacked. */
   function sideBySide() {
     const v = viewerRef.current?.getBoundingClientRect();
     const l = listRef.current?.getBoundingClientRect();
@@ -36,22 +43,53 @@ export function ExtractStep() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   }
 
-  // From the list: on a narrow screen the sheet scrolls sideways inside its viewer, so
-  // bring the highlighted row into that viewer. The page itself does not jump.
-  function selectFromList(lineNo: number) {
-    setSelected(lineNo);
+  /** Scroll the invoice viewer (not the page) until the line's region is in it. */
+  function revealRegion(lineNo: number) {
     const viewer = viewerRef.current;
     const target = document.getElementById(`invoice-line-${lineNo}`);
-    if (viewer && target && viewer.scrollWidth > viewer.clientWidth) {
-      viewer.scrollTo({ left: Math.max(0, target.offsetLeft - 16), behavior: behavior() });
+    if (!viewer || !target) return;
+    const v = viewer.getBoundingClientRect();
+    const t = target.getBoundingClientRect();
+    let top = viewer.scrollTop;
+    let left = viewer.scrollLeft;
+    if (t.top < v.top + 8 || t.bottom > v.bottom - 8) top += t.top + t.height / 2 - (v.top + v.height / 2);
+    if (viewer.scrollWidth > viewer.clientWidth && (t.left < v.left || t.right > v.right)) left += t.left - v.left - 12;
+    if (Math.round(top) !== viewer.scrollTop || Math.round(left) !== viewer.scrollLeft) {
+      viewer.scrollTo({ top, left, behavior: behavior() });
     }
   }
 
-  // From the invoice: with the two side by side, make sure the line's entry is on screen.
+  /**
+   * Scroll the page until the line's entry is in view: below the pinned invoice when the
+   * two are stacked, below the app header when they sit side by side. On phones nothing is
+   * pinned, so the page stays where the reader put it.
+   */
+  function revealEntry(lineNo: number) {
+    const fig = figureRef.current;
+    const entry = document.getElementById(`extracted-line-${lineNo}`);
+    if (!fig || !entry) return;
+    const style = getComputedStyle(fig);
+    if (style.position !== "sticky") return;
+    const pinnedTop = parseFloat(style.top) || 0;
+    // + the 12px card band under the pinned invoice
+    const top = (sideBySide() ? pinnedTop : pinnedTop + fig.offsetHeight + 12) + 8;
+    // Below lg the Bill of Entry drawer bar covers the bottom of the window.
+    const bottom = window.innerHeight - (window.matchMedia("(min-width: 64rem)").matches ? 12 : 80);
+    const r = entry.getBoundingClientRect();
+    let dy = 0;
+    if (r.bottom > bottom) dy = r.bottom - bottom;
+    if (r.top - dy < top) dy = r.top - top;
+    if (dy !== 0) window.scrollBy({ top: dy, behavior: behavior() });
+  }
+
+  function selectFromList(lineNo: number) {
+    setSelected(lineNo);
+    revealRegion(lineNo);
+  }
+
   function selectFromInvoice(lineNo: number) {
     setSelected(lineNo);
-    if (!sideBySide()) return;
-    document.getElementById(`extracted-line-${lineNo}`)?.scrollIntoView({ block: "nearest", behavior: behavior() });
+    revealEntry(lineNo);
   }
 
   function confirm() {
@@ -63,8 +101,8 @@ export function ExtractStep() {
     <div className="flex flex-col gap-6">
       <StepTitle label={step.label} labelBn={step.labelBn}>
         <p>
-          {lineItems.length} lines read from the commercial invoice and packing list. Select a line on either side to
-          see where each value came from.
+          {lineItems.length} lines read from the commercial invoice and packing list. Select a line in the list or on the
+          invoice to see where each value came from.
         </p>
       </StepTitle>
 
@@ -88,14 +126,23 @@ export function ExtractStep() {
       ) : null}
 
       <div className="@container">
-        <div className="grid gap-6 @min-[680px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @min-[680px]:items-start">
-          <figure className="min-w-0 @min-[680px]:sticky @min-[680px]:top-[72px]">
+        {/* Flex, not grid, when stacked: a grid item's containing block is its own grid area,
+            which would leave the pinned invoice no room to stay pinned over the list. While
+            pinned, card-coloured bands above and below it hide the list scrolling past. */}
+        <div className="flex flex-col gap-6 @min-[860px]:grid @min-[860px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @min-[860px]:items-start">
+          <figure
+            ref={figureRef}
+            className="min-w-0 bg-card @min-[560px]:sticky @min-[560px]:top-[100px] @min-[560px]:z-10 @min-[560px]:before:absolute @min-[560px]:before:inset-x-0 @min-[560px]:before:-top-4 @min-[560px]:before:h-4 @min-[560px]:before:bg-card @min-[560px]:after:absolute @min-[560px]:after:inset-x-0 @min-[560px]:after:top-full @min-[560px]:after:h-3 @min-[560px]:after:bg-card lg:@min-[560px]:top-[72px]"
+          >
             <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs text-ink-2">
               <span className="font-medium text-ink">{invoiceCaption}</span>
               <span>Sample document, fictional supplier</span>
             </figcaption>
-            <div ref={viewerRef} className="overflow-x-auto rounded-card bg-raised p-2.5">
-              <div className="mx-auto max-w-[560px] min-w-[400px]">
+            <div
+              ref={viewerRef}
+              className="overflow-auto rounded-card bg-raised p-1.5 sm:p-2.5 @min-[560px]:max-h-[min(58dvh,640px)] @min-[860px]:max-h-[calc(100dvh-128px)]"
+            >
+              <div className="mx-auto max-w-[760px]">
                 <InvoiceDocument
                   selected={selected}
                   hovered={hovered}

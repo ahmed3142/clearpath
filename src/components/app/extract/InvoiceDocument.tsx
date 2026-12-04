@@ -35,7 +35,7 @@ function At({ top, children, className, style }: { top: number; children?: React
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <span className="text-[length:1.75cqw] text-ink-2">{children}</span>;
+  return <span className="text-[length:2cqw] text-ink-2">{children}</span>;
 }
 
 export type InvoiceDocumentProps = {
@@ -54,7 +54,7 @@ export function InvoiceDocument({ selected, hovered, onSelect, onHover }: Invoic
       {/* Letterhead */}
       <At top={4}>
         <p className="text-[length:2.75cqw] leading-tight font-semibold [font-stretch:100%]">{caps(exporter.name)}</p>
-        <p className="mt-[0.4cqw] text-[length:1.8cqw] text-ink-2">{caps(exporter.address)}</p>
+        <p className="mt-[0.4cqw] text-[length:2cqw] text-ink-2">{caps(exporter.address)}</p>
       </At>
       <At top={10} className="border-t border-ink" />
 
@@ -131,7 +131,7 @@ export function InvoiceDocument({ selected, hovered, onSelect, onHover }: Invoic
       {/* Line items. Each row band sits on its bbox (y to y+h, plus a quarter point either side). */}
       <At
         top={32.6}
-        className={cx("grid h-[4.1%] items-center border-y border-ink text-[length:1.7cqw] leading-tight text-ink-2", COLS)}
+        className={cx("grid h-[4.1%] items-center border-y border-ink text-[length:2cqw] leading-tight text-ink-2", COLS)}
       >
         <span className="px-[0.8cqw]">NO.</span>
         <span className="px-[0.8cqw]">DESCRIPTION OF GOODS</span>
@@ -192,12 +192,12 @@ export function InvoiceDocument({ selected, hovered, onSelect, onHover }: Invoic
         <span className="border-t border-ink px-[0.8cqw] text-right font-semibold">{n2.format(invoice.cifTotalUsd)}</span>
       </At>
 
-      <At top={79.4} className="text-[length:1.8cqw]">
+      <At top={79.4} className="text-[length:2cqw]">
         <p>SAY TOTAL: {usdInWords(invoice.cifTotalUsd)}.</p>
       </At>
 
       {/* Shipping marks and packing */}
-      <At top={83} className="grid grid-cols-2 gap-[4cqw] text-[length:1.8cqw] leading-[1.3]">
+      <At top={82.4} className="grid grid-cols-2 gap-[4cqw] text-[length:2cqw] leading-[1.25]">
         <div>
           <Label>SHIPPING MARKS</Label>
           <p>DDL/CTG</p>
@@ -221,7 +221,7 @@ export function InvoiceDocument({ selected, hovered, onSelect, onHover }: Invoic
       </At>
 
       <At top={92.4} className="flex justify-end">
-        <div className="w-[44cqw] text-[length:1.7cqw] leading-tight">
+        <div className="w-[44cqw] text-[length:2cqw] leading-tight">
           <p>FOR {caps(exporter.name)}</p>
           <svg viewBox="0 0 120 24" className="mt-[0.4cqw] h-[3.4cqw] w-auto text-ink/70" aria-hidden="true">
             <path
