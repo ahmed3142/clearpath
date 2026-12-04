@@ -11,14 +11,13 @@ import { useDemo } from "@/lib/demo-store";
 import { bdt, pct } from "@/lib/format";
 import { stepBySlug } from "@/lib/steps";
 import { DutyTable } from "./DutyTable";
-import { dutyRows, dutySums, largestTaxLine } from "./duty-rows";
+import { dutyRows, dutySums, largestTaxLine, ROUTER_VAT_CODE } from "./duty-rows";
 import { FormulaDisclosure } from "./FormulaDisclosure";
 import { RouterVatWarning } from "./RouterVatWarning";
 import { TaxStackChart } from "./TaxStackChart";
 import { ValueBasis } from "./ValueBasis";
 
 const ROUTER_LINE = 1;
-const ROUTER_VAT_CODE = "8517.62.30";
 
 const TERMS: Array<[string, string]> = [
   ["Assessable value (AV)", "The value customs taxes: the CIF price plus a 1% landing charge, converted to taka."],
@@ -82,10 +81,12 @@ export function DutyStep() {
             <CircleAlert className="mt-0.5 size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
             <span>
               <span className="font-medium text-carbon-ink">
-                {waiting.map((w) => w.line.shortName).join(", ")} needs your confirmation.
+                {waiting.map((w, i) => `${i === 0 ? "Line" : "line"} ${w.line.lineNo}, ${w.line.shortName},`).join(" and ")}{" "}
+                {waiting.length === 1 ? "needs" : "need"} your confirmation.
               </span>{" "}
-              Until you confirm its HS code, the line is counted at {waiting.map((w) => w.result.hsCode).join(", ")} and
-              these totals are provisional.{" "}
+              {waiting.length === 1
+                ? `Until you confirm its HS code, the line is counted at ${waiting[0].result.hsCode} and these totals are provisional.`
+                : `Until you confirm their HS codes, the lines are counted at ${waiting.map((w) => w.result.hsCode).join(" and ")} and these totals are provisional.`}{" "}
               <Link
                 href={`${stepBySlug("classify").href}#line-${waiting[0].line.lineNo}`}
                 className="font-medium whitespace-nowrap text-carbon-ink underline"
@@ -184,7 +185,7 @@ export function DutyStep() {
         </Button>
         <p className="text-sm text-ink-2">
           {waiting.length > 0
-            ? "Box 46 and Box 47 fill in the draft. Box 47 stays provisional until every code is confirmed"
+            ? "Box 46 and Box 47 fill in the draft when you continue; Box 47 stays provisional until every code is confirmed"
             : "Box 46 and Box 47 fill in the draft when you continue"}
         </p>
       </div>

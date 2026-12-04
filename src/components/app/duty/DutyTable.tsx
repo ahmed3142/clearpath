@@ -2,9 +2,7 @@ import { useId } from "react";
 import { BoxTag } from "@/components/sad/BoxTag";
 import { count, pct } from "@/lib/format";
 import { cx } from "@/lib/cx";
-import { TAXES, type DutyRow, type DutySums } from "./duty-rows";
-
-const ROUTER_VAT_CODE = "8517.62.30";
+import { ROUTER_VAT_CODE, TAXES, type DutyRow, type DutySums } from "./duty-rows";
 
 const num = "px-2 py-2 text-right align-top whitespace-nowrap tabular-nums";
 
@@ -78,7 +76,7 @@ export function DutyTable({ rows, sums }: { rows: DutyRow[]; sums: DutySums }) {
                   </span>
                   <span className="block text-xs whitespace-nowrap text-ink-2">{r.hsCode}</span>
                   {!row.confirmed ? (
-                    <span className="mt-1 inline-flex rounded-[4px] bg-carbon-tint px-1.5 text-xs font-medium whitespace-nowrap text-carbon-ink">
+                    <span className="mt-1 inline-block rounded-[4px] bg-carbon-tint px-1.5 py-px text-xs leading-snug font-medium text-carbon-ink">
                       Needs your confirmation
                     </span>
                   ) : null}

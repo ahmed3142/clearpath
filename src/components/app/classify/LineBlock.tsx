@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { candidateFor, type HsResolution } from "@/lib/declaration";
@@ -49,17 +49,31 @@ export function LineBlock({ cls, line, hs, onConfirm }: Props) {
   // Local, unsaved choice. Arrow keys move a radio group's selection, so choosing never
   // commits: the agent confirms with the button.
   const [draft, setDraft] = useState<string>();
+  // Settled lines show the other two codes as one-line rows; this shows them in full.
+  const [expanded, setExpanded] = useState(false);
+  // Confirm and Keep unmount with the bar, so focus moves to the line's status instead of
+  // dropping to <body>. (The confirm that completes the set moves it on to "Estimate duty".)
+  const statusRef = useRef<HTMLDivElement>(null);
 
   const selected = draft ?? hs.code;
   const selectedCandidate = selected ? candidateFor(cls, selected) : undefined;
   const pending = selected !== undefined && selected !== hs.code;
   const needsYou = !hs.confirmed;
   const agentNote = !cls.needsReview && !hs.byAgent ? cls.agentNote.replace(/^Confirmed\.\s*/, "") : null;
+  // A confirmed line with no unsaved choice: the codes not in Box 33 shrink to one line.
+  const settled = hs.confirmed && !pending;
+  const others = cls.candidates.length - 1;
 
   function confirm() {
     if (!selected) return;
     onConfirm(selected);
     setDraft(undefined);
+    statusRef.current?.focus();
+  }
+
+  function keep() {
+    setDraft(undefined);
+    statusRef.current?.focus();
   }
 
   return (
@@ -80,7 +94,9 @@ export function LineBlock({ cls, line, hs, onConfirm }: Props) {
             {count(line.quantity)} {line.unit.toLowerCase()} · {usd(line.cifUsd)} CIF
           </p>
         </div>
-        <Status hs={hs} />
+        <div ref={statusRef} tabIndex={-1} className="rounded-[4px]">
+          <Status hs={hs} />
+        </div>
       </div>
 
       <figure className="mt-3 rounded-cell border border-rule bg-paper px-3 py-2">
@@ -117,10 +133,21 @@ export function LineBlock({ cls, line, hs, onConfirm }: Props) {
               name={groupName}
               checked={selected === c.code}
               inBox={hs.code === c.code}
+              compact={settled && !expanded && selected !== c.code}
               onSelect={setDraft}
             />
           ))}
         </div>
+        {settled && others > 0 ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="mt-1 ml-[calc(0.75rem+16px+0.75rem)] text-sm text-ink-2 underline decoration-rule-strong underline-offset-[0.2em] hover:text-ink"
+          >
+            {expanded ? `Hide the reasons for the other ${others} codes` : `Show the reasons for the other ${others} codes`}
+          </button>
+        ) : null}
       </fieldset>
 
       {needsYou || pending ? (
@@ -129,7 +156,7 @@ export function LineBlock({ cls, line, hs, onConfirm }: Props) {
             {selected ? `Confirm ${selected}` : "Confirm HS code"}
           </Button>
           {pending && hs.confirmed ? (
-            <Button variant="quiet" onClick={() => setDraft(undefined)}>
+            <Button variant="quiet" onClick={keep}>
               Keep {hs.code}
             </Button>
           ) : null}

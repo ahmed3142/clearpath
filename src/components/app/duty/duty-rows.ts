@@ -16,6 +16,9 @@ import {
 
 export type TaxKey = keyof TaxRates & keyof DutyResult;
 
+/** Line 1's code whose 0% VAT is in doubt (SRO 127 exempts only "computer modem"). */
+export const ROUTER_VAT_CODE = "8517.62.30";
+
 /** Tax columns in the brief's order (Box 47 rows): CD, RD, SD, VAT, AIT, AT. */
 export const TAXES: ReadonlyArray<{ key: TaxKey; label: string; name: string }> = [
   { key: "cd", label: "CD", name: "Customs duty" },

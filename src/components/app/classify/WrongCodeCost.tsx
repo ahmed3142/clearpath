@@ -14,6 +14,18 @@ function shortName(c: HsCandidate): string {
   return SHORT[c.code] ?? c.description;
 }
 
+// Line-specific copy, keyed by the costly code: why the invoice text invites that reading,
+// and what document settles it. A line without an entry falls back to the candidate's
+// own reason and no check hint.
+const READING: Record<string, { why: (costly: HsCandidate, likely: HsCandidate) => string; check: string }> = {
+  "9405.11.00": {
+    why: (costly, likely) =>
+      `The invoice adds “ceiling lamp use”, which can be read as a ceiling light fitting. Fittings fall under heading 94.05 and carry ${pct(costly.rates.sd)} SD${likely.rates.sd === 0 ? "; LED lamps carry none" : ""}.`,
+    check:
+      "Check the supplier’s spec sheet before you confirm. A bulb with an E27 cap and no housing is a lamp. A unit built into a ceiling fitting is a fitting.",
+  },
+};
+
 /**
  * For a low-confidence line: what the costliest plausible misreading would add in tax.
  * Two rows on one taka scale (a meter list), the tax figure at each bar end.
@@ -27,6 +39,7 @@ export function WrongCodeCost({ cls, line, hs }: { cls: LineClassification; line
   const max = Math.max(likely.taxIfChosenBdt, costly.taxIfChosenBdt);
   const rows = [likely, costly];
   const goods = `${count(line.quantity)} ${line.shortName}`;
+  const reading = READING[costly.code];
 
   let verdict: string;
   if (hs.code === costly.code) {
@@ -40,10 +53,7 @@ export function WrongCodeCost({ cls, line, hs }: { cls: LineClassification; line
   return (
     <div className="rounded-[4px] border border-rule bg-paper px-3 py-3">
       <h3 className="text-sm font-medium text-ink">What the wrong code would cost</h3>
-      <p className="mt-0.5 text-sm text-ink-2">
-        The invoice adds &ldquo;ceiling lamp use&rdquo;, which can be read as a ceiling light fitting. Fittings fall under
-        heading 94.05 and carry {pct(costly.rates.sd)} SD{likely.rates.sd === 0 ? "; LED lamps carry none" : ""}.
-      </p>
+      <p className="mt-0.5 text-sm text-ink-2">{reading ? reading.why(costly, likely) : costly.reason}</p>
 
       <dl className="mt-3 grid gap-3">
         {rows.map((c) => (
@@ -73,12 +83,7 @@ export function WrongCodeCost({ cls, line, hs }: { cls: LineClassification; line
       </dl>
 
       <p className="mt-3 text-sm text-ink">{verdict}</p>
-      {!hs.confirmed ? (
-        <p className="mt-1 text-sm text-ink-2">
-          Check the supplier&rsquo;s spec sheet before you confirm. A bulb with an E27 cap and no housing is a lamp. A unit
-          built into a ceiling fitting is a fitting.
-        </p>
-      ) : null}
+      {!hs.confirmed && reading ? <p className="mt-1 text-sm text-ink-2">{reading.check}</p> : null}
     </div>
   );
 }

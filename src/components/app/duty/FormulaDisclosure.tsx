@@ -9,8 +9,8 @@ const FORMULA: Array<[string, string]> = [
   ["RD", "AV × RD rate"],
   ["SD", "(AV + CD + RD) × SD rate"],
   ["VAT", "(AV + CD + RD + SD) × VAT rate"],
-  ["AT", "(AV + CD + RD + SD) × AT rate"],
   ["AIT", "AV × AIT rate"],
+  ["AT", "(AV + CD + RD + SD) × AT rate"],
   ["TTI", "total tax ÷ AV"],
 ];
 
@@ -27,8 +27,8 @@ export function FormulaDisclosure({ row }: { row: DutyRow }) {
     ["RD", `${pct(r.rates.rd)} of ${bdt(r.avBdt)}`, bdt(r.rd)],
     ["SD", `${pct(r.rates.sd)} of ${bdt(r.sdBase)}`, bdt(r.sd)],
     ["VAT", `${pct(r.rates.vat)} of ${bdt(r.vatBase)}`, bdt(r.vat)],
-    ["AT", `${pct(r.rates.at)} of ${bdt(r.vatBase)}`, bdt(r.at)],
     ["AIT", `${pct(r.rates.ait)} of ${bdt(r.avBdt)}`, bdt(r.ait)],
+    ["AT", `${pct(r.rates.at)} of ${bdt(r.vatBase)}`, bdt(r.at)],
   ];
 
   return (

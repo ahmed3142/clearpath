@@ -77,8 +77,7 @@ export function ValueBasis({ sums }: { sums: DutySums }) {
           <p className="flex gap-2">
             <Info className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
             <span>
-              Landing charge: Customs Valuation Rules 2000, rule 10(2). The wording is ambiguous; 1% of CIF is the common
-              reading. Freight is spread over the lines by FOB value.
+              Landing charge: {v.landingChargeNote} {v.allocation}
             </span>
           </p>
           {wholeOnce !== sums.avBdt ? (

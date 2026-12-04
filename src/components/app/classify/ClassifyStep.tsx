@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CircleAlert, CircleCheck } from "lucide-react";
+import { Stamp } from "@/components/sad/Stamp";
 import { Button } from "@/components/ui/Button";
 import { useDemo } from "@/lib/demo-store";
 import { allHsConfirmed, lineByNo, lineKey, resolveHs } from "@/lib/declaration";
@@ -36,6 +37,7 @@ export function ClassifyStep() {
   const router = useRouter();
   const [stampTick, setStampTick] = useState(0);
   const [announcement, setAnnouncement] = useState("");
+  const estimateId = useId();
 
   const resolutions = hsCandidates.map((cls) => ({ cls, hs: resolveHs(cls, demo.hsPick) }));
   const confirmedCount = resolutions.filter((r) => r.hs.confirmed).length;
@@ -43,12 +45,15 @@ export function ClassifyStep() {
   const allConfirmed = confirmedCount === total;
   const waiting = resolutions.filter((r) => !r.hs.confirmed);
 
-  // Play the stamp press after the rail has re-rendered into its stamped state.
+  // After the confirm that completes the set: the confirm button has unmounted, so focus
+  // moves on to the now-enabled "Estimate duty"; then the stamp presses once the rail has
+  // re-rendered into its stamped state.
   useEffect(() => {
     if (stampTick === 0) return;
+    document.getElementById(estimateId)?.focus();
     const frame = requestAnimationFrame(() => pressBox33Stamp());
     return () => cancelAnimationFrame(frame);
-  }, [stampTick]);
+  }, [stampTick, estimateId]);
 
   function confirm(lineNo: number, code: string) {
     const key = lineKey(lineNo);
@@ -138,7 +143,7 @@ export function ClassifyStep() {
       </p>
 
       <div className="-mx-4 -mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-[15px] border-t border-rule bg-card px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 lg:sticky lg:bottom-0">
-        <Button onClick={estimateDuty} disabled={!allConfirmed}>
+        <Button id={estimateId} onClick={estimateDuty} disabled={!allConfirmed}>
           Estimate duty
           <ArrowRight aria-hidden="true" />
         </Button>
@@ -147,6 +152,13 @@ export function ClassifyStep() {
             ? `${total} of ${total} HS codes confirmed`
             : `Confirm ${waiting.length === 1 ? "the last code" : `${waiting.length} more codes`} to estimate duty`}
         </p>
+        {allConfirmed ? (
+          // Below lg the rail is in a closed drawer, so Box 33's stamp is echoed here, where
+          // focus lands after the last confirm. pressBox33Stamp() presses it.
+          <span data-box33-echo="" className="lg:hidden">
+            <Stamp tone="form" size="sm" text="Box 33 confirmed" />
+          </span>
+        ) : null}
       </div>
     </div>
   );

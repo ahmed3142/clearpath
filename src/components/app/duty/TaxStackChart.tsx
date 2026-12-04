@@ -7,8 +7,8 @@ import { TAXES, type DutyRow } from "./duty-rows";
 
 const LAKH = 100_000;
 const TICK_STEP = 10 * LAKH;
-/** Room kept right of the plot for the end label (the line's total tax). */
-const END_LABEL_REM = 5.75;
+/** Room kept right of the plot for the end label ("+৳11,28,489", the line's total tax). */
+const END_LABEL_REM = 6.25;
 /** Width of the line-name column in the side-by-side layout; keep in step with the row grid class. */
 const LABEL_COL_REM = 9.5;
 
@@ -92,6 +92,7 @@ export function TaxStackChart({
           <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-form" />
           Selected line
         </li>
+        <li>Number at the bar end: the line&rsquo;s total tax</li>
       </ul>
 
       <div ref={plotRef} className="relative" onPointerLeave={() => setTip(null)}>
@@ -185,7 +186,7 @@ export function TaxStackChart({
                         )}
                         style={{ left: `${x(r.avPlusTax)}%` }}
                       >
-                        {bdt(r.totalTax)}
+                        +{bdt(r.totalTax)}
                       </span>
                     </span>
                   </span>
