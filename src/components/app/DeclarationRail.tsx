@@ -1,0 +1,249 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { SadCell, type SadCellState } from "@/components/sad/SadCell";
+import { Stamp } from "@/components/sad/Stamp";
+import { useDemo, type DemoState } from "@/lib/demo-store";
+import { resolveHs, allHsConfirmed } from "@/lib/declaration";
+import { bdt, count, fx, usd } from "@/lib/format";
+import { consignment, dutyFor, lineItems, permits } from "@/lib/sample-data";
+import type { StepSlug } from "@/lib/steps";
+import { cx } from "@/lib/cx";
+
+type RailBox = {
+  box: number;
+  label: string;
+  labelBn: string;
+  /** the step whose completion fills this box */
+  filledBy: StepSlug;
+  /** plain-language note for importers (Explain terms) */
+  explain: string;
+  value: (s: DemoState) => ReactNode;
+  state?: (s: DemoState) => SadCellState;
+};
+
+function Sub({ children }: { children: ReactNode }) {
+  return <span className="block text-xs font-normal text-ink-2">{children}</span>;
+}
+
+const totalPackages = lineItems.reduce((n, l) => n + l.packages, 0);
+const totalUsd = lineItems.reduce((n, l) => n + l.amountUsd, 0);
+
+function dutyTotals(s: DemoState) {
+  return lineItems
+    .map((l) => dutyFor(l, resolveHs(l, s.hsPick).code ?? l.candidates[0].code))
+    .reduce((t, d) => ({ av: t.av + d.assessableBdt, tax: t.tax + d.totalTax }), { av: 0, tax: 0 });
+}
+
+/** Boxes shown in the rail, in SAD order. Box labels as printed on NBR's ASYCUDA World form. */
+export const RAIL_BOXES: RailBox[] = [
+  {
+    box: 1,
+    label: "Declaration",
+    labelBn: "ঘোষণা",
+    filledBy: "upload",
+    explain: "The type of declaration. IM 4 means a commercial import for home use.",
+    value: () => (
+      <>
+        {consignment.declarationType}
+        <Sub>Commercial import for home use</Sub>
+      </>
+    ),
+  },
+  {
+    box: 2,
+    label: "Consignor/Exporter",
+    labelBn: "রপ্তানিকারক",
+    filledBy: "upload",
+    explain: "The supplier who sold and shipped the goods.",
+    value: () => consignment.consignor.name,
+  },
+  {
+    box: 8,
+    label: "Consignee/Importer",
+    labelBn: "আমদানিকারক",
+    filledBy: "upload",
+    explain: "The importer in Bangladesh, with its VAT Business Identification Number (BIN).",
+    value: () => (
+      <>
+        {consignment.consignee.name}
+        <Sub>BIN {consignment.consignee.bin}</Sub>
+      </>
+    ),
+  },
+  {
+    box: 14,
+    label: "Declarant/Agent",
+    labelBn: "ঘোষণাকারী",
+    filledBy: "upload",
+    explain: "The licensed C&F agent filing the declaration, with their Agent Identification Number (AIN).",
+    value: () => (
+      <>
+        {consignment.declarant.name}
+        <Sub>AIN {consignment.declarant.ain}</Sub>
+      </>
+    ),
+  },
+  {
+    box: 15,
+    label: "Country of export",
+    labelBn: "রপ্তানির দেশ",
+    filledBy: "upload",
+    explain: "Where the goods were shipped from.",
+    value: () => `${consignment.countryOfExport.name} (${consignment.countryOfExport.code})`,
+  },
+  {
+    box: 22,
+    label: "Cur. Total Invoice Value",
+    labelBn: "মোট চালান মূল্য",
+    filledBy: "upload",
+    explain: "The invoice total in the invoice currency.",
+    value: () => usd(consignment.invoiceTotalUsd),
+  },
+  {
+    box: 23,
+    label: "Exch. rate",
+    labelBn: "বিনিময় হার",
+    filledBy: "upload",
+    explain: "Taka per US dollar used to value the goods. Illustrative rate in this sample.",
+    value: () => fx(consignment.exchangeRate),
+  },
+  {
+    box: 31,
+    label: "Packages and description of goods",
+    labelBn: "পণ্যের বিবরণ",
+    filledBy: "extract",
+    explain: "What is in the shipment and how it is packed, one item block per invoice line.",
+    value: () => (
+      <>
+        {lineItems.length} items, {count(totalPackages)} packages
+        <Sub>{lineItems.map((l) => l.description.split(",")[0]).join(" · ")}</Sub>
+      </>
+    ),
+  },
+  {
+    box: 33,
+    label: "HS Code",
+    labelBn: "এইচএস কোড",
+    filledBy: "classify",
+    explain: "The 8-digit customs code for each item. It decides the duty rate and which permits apply.",
+    state: (s) => (allHsConfirmed(lineItems, s.hsPick) ? "stamped" : "filled"),
+    value: (s) => (
+      <ul className="mt-0.5 grid gap-0.5">
+        {lineItems.map((l) => {
+          const hs = resolveHs(l, s.hsPick);
+          return (
+            <li key={l.id} className="flex items-baseline gap-2 text-[13px]">
+              <span className="w-4 shrink-0 text-xs text-ink-2">{l.itemNo}</span>
+              {hs.confirmed ? (
+                <span>{hs.code}</span>
+              ) : (
+                <span className="rounded-cell bg-carbon-tint px-1 text-xs font-medium text-carbon-ink">
+                  Needs your confirmation
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    ),
+  },
+  {
+    box: 37,
+    label: "CPC",
+    labelBn: "সিপিসি",
+    filledBy: "duty",
+    explain: "Customs procedure code: 4000 is release for home use with no previous procedure.",
+    value: () => `${consignment.cpc.a} ${consignment.cpc.b}`,
+  },
+  {
+    box: 42,
+    label: "Item price",
+    labelBn: "পণ্যের মূল্য",
+    filledBy: "extract",
+    explain: "The invoice price of each item, added up here.",
+    value: () => (
+      <>
+        {usd(totalUsd)}
+        <Sub>across {lineItems.length} items</Sub>
+      </>
+    ),
+  },
+  {
+    box: 46,
+    label: "Item Assessable value",
+    labelBn: "শুল্কায়নযোগ্য মূল্য",
+    filledBy: "duty",
+    explain: "The value customs taxes: cost, insurance and freight plus a 1% landing charge, in taka.",
+    value: (s) => bdt(dutyTotals(s).av),
+  },
+  {
+    box: 47,
+    label: "Calculation of taxes",
+    labelBn: "করের হিসাব",
+    filledBy: "duty",
+    explain: "All import taxes together: CD, RD, SD, VAT, AIT and AT.",
+    value: (s) => (
+      <>
+        {bdt(dutyTotals(s).tax)}
+        <Sub>CD, RD, SD, VAT, AIT, AT</Sub>
+      </>
+    ),
+  },
+];
+
+/** Live Bill of Entry draft: boxes fill as each step completes. */
+export function DeclarationRail({ className }: { className?: string }) {
+  const demo = useDemo();
+  const filled = RAIL_BOXES.filter((b) => demo.done[b.filledBy]).length;
+  const blocking = permits.filter((p) => p.status === "missing" && demo.permitAction[p.id] !== "applied");
+  const ready = demo.done["bill-of-entry"] && blocking.length === 0 && allHsConfirmed(lineItems, demo.hsPick);
+
+  return (
+    <section aria-labelledby="rail-title" className={cx("flex flex-col gap-3", className)}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="rail-title" className="text-base font-semibold [font-stretch:112%]">
+          Bill of Entry draft
+        </h2>
+        <p className="text-xs text-ink-2" aria-live="polite">
+          {filled} of {RAIL_BOXES.length} boxes filled
+        </p>
+      </div>
+      <p className="-mt-2 text-xs text-ink-2">
+        {consignment.ref} · {consignment.office}
+      </p>
+
+      <div className="grid gap-px">
+        {RAIL_BOXES.map((b) => {
+          const isFilled = demo.done[b.filledBy];
+          const state: SadCellState = isFilled ? (b.state?.(demo) ?? "filled") : "empty";
+          return (
+            <SadCell key={b.box} box={b.box} label={b.label} labelBn={b.labelBn} state={state} value={isFilled ? b.value(demo) : undefined}>
+              {demo.explain ? <p className="text-xs text-ink-2">{b.explain}</p> : null}
+            </SadCell>
+          );
+        })}
+      </div>
+
+      {demo.done.permits ? (
+        <div className="rounded-cell border border-rule bg-card px-3 py-2.5">
+          <p className="text-xs text-ink-2">BSW permits</p>
+          {blocking.length > 0 ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              <Stamp tone="stamp" text={`${blocking[0].agency.match(/\(([^)]+)\)/)?.[1] ?? "Permit"} import NOC missing`} />
+              <span className="text-xs text-ink-2">Shipment will stall until applied</span>
+            </div>
+          ) : (
+            <p className="mt-1 text-sm font-medium">No missing permits</p>
+          )}
+        </div>
+      ) : null}
+
+      {ready ? (
+        <div className="flex justify-center py-2">
+          <Stamp tone="form" text="Ready to file" className="text-base" />
+        </div>
+      ) : null}
+    </section>
+  );
+}

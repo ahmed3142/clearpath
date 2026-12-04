@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/* ClearPath design tokens. The world is a customs form: form-green rules on cool paper,
+   ink-navy text, stamp red for the one shipment-stalling block, carbon amber only for
+   "needs your confirmation". No other hues, no gradients between hues, no glows. */
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+
+  --color-paper: #f6f7f4;
+  --color-card: #ffffff;
+  --color-raised: #eef0ec;
+  --color-ink: #172033;
+  --color-ink-2: #4a5468;
+  --color-ink-3: #667085;
+  --color-rule: rgb(23 32 51 / 0.1);
+  --color-rule-strong: rgb(23 32 51 / 0.2);
+  --color-form: #0e6b4f;
+  --color-form-ink: #0a5a42;
+  --color-form-tint: #e4f1ea;
+  --color-stamp: #c8321f;
+  --color-stamp-tint: #fbeae7;
+  --color-carbon: #e2a23b;
+  --color-carbon-ink: #7a4e06;
+  --color-carbon-tint: #fdf3e0;
+
+  /* radii: controls 8, cards 12, panels 16; SAD cells stay square (2) */
+  --radius-cell: 2px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  --ease-form: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-box-in: box-in 320ms var(--ease-form) both;
+
+  @keyframes box-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-anek-latin), var(--font-anek-bangla), ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: var(--font-anek-bangla), var(--font-anek-latin), ui-sans-serif, sans-serif;
+}
+
+/* ---------- base and browser surfaces ---------- */
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    color-scheme: light;
+    accent-color: var(--color-form);
+    caret-color: var(--color-form);
+    scrollbar-color: rgb(23 32 51 / 0.28) transparent;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :lang(bn) {
+    font-family: var(--font-bangla);
+  }
+
+  ::selection {
+    background: var(--color-form-tint);
+    color: var(--color-form-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-form);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(23 32 51 / 0.22);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(23 32 51 / 0.36);
+  }
+}
+
+/* ---------- display type: wide Anek, 500–600 ---------- */
+
+@utility display {
+  font-stretch: 118%;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+
+@utility display-soft {
+  font-stretch: 112%;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* ---------- skip link ---------- */
+
+@utility skip-link {
+  position: absolute;
+  left: 12px;
+  top: -64px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-form);
+  color: var(--color-white);
+  font-weight: 500;
+  transition: top 160ms var(--ease-form);
+
+  &:focus {
+    top: 12px;
+  }
+}
+
+/* ---------- reduced motion: show end states ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
