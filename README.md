@@ -25,12 +25,12 @@ Sources are listed under [Data sources](#data-sources).
 
 Six steps on one consignment:
 
-1. **Upload.** Drop in the commercial invoice and packing list, plus the bill of lading and LC.
+1. **Upload.** Drop in the commercial invoice and packing list, plus the bill of lading and L/C.
 2. **Extract.** Line items (description, quantity, unit price, value, country of origin) go into a table. Click a row to see its source text on the document.
 3. **Classify.** Each line gets the top 3 HS codes from the NBR tariff, each with a confidence score and a one-line reason. Low-confidence lines are flagged. The agent confirms every code.
-4. **Duty.** CD, RD, SD, VAT, AIT and AT per line and in total, worked out from the assessable value, plus the landed cost.
+4. **Duty.** CD, RD, SD, VAT, AT and AIT per line and in total (SAD Box 47 order), worked out from the assessable value, plus the landed cost.
 5. **BSW permits.** Which Single Window permits the goods need, which agency issues them, and why each one was flagged.
-6. **Bill of Entry.** A draft laid out in SAD boxes, with a validation checklist, ready to key into ASYCUDA World. Print or export.
+6. **Bill of Entry.** A draft laid out in SAD boxes, with a validation checklist, ready to key into ASYCUDA World. Print it, or copy the box values as plain text.
 
 ClearPath prepares and checks the declaration. It does not submit anything to ASYCUDA World.
 
@@ -40,7 +40,7 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 
 - There is no OCR, LLM, HS model, rule engine, backend, database or API call in this repo. Competition rule 5.3 bans backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We build those parts from 11 to 20 Dec 2026.
 - The upload step simulates progress. It does not read your files.
-- Every extraction, HS suggestion, confidence score, duty figure and permit flag on screen is precomputed and stored as static data. App screens carry a "Sample data · Round 1 prototype" label.
+- Every extraction, HS suggestion, confidence score, duty figure and permit flag on screen is precomputed and stored as static data. App screens carry a "Round 1 prototype · sample data" label.
 - The confidence scores are illustrative. We have no accuracy measurements yet. We will measure HS accuracy on a test set during the build and report the result.
 
 ### Invented for the demo
@@ -51,8 +51,6 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 - Any persona or scenario on the landing page. It is marked as illustrative.
 
 ### Real, checked against official sources on 4 Dec 2026
-
-<!-- TODO(build): reconcile this section with the sample data file (codes, rates, exchange rate, permit flags) once the mockup is built. -->
 
 **HS codes and duty rates** for the six sample lines are FY2026-27 values (1 July 2026 to 30 June 2027) from NBR's Operative Tariff and the Bangladesh Customs duty calculator. Descriptions and statutory CD match the NBR First Schedule for FY2026-27. Rates are percentages of assessable value. AIT and AT assume a commercial importer.
 
@@ -123,15 +121,13 @@ OCR + extraction ──▶ HS code engine ──▶ Bill of Entry generator (SAD
 
 ## Tech stack of this mockup
 
-<!-- TODO(build): reconcile this list with package.json once the app is scaffolded (versions, plus any added or dropped libraries). -->
-
-- Next.js, App Router, static export (`output: "export"`)
-- React
-- TypeScript
-- Tailwind CSS
-- Anek Latin and Anek Bangla from Google Fonts, loaded with `next/font`
-- lucide-react for icons
-- motion for animation
+- Next.js 16.5, App Router, static export (`output: "export"`, `trailingSlash: true`)
+- React 19.3
+- TypeScript 5
+- Tailwind CSS 4.3
+- Anek Latin and Anek Bangla from Google Fonts, loaded with `next/font` and served from the site
+- lucide-react 1.87 for icons
+- motion 14.14 for the landing hero animation
 - Vercel for static hosting
 
 ## Run locally
@@ -142,19 +138,32 @@ You need Node.js 20 or newer.
 npm install
 npm run dev     # dev server at http://localhost:3000
 npm run build   # static export to out/
+npx serve out   # preview the export (npm start does not apply to a static export)
 ```
 
 ## Project structure
 
-<!-- TODO(build): replace this section with the real folder tree once the mockup is scaffolded. -->
-
-Planned routes:
+Routes (every one is a static page; the demo keeps its progress in `sessionStorage`):
 
 | Route | Screen |
 |---|---|
 | `/` | Landing page |
-| `/app` | Declarations queue (sample data) |
-| `/app/new` | The 6-step flow on the sample consignment |
+| `/app/` | Declarations queue (sample data) |
+| `/app/declaration/upload/` | Step 1: the four shipping documents |
+| `/app/declaration/extract/` | Step 2: line items traced to the invoice |
+| `/app/declaration/classify/` | Step 3: HS codes, top 3 with confidence; the agent confirms |
+| `/app/declaration/duty/` | Step 4: CD, RD, SD, VAT, AT and AIT per line |
+| `/app/declaration/permits/` | Step 5: BSW permit checks |
+| `/app/declaration/bill-of-entry/` | Step 6: the SAD-format draft and the checks before filing |
+
+Source:
+
+- `src/app/`: routes and layouts
+- `src/components/landing/`: landing page sections
+- `src/components/app/`: the app shell, the Bill of Entry rail and one folder per step
+- `src/components/sad/`: SAD form pieces (box tag, cell, stamp)
+- `src/lib/sample-data.ts`: every value on screen (sample consignment, FY2026-27 tariff lines, BSW permits, SAD boxes, checks)
+- `src/lib/demo-store.tsx`: demo progress in `sessionStorage`
 
 Docs in this repo:
 
@@ -190,8 +199,6 @@ The video pitch is assembled in code. The footage is screen capture of this prot
 
 ### Open-source libraries and fonts
 
-<!-- TODO(build): add dev dependencies (for example ESLint, PostCSS) from package.json. -->
-
 | Name | Used for | License |
 |---|---|---|
 | [Next.js](https://nextjs.org) | Framework and static export | MIT |
@@ -201,6 +208,9 @@ The video pitch is assembled in code. The footage is screen capture of this prot
 | [lucide-react](https://lucide.dev) | Icons | ISC |
 | [motion](https://motion.dev) | Animation | MIT |
 | [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) by Ek Type | Latin and Bangla type | SIL Open Font License 1.1 |
+| [@tailwindcss/turbopack](https://tailwindcss.com) (dev) | Tailwind CSS build integration | MIT |
+| [ESLint](https://eslint.org) and [eslint-config-next](https://nextjs.org/docs/app/api-reference/config/eslint) (dev) | Linting | MIT |
+| [@types/node, @types/react, @types/react-dom](https://github.com/DefinitelyTyped/DefinitelyTyped) (dev) | Type definitions | MIT |
 
 ### Services
 
