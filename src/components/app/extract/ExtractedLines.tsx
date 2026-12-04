@@ -23,6 +23,8 @@ export type ExtractedLinesProps = {
   hovered: number | null;
   onSelect: (lineNo: number) => void;
   onHover: (lineNo: number | null) => void;
+  /** a line's button took keyboard focus (so the page can bring it out from under the pinned invoice) */
+  onFocusLine?: (lineNo: number) => void;
   /** show the plain-language box names under each tag */
   explain: boolean;
 };
@@ -32,7 +34,7 @@ export type ExtractedLinesProps = {
  * Boxes 34, 38 and 42 sit in fixed columns, box number over value, so they line up down
  * the list. When the list has the full width (560px and up) they move beside Box 31.
  */
-export function ExtractedLines({ selected, hovered, onSelect, onHover, explain }: ExtractedLinesProps) {
+export function ExtractedLines({ selected, hovered, onSelect, onHover, onFocusLine, explain }: ExtractedLinesProps) {
   const values = (line: LineItem) => [
     { box: 34, name: "Origin", value: line.countryOfOrigin },
     { box: 38, name: "Net weight", value: kg(line.netKg) },
@@ -65,6 +67,7 @@ export function ExtractedLines({ selected, hovered, onSelect, onHover, explain }
                 e.stopPropagation();
                 onSelect(line.lineNo);
               }}
+              onFocus={() => onFocusLine?.(line.lineNo)}
               className={cx(
                 "inline-flex size-6 items-center justify-center rounded-full text-xs leading-none transition-colors duration-150 ease-form",
                 isSelected ? "bg-form text-white" : "bg-raised text-ink-2 hover:bg-rule-strong/60 hover:text-ink",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +17,36 @@ const classify = stepBySlug("classify");
 /** The two checks that only need the documents: they run at extraction. */
 const CHECKS = validations.filter((v) => v.id === "invoice-sum" || v.id === "mass-packages");
 
+function smooth(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
+/**
+ * Scroll the invoice viewer (not the page) until the line's region is in it: centred, or
+ * only as far as the nearer edge (first render, so the letterhead stays in view above it).
+ */
+function revealRegion(
+  viewer: HTMLElement | null,
+  lineNo: number,
+  align: "center" | "nearest" = "center",
+  behavior: ScrollBehavior = smooth(),
+) {
+  const target = document.getElementById(`invoice-line-${lineNo}`);
+  if (!viewer || !target) return;
+  const v = viewer.getBoundingClientRect();
+  const t = target.getBoundingClientRect();
+  let top = viewer.scrollTop;
+  let left = viewer.scrollLeft;
+  if (t.top < v.top + 8 || t.bottom > v.bottom - 8) {
+    if (align === "center") top += t.top + t.height / 2 - (v.top + v.height / 2);
+    else top += t.top < v.top + 8 ? t.top - (v.top + 8) : t.bottom - (v.bottom - 8);
+  }
+  if (viewer.scrollWidth > viewer.clientWidth && (t.left < v.left || t.right > v.right)) left += t.left - v.left - 12;
+  if (Math.round(top) !== viewer.scrollTop || Math.round(left) !== viewer.scrollLeft) {
+    viewer.scrollTo({ top, left, behavior });
+  }
+}
+
 export function ExtractStep() {
   const router = useRouter();
   const { markDone, explain } = useDemo();
@@ -29,7 +59,8 @@ export function ExtractStep() {
   // Layout, by the width of the content area (container queries below):
   //   from 860px  invoice and list side by side, the invoice pinned (1600 wide screens)
   //   560-860px   invoice at full width in a viewer pinned above the list (1440, tablets),
-  //               so a selection on either side is always in view with its match
+  //               so a selection on either side is always in view with its match; the
+  //               viewer is held to 46dvh so about three entries show under it
   //   below 560   phones: the sheet fits the width, the list follows, nothing is pinned
 
   /** Side by side rather than stacked. */
@@ -39,57 +70,66 @@ export function ExtractStep() {
     return !!v && !!l && v.right <= l.left;
   }
 
-  function behavior(): ScrollBehavior {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-  }
-
-  /** Scroll the invoice viewer (not the page) until the line's region is in it. */
-  function revealRegion(lineNo: number) {
-    const viewer = viewerRef.current;
-    const target = document.getElementById(`invoice-line-${lineNo}`);
-    if (!viewer || !target) return;
-    const v = viewer.getBoundingClientRect();
-    const t = target.getBoundingClientRect();
-    let top = viewer.scrollTop;
-    let left = viewer.scrollLeft;
-    if (t.top < v.top + 8 || t.bottom > v.bottom - 8) top += t.top + t.height / 2 - (v.top + v.height / 2);
-    if (viewer.scrollWidth > viewer.clientWidth && (t.left < v.left || t.right > v.right)) left += t.left - v.left - 12;
-    if (Math.round(top) !== viewer.scrollTop || Math.round(left) !== viewer.scrollLeft) {
-      viewer.scrollTo({ top, left, behavior: behavior() });
-    }
-  }
+  // The viewer is shorter than the sheet while stacked (560px and up): on first render
+  // scroll it just far enough that the selected line's row shows below the letterhead.
+  useEffect(() => {
+    revealRegion(viewerRef.current, lineItems[0].lineNo, "nearest", "auto");
+  }, []);
 
   /**
    * Scroll the page until the line's entry is in view: below the pinned invoice when the
    * two are stacked, below the app header when they sit side by side. On phones nothing is
-   * pinned, so the page stays where the reader put it.
+   * pinned, so a selection leaves the page where the reader put it; keyboard focus still
+   * brings the entry out from under the app header and the drawer bar.
    */
-  function revealEntry(lineNo: number) {
+  function revealEntry(lineNo: number, behavior: ScrollBehavior = smooth(), focus = false) {
     const fig = figureRef.current;
     const entry = document.getElementById(`extracted-line-${lineNo}`);
     if (!fig || !entry) return;
     const style = getComputedStyle(fig);
-    if (style.position !== "sticky") return;
-    const pinnedTop = parseFloat(style.top) || 0;
-    // + the 12px card band under the pinned invoice
-    const top = (sideBySide() ? pinnedTop : pinnedTop + fig.offsetHeight + 12) + 8;
+    const pinned = style.position === "sticky";
+    if (!pinned && !focus) return;
+    let top: number;
+    if (pinned) {
+      const pinnedTop = parseFloat(style.top) || 0;
+      // + the 12px card band under the pinned invoice
+      top = (sideBySide() ? pinnedTop : pinnedTop + fig.offsetHeight + 12) + 8;
+    } else {
+      const header = document.querySelector("header");
+      top = (header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0) + 8;
+    }
     // Below lg the Bill of Entry drawer bar covers the bottom of the window.
     const bottom = window.innerHeight - (window.matchMedia("(min-width: 64rem)").matches ? 12 : 80);
     const r = entry.getBoundingClientRect();
     let dy = 0;
     if (r.bottom > bottom) dy = r.bottom - bottom;
     if (r.top - dy < top) dy = r.top - top;
-    if (dy !== 0) window.scrollBy({ top: dy, behavior: behavior() });
+    if (Math.abs(dy) >= 1) window.scrollTo({ top: window.scrollY + dy, behavior });
+  }
+
+  /**
+   * Keyboard focus on a line's button. The browser counts a button under the pinned
+   * invoice (or the app header, or the drawer bar) as in view and would leave it hidden
+   * there (WCAG 2.4.11), so bring the entry out, at once, as the browser's own focus
+   * scrolling does. A mouse press is left to the click, which selects and reveals:
+   * scrolling between press and release would lose the click.
+   */
+  function focusLine(lineNo: number) {
+    const el = document.activeElement;
+    if (!(el instanceof HTMLElement) || !el.matches(":focus-visible")) return;
+    requestAnimationFrame(() => revealEntry(lineNo, "auto", true));
   }
 
   function selectFromList(lineNo: number) {
     setSelected(lineNo);
-    revealRegion(lineNo);
+    revealRegion(viewerRef.current, lineNo);
+    // after the entry has opened, so its notes come into view with it
+    requestAnimationFrame(() => revealEntry(lineNo));
   }
 
   function selectFromInvoice(lineNo: number) {
     setSelected(lineNo);
-    revealEntry(lineNo);
+    requestAnimationFrame(() => revealEntry(lineNo));
   }
 
   function confirm() {
@@ -140,7 +180,7 @@ export function ExtractStep() {
             </figcaption>
             <div
               ref={viewerRef}
-              className="overflow-auto rounded-card bg-raised p-1.5 sm:p-2.5 @min-[560px]:max-h-[min(58dvh,640px)] @min-[860px]:max-h-[calc(100dvh-128px)]"
+              className="overflow-auto rounded-card bg-raised p-1.5 sm:p-2.5 @min-[560px]:max-h-[min(46dvh,640px)] @min-[860px]:max-h-[calc(100dvh-128px)]"
             >
               <div className="mx-auto max-w-[760px]">
                 <InvoiceDocument
@@ -165,6 +205,7 @@ export function ExtractStep() {
               hovered={hovered}
               onSelect={selectFromList}
               onHover={setHovered}
+              onFocusLine={focusLine}
               explain={explain}
             />
           </div>
