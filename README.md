@@ -172,11 +172,21 @@ Listed as required by Aethermind 2026 rule 7.2.
 | Claude Code (Anthropic) | Helped write the mockup code, the UI copy, this README and the sample data. |
 | Claude Code (Anthropic) | Helped with desk research on tariffs, BSW permits, the SAD form and the problem figures. A person checked every figure we use against its cited source. |
 | macOS built-in text-to-speech | Narration of the video pitch. The video labels it as an AI voiceover. |
+| Claude Code (Anthropic) | Helped write the video pitch: the Remotion project that assembles it and the script that records the prototype footage. The end card says so. |
 
 - The mockup calls no AI service at runtime.
 - Any AI-made image or video we use carries a visible label.
 
-<!-- TODO(submission): add any other tool used to make the video or images. -->
+### Video tools
+
+The video pitch is assembled in code. The footage is screen capture of this prototype; the narration is the AI voice above.
+
+| Name | Used for | License |
+|---|---|---|
+| [Remotion](https://www.remotion.dev) 4.0.548 | Video assembly: scenes, captions, timing | Remotion License, free for individuals and teams of 3 or fewer |
+| [Playwright](https://playwright.dev) | Footage capture: drives the prototype in Chromium and records it | Apache-2.0 |
+| [FFmpeg](https://ffmpeg.org) | Encoding the footage and the voice (H.264, loudness normalisation) | LGPL-2.1 / GPL |
+| [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) | Type in the video, same as the app | SIL Open Font License 1.1 |
 
 ### Open-source libraries and fonts
 

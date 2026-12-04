@@ -1947,7 +1947,7 @@ export const queue: QueueItem[] = [
     valueUsd: 92300.0,
     timeSavedHoursEstimate: 3.5,
     freeDaysLeft: 1,
-    beRef: "301/2026/C-1364127 (sample)",
+    beRef: "301/2026/C-0000405 (sample)",
   },
   {
     id: "CP-2611-0398",
@@ -1963,7 +1963,7 @@ export const queue: QueueItem[] = [
     valueUsd: 41250.0,
     timeSavedHoursEstimate: 5.0,
     freeDaysLeft: 0,
-    beRef: "301/2026/C-1362958 (sample)",
+    beRef: "301/2026/C-0000398 (sample)",
   },
   {
     id: "CP-2612-0418",
@@ -2027,7 +2027,7 @@ export const queue: QueueItem[] = [
     valueUsd: 64800.0,
     timeSavedHoursEstimate: 2.5,
     freeDaysLeft: 0,
-    beRef: "301/2026/C-1363310 (sample)",
+    beRef: "301/2026/C-0000401 (sample)",
   },
 ];
 
@@ -2035,7 +2035,7 @@ export const queueNotes = {
   timeSaved: sampleNotes.timeSaved,
   freeDays: sampleNotes.freeDays,
   beRef:
-    "B/E references are sample numbers. The C-serial range is our estimate from two press reports, not verified.",
+    "B/E references are dummy sample numbers, zero-padded so they cannot match a real Chattogram filing.",
 } as const;
 
 /*
