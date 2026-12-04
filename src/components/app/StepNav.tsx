@@ -20,26 +20,32 @@ export function StepNav() {
   const listRef = useRef<HTMLOListElement>(null);
   const firstPath = useRef(pathname);
   const idx = STEPS.findIndex((s) => norm(s.href) === pathname);
+  const allConfirmed = allHsConfirmed(hsPick);
 
   // Jumping ahead (step nav, deep link) counts the steps before this one as walked, so the
-  // draft's boxes fill as they would have. Classify counts only once every code is confirmed;
-  // BSW permits marks itself once nothing blocks (PermitsStep), so neither is ever faked.
+  // draft's boxes fill as they would have. BSW permits marks itself once nothing blocks
+  // (PermitsStep), so it is never faked here; Classify has its own rule below.
   useEffect(() => {
     if (idx <= 0) return;
     for (const s of STEPS.slice(0, idx)) {
-      if (s.slug === "permits") continue;
-      if (s.slug === "classify" && !allHsConfirmed(hsPick)) continue;
-      markDone(s.slug);
+      if (s.slug !== "permits" && s.slug !== "classify") markDone(s.slug);
     }
-    // Run on arrival at a step only; later picks are handled by the steps themselves.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx]);
+  }, [idx, markDone]);
+
+  // Classify counts as walked only once every code is confirmed. This also runs when the stored
+  // picks arrive after a full page load, which first renders the server's empty picks. Reset
+  // demo clears the picks, so then it marks nothing and the draft stays empty.
+  useEffect(() => {
+    if (allConfirmed && idx > STEPS.findIndex((s) => s.slug === "classify")) markDone("classify");
+  }, [allConfirmed, idx, markDone]);
 
   // After a client-side step change, focus the new step's heading so keyboard and screen
-  // reader users start at the top of the step, not on <body>. Not on the first load.
+  // reader users start at the top of the step, not on <body>. Not on the first load, and not
+  // after Reset demo, which hands focus to its Undo button (AppHeader) for the few seconds it lasts.
   useEffect(() => {
     if (pathname === firstPath.current) return;
     firstPath.current = "";
+    if (document.activeElement?.hasAttribute("data-undo-reset")) return;
     const h1 = document.querySelector<HTMLElement>("main h1");
     if (!h1) return;
     if (!h1.hasAttribute("tabindex")) h1.setAttribute("tabindex", "-1");

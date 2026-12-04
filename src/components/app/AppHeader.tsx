@@ -97,7 +97,7 @@ export function AppHeader() {
             <span className="sr-only sm:not-sr-only">Explain terms</span>
           </button>
           {undo ? (
-            <button ref={undoRef} type="button" onClick={onUndo} className={cx(control, "text-ink")}>
+            <button ref={undoRef} type="button" data-undo-reset="" onClick={onUndo} className={cx(control, "text-ink")}>
               <Undo2 className="size-4" strokeWidth={1.5} aria-hidden="true" />
               <span className="hidden sm:inline">Undo reset</span>
               <span className="sr-only sm:hidden">Undo reset</span>
