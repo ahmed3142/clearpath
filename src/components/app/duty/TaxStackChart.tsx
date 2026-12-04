@@ -86,7 +86,7 @@ export function TaxStackChart({
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-ink-3" />
-          Taxes, one block each for CD, RD, SD, VAT, AIT and AT
+          Taxes, one block each for CD, RD, SD, VAT, AT and AIT
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-form" />

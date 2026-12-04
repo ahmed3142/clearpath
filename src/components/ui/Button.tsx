@@ -15,7 +15,8 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  md: "h-9 px-3.5 text-sm",
+  // 44px tap targets on phones; the desk-density 36px from sm up.
+  md: "h-11 px-3.5 text-sm sm:h-9",
   lg: "h-12 px-5 text-base",
 };
 

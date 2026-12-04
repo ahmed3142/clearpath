@@ -34,12 +34,3 @@ export function stepBySlug(slug: StepSlug): Step {
 export function stepIndex(slug: StepSlug): number {
   return STEP_SLUGS.indexOf(slug);
 }
-
-export function nextStep(slug: StepSlug): Step | undefined {
-  return STEPS[stepIndex(slug) + 1];
-}
-
-export function prevStep(slug: StepSlug): Step | undefined {
-  const i = stepIndex(slug);
-  return i > 0 ? STEPS[i - 1] : undefined;
-}

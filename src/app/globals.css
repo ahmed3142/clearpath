@@ -97,6 +97,13 @@
     text-decoration-thickness: 1px;
   }
 
+  /* App screens: focus and anchor jumps clear the sticky header (56px) above and the
+     pinned step bar or drawer bar below (WCAG 2.4.11). The landing uses scroll-margin. */
+  html:has([data-app-header]) {
+    scroll-padding-top: 72px;
+    scroll-padding-bottom: 88px;
+  }
+
   h1,
   h2,
   h3 {
@@ -125,11 +132,11 @@
   }
 }
 
-/* ---------- display type: wide Anek, 500–600 ---------- */
+/* ---------- display type: wide Anek, 500; size carries the hierarchy ---------- */
 
 @utility display {
   font-stretch: 118%;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.08;
 }

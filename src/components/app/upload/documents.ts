@@ -73,14 +73,14 @@ export const DOCUMENTS: DocSlot[] = [
   },
   {
     id: "letter-of-credit",
-    name: "LC copy",
+    name: "L/C copy",
     file: `LC ${lc.number}.pdf`,
     pages: 2,
     explain: "The letter of credit your bank opened to pay the supplier. Its number goes on the Bill of Entry.",
     found: [
       {
         box: "28",
-        value: `LC ${lc.number}`,
+        value: `L/C ${lc.number}`,
         sub: `${withoutSampleMark(lc.bankName)}, ${lc.branch}`,
       },
     ],

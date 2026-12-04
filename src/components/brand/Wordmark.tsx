@@ -23,7 +23,7 @@ export function Wordmark({ href = "/", className }: { href?: string | null; clas
       </span>
     </>
   );
-  const classes = cx("inline-flex items-center gap-2 rounded-control", className);
+  const classes = cx("inline-flex min-h-11 items-center gap-2 rounded-control", className);
   if (href === null) return <span className={classes}>{content}</span>;
   return (
     <Link href={href} className={classes} aria-label="ClearPath home">

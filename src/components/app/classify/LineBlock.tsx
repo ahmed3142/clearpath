@@ -28,8 +28,9 @@ function Status({ hs }: { hs: HsResolution }) {
   }
   return (
     <span className="inline-flex h-7 items-center gap-1.5 text-sm whitespace-nowrap text-ink-2">
-      <CircleCheck className="size-4 text-form" strokeWidth={1.5} aria-hidden="true" />
-      {hs.byAgent ? "Confirmed by you" : "Confirmed by agent"}
+      <CircleCheck className="size-4 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
+      {/* "Agent" here would read as an AI agent; the C&F agent is the user. */}
+      {hs.byAgent ? "Confirmed by you" : "Confirmed earlier by you (sample)"}
     </span>
   );
 }
@@ -81,8 +82,8 @@ export function LineBlock({ cls, line, hs, onConfirm }: Props) {
       id={`line-${cls.lineNo}`}
       aria-labelledby={headingId}
       className={cx(
-        "@container scroll-mt-24 rounded-card border bg-card p-4 transition-colors duration-150 ease-form",
-        needsYou ? "border-carbon" : "border-rule",
+        "@container scroll-mt-4 rounded-card border bg-card p-4 transition-colors duration-150 ease-form",
+        needsYou ? "border-carbon/40" : "border-rule",
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -106,7 +107,7 @@ export function LineBlock({ cls, line, hs, onConfirm }: Props) {
         <blockquote className="mt-0.5 text-sm break-words text-ink">{line.rawText}</blockquote>
       </figure>
 
-      {agentNote ? <p className="mt-2 text-sm text-ink-2">Agent&rsquo;s note: {agentNote}</p> : null}
+      {agentNote ? <p className="mt-2 text-sm text-ink-2">Your note (sample): {agentNote}</p> : null}
 
       {cls.needsReview ? (
         <div className="mt-3">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
 import { consignment, lineItems, validations } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
@@ -55,6 +56,7 @@ export function ExtractStep() {
   const figureRef = useRef<HTMLElement>(null);
   const viewerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
 
   // Layout, by the width of the content area (container queries below):
   //   from 860px  invoice and list side by side, the invoice pinned (1600 wide screens)
@@ -98,8 +100,11 @@ export function ExtractStep() {
       const header = document.querySelector("header");
       top = (header && getComputedStyle(header).position === "sticky" ? header.getBoundingClientRect().bottom : 0) + 8;
     }
-    // Below lg the Bill of Entry drawer bar covers the bottom of the window.
-    const bottom = window.innerHeight - (window.matchMedia("(min-width: 64rem)").matches ? 12 : 80);
+    // Below lg the Bill of Entry drawer bar covers the bottom of the window; from lg the
+    // step bar is pinned there instead.
+    const bar = barRef.current;
+    const barPinned = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+    const bottom = window.innerHeight - (window.matchMedia("(min-width: 64rem)").matches ? 12 + barPinned : 80);
     const r = entry.getBoundingClientRect();
     let dy = 0;
     if (r.bottom > bottom) dy = r.bottom - bottom;
@@ -176,13 +181,17 @@ export function ExtractStep() {
           >
             <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs text-ink-2">
               <span className="font-medium text-ink">{invoiceCaption}</span>
-              <span>Sample document, fictional supplier</span>
+              <span>
+                Sample document, fictional supplier<span className="sm:hidden">. The invoice scrolls sideways.</span>
+              </span>
             </figcaption>
             <div
               ref={viewerRef}
               className="overflow-auto rounded-card bg-raised p-1.5 sm:p-2.5 @min-[560px]:max-h-[min(46dvh,640px)] @min-[860px]:max-h-[calc(100dvh-128px)]"
             >
-              <div className="mx-auto max-w-[760px]">
+              {/* Phones: the sheet keeps a readable size (its smallest print is 2cqw, about 11px)
+                  and scrolls sideways in the viewer, like the SAD form on Bill of Entry. */}
+              <div className="mx-auto max-w-[760px] max-sm:min-w-[560px]">
                 <InvoiceDocument
                   selected={selected}
                   hovered={hovered}
@@ -195,7 +204,7 @@ export function ExtractStep() {
 
           <div ref={listRef} className="min-w-0">
             <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h2 className="text-base font-semibold [font-stretch:112%]">Extracted lines</h2>
+              <h2 className="text-base display-soft">Extracted lines</h2>
               <p className="text-xs text-ink-2">
                 {consignment.id} · {lineItems.length} items
               </p>
@@ -227,13 +236,13 @@ export function ExtractStep() {
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button onClick={confirm}>
-            Looks right, classify
-            <ArrowRight aria-hidden="true" />
-          </Button>
-          <p className="text-sm text-ink-2">Next, HS codes are suggested from the Box 31 descriptions</p>
-        </div>
+      </div>
+      <div ref={barRef} className={STEP_BAR}>
+        <Button onClick={confirm}>
+          Looks right, classify
+          <ArrowRight aria-hidden="true" />
+        </Button>
+        <p className="text-sm text-ink-2">Next, HS codes are suggested from the Box 31 descriptions</p>
       </div>
     </div>
   );

@@ -52,3 +52,15 @@ export function fx(n: number): string {
 export function count(n: number): string {
   return n < 0 ? `${MINUS}${groupLakh(-n)}` : groupLakh(n);
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * A data note as one line of UI text: ISO dates in the app's "4 Dec 2026" form and no
+ * trailing period. noteText("…, checked 2026-12-04.") → "…, checked 4 Dec 2026"
+ */
+export function noteText(s: string): string {
+  return s
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (_, y, m, d) => `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`)
+    .replace(/\.$/, "");
+}

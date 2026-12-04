@@ -19,14 +19,14 @@ export type TaxKey = keyof TaxRates & keyof DutyResult;
 /** Line 1's code whose 0% VAT is in doubt (SRO 127 exempts only "computer modem"). */
 export const ROUTER_VAT_CODE = "8517.62.30";
 
-/** Tax columns in the brief's order (Box 47 rows): CD, RD, SD, VAT, AIT, AT. */
+/** Tax columns in SAD Box 47's row order, as the Bill of Entry and the landing hero print them: CD, RD, SD, VAT, AT, AIT. */
 export const TAXES: ReadonlyArray<{ key: TaxKey; label: string; name: string }> = [
   { key: "cd", label: "CD", name: "Customs duty" },
   { key: "rd", label: "RD", name: "Regulatory duty" },
   { key: "sd", label: "SD", name: "Supplementary duty" },
   { key: "vat", label: "VAT", name: "Value added tax" },
-  { key: "ait", label: "AIT", name: "Advance income tax" },
   { key: "at", label: "AT", name: "Advance tax" },
+  { key: "ait", label: "AIT", name: "Advance income tax" },
 ];
 
 export type DutyRow = {

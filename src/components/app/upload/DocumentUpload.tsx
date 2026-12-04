@@ -19,9 +19,9 @@ type SlotState =
   | { kind: "reading"; page: number }
   | { kind: "read" };
 
-/** Name inside a sentence: "commercial invoice", but "LC copy" keeps its capitals. */
+/** Name inside a sentence: "commercial invoice", but "L/C copy" keeps its capitals. */
 function inSentence(name: string): string {
-  return name[1] === name[1].toLowerCase() ? name[0].toLowerCase() + name.slice(1) : name;
+  return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
 }
 
 const FIRST_PAGE: Record<DocId, number> = Object.fromEntries(
@@ -161,7 +161,7 @@ export function DocumentUpload() {
       <StepTitle label={step.label} labelBn={step.labelBn}>
         <p>
           The four shipping documents for {consignment.id}. ClearPath reads every page and fills the general boxes of
-          the Bill of Entry: exporter, importer, invoice value, packages, B/L and LC.
+          the Bill of Entry: exporter, importer, invoice value, packages, B/L and L/C.
         </p>
       </StepTitle>
 
@@ -200,9 +200,9 @@ export function DocumentUpload() {
             >
               <div className="flex items-start gap-3">
                 {s.kind === "read" ? (
-                  <FileCheck className="mt-0.5 size-[18px] shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
+                  <FileCheck className="mt-0.5 size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
                 ) : (
-                  <FileText className="mt-0.5 size-[18px] shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+                  <FileText className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1">
                   <h2 className="text-[15px] leading-snug font-medium text-ink">{d.name}</h2>
@@ -222,7 +222,7 @@ export function DocumentUpload() {
               {empty ? (
                 <div className="contents sm:flex sm:flex-1 sm:flex-col sm:items-center sm:justify-center sm:gap-2 sm:py-4 sm:text-center">
                   <p className="hidden text-sm text-ink-2 sm:block">Drop the file here, or</p>
-                  <label className="inline-flex h-8 shrink-0 cursor-pointer items-center rounded-control border border-rule-strong bg-card px-3 text-sm font-medium text-ink transition-[border-color,color] duration-150 ease-form hover:border-form/50 hover:text-form-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-form">
+                  <label className="inline-flex h-11 shrink-0 cursor-pointer items-center rounded-control border border-rule-strong bg-card px-3 text-sm font-medium text-ink transition-[border-color,color] duration-150 ease-form hover:border-form/50 hover:text-form-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-form sm:h-8">
                     Choose file
                     <input
                       type="file"

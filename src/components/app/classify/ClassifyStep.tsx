@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, CircleAlert, CircleCheck } from "lucide-react";
 import { Stamp } from "@/components/sad/Stamp";
 import { Button } from "@/components/ui/Button";
+import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
 import { allHsConfirmed, lineByNo, lineKey, resolveHs } from "@/lib/declaration";
 import { confidenceBands, hsCandidates, sampleNotes } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
+import { noteText } from "@/lib/format";
 import { LineBlock } from "./LineBlock";
 import { pressBox33Stamp } from "./stamp-box33";
 
@@ -39,7 +41,11 @@ export function ClassifyStep() {
   const [announcement, setAnnouncement] = useState("");
   const estimateId = useId();
 
-  const resolutions = hsCandidates.map((cls) => ({ cls, hs: resolveHs(cls, demo.hsPick) }));
+  // The line that needs the agent's decision comes first, so it is on the first screen.
+  // Ordered by the data's needsReview flag, not by state, so it stays put once confirmed.
+  const resolutions = [...hsCandidates]
+    .sort((a, b) => Number(b.needsReview) - Number(a.needsReview))
+    .map((cls) => ({ cls, hs: resolveHs(cls, demo.hsPick) }));
   const confirmedCount = resolutions.filter((r) => r.hs.confirmed).length;
   const total = resolutions.length;
   const allConfirmed = confirmedCount === total;
@@ -135,14 +141,14 @@ export function ClassifyStep() {
 
       <div className="flex flex-col gap-1 text-xs text-ink-2">
         <p>{sampleNotes.confidence}</p>
-        <p>{sampleNotes.tariff}</p>
+        <p>{noteText(sampleNotes.tariff)}</p>
       </div>
 
       <p className="sr-only" aria-live="polite">
         {announcement}
       </p>
 
-      <div className="-mx-4 -mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-[15px] border-t border-rule bg-card px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6 lg:sticky lg:bottom-0">
+      <div className={STEP_BAR}>
         <Button id={estimateId} onClick={estimateDuty} disabled={!allConfirmed}>
           Estimate duty
           <ArrowRight aria-hidden="true" />

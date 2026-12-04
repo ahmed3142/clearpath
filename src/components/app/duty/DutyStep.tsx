@@ -4,9 +4,10 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CircleAlert } from "lucide-react";
-import { RAIL_BOXES } from "@/components/app/DeclarationRail";
 import { SadCell } from "@/components/sad/SadCell";
 import { Button } from "@/components/ui/Button";
+import { STEP_BAR } from "@/components/app/step-bar";
+import { boxLabel } from "@/lib/sad-labels";
 import { useDemo } from "@/lib/demo-store";
 import { bdt, pct } from "@/lib/format";
 import { stepBySlug } from "@/lib/steps";
@@ -29,11 +30,6 @@ const TERMS: Array<[string, string]> = [
   ["AT", "Advance tax, collected at import on the same base as VAT."],
   ["TTI", "Total tax incidence: all six taxes together as a share of the assessable value."],
 ];
-
-function boxLabel(n: number) {
-  const b = RAIL_BOXES.find((x) => x.box === n);
-  return { label: b?.label ?? `Box ${n}`, labelBn: b?.labelBn };
-}
 
 /** Step 4: the duty stack per line at the confirmed codes. Continuing fills Boxes 46 and 47. */
 export function DutyStep() {
@@ -70,13 +66,13 @@ export function DutyStep() {
           </span>
         </h1>
         <p className="max-w-[64ch] text-ink-2">
-          CD, RD, SD, VAT, AIT and AT for each line at the codes you confirmed, from the{" "}
+          CD, RD, SD, VAT, AT and AIT for each line at the codes you confirmed, from the{" "}
           <span className="whitespace-nowrap">FY2026-27</span> operative tariff. Amounts are in taka.
         </p>
       </header>
 
       {waiting.length > 0 ? (
-        <section className="-mt-4 rounded-card border border-carbon bg-carbon-tint px-4 py-3" aria-label="Codes waiting">
+        <section className="-mt-4 rounded-card border border-carbon/40 bg-carbon-tint px-4 py-3" aria-label="Codes waiting">
           <p className="flex items-start gap-2 text-sm text-ink">
             <CircleAlert className="mt-0.5 size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
             <span>
@@ -134,7 +130,7 @@ export function DutyStep() {
               <>
                 <span className="block text-[28px] leading-none display-soft">{bdt(sums.totalTax)}</span>
                 <span className="mt-1.5 block text-xs font-normal text-ink-2">
-                  {pct(sums.effectivePct)} of assessable value · CD, RD, SD, VAT, AIT, AT
+                  {pct(sums.effectivePct)} of assessable value · CD, RD, SD, VAT, AT, AIT
                   {waiting.length > 0 ? " · provisional" : ""}
                 </span>
               </>
@@ -171,14 +167,14 @@ export function DutyStep() {
           </h2>
           <p className="mt-1 text-sm text-ink-2">Amounts in taka. The rate sits under each tax.</p>
         </div>
-        <DutyTable rows={rows} sums={sums} />
+        <DutyTable rows={rows} sums={sums} selected={selectedRow.line.lineNo} />
       </section>
 
       <ValueBasis sums={sums} />
 
       <FormulaDisclosure row={selectedRow} />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-4">
+      <div className={STEP_BAR}>
         <Button onClick={continueToPermits}>
           Check BSW permits
           <ArrowRight aria-hidden="true" />

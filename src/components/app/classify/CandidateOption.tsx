@@ -84,7 +84,11 @@ export function CandidateOption({ candidate: c, name, checked, inBox, compact = 
       </span>
 
       <span className="min-w-0 text-sm leading-snug [grid-area:d]">
-        <span id={ids.desc} className={cx("block", compact ? "truncate text-ink-2" : "text-ink")}>
+        <span
+          id={ids.desc}
+          title={compact ? c.description : undefined}
+          className={cx("block", compact ? "truncate text-ink-2" : "text-ink")}
+        >
           {c.description}
         </span>
         {showContext ? (

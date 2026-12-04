@@ -22,7 +22,7 @@ export function RouterVatWarning({
   const titleId = useId();
   const e = routerVatExposure;
   return (
-    <section aria-labelledby={titleId} className="rounded-card border border-carbon bg-carbon-tint px-4 py-3">
+    <section aria-labelledby={titleId} className="rounded-card border border-carbon/40 bg-carbon-tint px-4 py-3">
       <h2 id={titleId} className="flex items-center gap-2 text-sm font-medium text-carbon-ink">
         <CircleAlert className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
         Router VAT needs your confirmation
