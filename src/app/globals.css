@@ -171,3 +171,61 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- print: the Bill of Entry draft on A4 ----------
+   NBR Order 120/2001 para 4(i): where ASYCUDA runs, the B/E is printed on A4. "Print draft"
+   prints only the element marked data-print-root (the SAD form): every element that is
+   not the form, inside it, or one of its ancestors is hidden (app header, steps, rail,
+   drawer, page chrome), and the ancestors are flattened so the form spans the page. */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body:has([data-print-root]) :not(:has([data-print-root])):not([data-print-root]):not([data-print-root] *) {
+    display: none !important;
+  }
+
+  body:has([data-print-root]) :has([data-print-root]) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  [data-print-root] {
+    width: 100% !important;
+    min-width: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Bands and item blocks stay whole; each draws a top rule (overlapping the previous
+     band's bottom rule) so a block that starts a new page is still closed at the top. */
+  [data-print-root] .boe-keep {
+    break-inside: avoid;
+    border-top: 1px solid rgb(14 107 79 / 0.3);
+    margin-top: -1px;
+  }
+
+  [data-print-root] a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
