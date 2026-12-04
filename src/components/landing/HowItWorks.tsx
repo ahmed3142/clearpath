@@ -230,7 +230,7 @@ const COPY: Record<StepSlug, { body: ReactNode; fragment: ReactNode }> = {
     ),
     fragment: (
       <Fragment
-        caption={`${validations.length} checks before filing: ${checks.pass} pass, ${checks.warn} to review, ${checks.fail} blocking`}
+        caption={`${validations.length} checks before filing: ${checks.fail} fail, ${checks.warn} warnings, ${checks.pass} pass`}
       >
         <div className="grid grid-cols-2 gap-px bg-rule sm:grid-cols-3">
           {["32", "33", "34", "41", "42", "46"].map((b) => {
@@ -253,7 +253,7 @@ const COPY: Record<StepSlug, { body: ReactNode; fragment: ReactNode }> = {
 
 export function HowItWorks() {
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-14 border-y border-rule bg-card pt-20 pb-24 md:pt-28 md:pb-32">
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-14 border-y border-rule py-20 md:py-28">
       <Container>
         <SectionHeading
           id="how-title"

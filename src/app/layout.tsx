@@ -9,9 +9,9 @@ const anekLatin = Anek_Latin({
   display: "swap",
 });
 
+// Bangla runs at the normal width everywhere, so the wdth axis is not shipped (smaller file).
 const anekBangla = Anek_Bangla({
   subsets: ["bengali"],
-  axes: ["wdth"],
   variable: "--font-anek-bangla",
   display: "swap",
   preload: false,
@@ -19,7 +19,7 @@ const anekBangla = Anek_Bangla({
 
 export const metadata: Metadata = {
   title: {
-    default: "ClearPath: Bill of Entry co-pilot for Bangladesh",
+    default: "ClearPath: Bill of Entry drafts for Chattogram",
     template: "%s · ClearPath",
   },
   description:

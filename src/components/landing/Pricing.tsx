@@ -1,5 +1,5 @@
 import { bdt, count } from "@/lib/format";
-import { Container, SectionHeading } from "./primitives";
+import { Container, FormRule, SectionHeading } from "./primitives";
 
 // Exactly as PRODUCT.md "Capabilities and Constraints" (concept doc §8, desk research).
 type Plan = {
@@ -45,18 +45,20 @@ const cols = "md:grid-cols-[1.1fr_1fr_1.3fr_0.8fr_1.6fr]";
 
 export function Pricing() {
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-14 pt-20 pb-24 md:pt-28 md:pb-32">
+    <section id="pricing" aria-labelledby="pricing-title" className="scroll-mt-14 pt-16 md:pt-20">
       <Container>
+        <FormRule>
         <SectionHeading
           id="pricing-title"
           title="Free for the lookup, paid for the declaration"
           lead="HS search and duty estimates stay free, like the tools agents already use, and the Free plan includes 3 drafts a month. Plans pay for what those tools do not do: drafting, permit checks and validation."
         />
 
-        <div className="mt-10 md:mt-12">
+        {/* Square cells on form-green hairlines, like the Bill of Entry the plans pay for */}
+        <div className="mt-10 border border-form/30 bg-card md:mt-12">
           <div
             aria-hidden="true"
-            className={`hidden gap-6 border-b border-rule-strong pb-3 text-sm text-ink-2 md:grid ${cols}`}
+            className={`hidden gap-6 border-b border-form/30 px-5 py-3 text-sm text-ink-2 md:grid ${cols}`}
           >
             <span>Plan</span>
             <span>Per month</span>
@@ -66,7 +68,10 @@ export function Pricing() {
           </div>
           <ul>
             {PLANS.map((p) => (
-              <li key={p.name} className={`grid gap-x-6 gap-y-2 border-b border-rule py-5 md:items-baseline ${cols}`}>
+              <li
+                key={p.name}
+                className={`grid gap-x-6 gap-y-2 border-b border-form/15 px-5 py-5 last:border-b-0 md:items-baseline ${cols}`}
+              >
                 <h3 className="text-lg font-medium text-ink [font-stretch:112%]">{p.name}</h3>
                 <p className="text-ink">
                   {p.monthly === null ? (
@@ -103,10 +108,12 @@ export function Pricing() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-ink-2">
-            Proposed pricing, in taka. Nothing is charged in the Round 1 prototype.
-          </p>
         </div>
+        <p className="mt-4 max-w-[70ch] text-sm text-ink-2">
+          A draft is one Bill of Entry (<span lang="bn">বিল অব এন্ট্রি খসড়া</span>), every item block included.
+          Proposed pricing, in taka. Nothing is charged in the Round 1 prototype.
+        </p>
+        </FormRule>
       </Container>
     </section>
   );

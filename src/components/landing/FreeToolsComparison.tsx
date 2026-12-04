@@ -55,7 +55,7 @@ function Mark({ value }: { value: Cell }): ReactNode {
 
 export function FreeToolsComparison() {
   return (
-    <section aria-labelledby="tools-title" className="pt-20 pb-24 md:pt-28 md:pb-32">
+    <section aria-labelledby="tools-title" className="pt-20 md:pt-28">
       <Container>
         <SectionHeading
           id="tools-title"
@@ -84,36 +84,37 @@ export function FreeToolsComparison() {
             </div>
           ))}
         </dl>
-        {/* From lg the table fits the page width, so it needs no scroll region */}
-        <table className="mt-12 hidden w-full border-collapse text-left text-sm lg:table">
+        {/* From lg the table fits the page width, so it needs no scroll region. Square cells on
+            form-green hairlines, like the Bill of Entry itself. */}
+        <table className="mt-12 hidden w-full border-collapse border border-form/30 bg-card text-left text-sm lg:table">
           <caption className="sr-only">Free duty tools compared with ClearPath</caption>
           <thead>
-            <tr className="border-b border-rule-strong">
-              <th scope="col" className="w-[22%] py-3 pr-4 font-normal text-ink-2">
+            <tr className="border-b border-form/30">
+              <th scope="col" className="w-[22%] px-4 py-3 font-normal text-ink-2">
                 <span className="sr-only">Capability</span>
               </th>
               {TOOLS.map((t) => (
-                <th key={t} scope="col" className="w-[17%] px-4 py-3 font-medium text-ink">
+                <th key={t} scope="col" className="w-[17%] border-l border-form/15 px-4 py-3 font-medium text-ink">
                   {t}
                 </th>
               ))}
-              <th scope="col" className="bg-raised px-4 py-3 font-medium text-ink [font-stretch:112%]">
+              <th scope="col" className="border-l border-form/30 bg-raised px-4 py-3 font-medium text-ink [font-stretch:112%]">
                 ClearPath
               </th>
             </tr>
           </thead>
           <tbody>
             {ROWS.map((r) => (
-              <tr key={r.capability} className="border-b border-rule align-top">
-                <th scope="row" className="py-4 pr-4 font-medium text-ink">
+              <tr key={r.capability} className="border-b border-form/15 align-top last:border-b-0">
+                <th scope="row" className="px-4 py-4 font-medium text-ink">
                   {r.capability}
                 </th>
                 {r.tools.map((v, j) => (
-                  <td key={TOOLS[j]} className="px-4 py-4">
+                  <td key={TOOLS[j]} className="border-l border-form/15 px-4 py-4">
                     <Mark value={v} />
                   </td>
                 ))}
-                <td className="bg-raised px-4 py-4 text-ink">
+                <td className="border-l border-form/30 bg-raised px-4 py-4 text-ink">
                   <span className="inline-flex items-start gap-1.5">
                     <Check className="mt-0.5 size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     {r.clearpath}

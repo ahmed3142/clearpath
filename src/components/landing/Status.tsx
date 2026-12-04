@@ -4,14 +4,14 @@ import { Container } from "./primitives";
 
 export function Status() {
   return (
-    <section aria-labelledby="status-title" className="border-t border-rule bg-raised py-16 md:py-20">
+    <section aria-labelledby="status-title" className="border-t border-rule py-16 md:py-20">
       <Container className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-6">
           <h2
             id="status-title"
             className="text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-ink [font-stretch:116%] md:text-[36px]"
           >
-            Round 1 prototype. The working engine is built Dec 11&ndash;20, 2026.
+            Round 1 prototype, with the working engine built 11&ndash;20 Dec 2026
           </h2>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/app/declaration/upload/" size="lg">

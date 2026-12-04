@@ -3,13 +3,13 @@
 import { ArrowDown, RotateCcw } from "lucide-react";
 import { useAnimate, useInView, type AnimationSequence } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { RAIL_BOXES } from "@/components/app/DeclarationRail";
 import { SadCell } from "@/components/sad/SadCell";
 import { Stamp } from "@/components/sad/Stamp";
 import { cx } from "@/lib/cx";
 import { classificationFor, permitName } from "@/lib/declaration";
 import { bdt, pct, usd } from "@/lib/format";
 import { consignment, lineItems, permits, sadBoxes } from "@/lib/sample-data";
+import { boxLabel } from "@/lib/sad-labels";
 
 /*
  * The landing page's one authored moment. The server renders the FINAL state (every box
@@ -41,11 +41,6 @@ const candidates = classification?.candidates ?? [];
 const sequenceOrder = CONSIDER_ORDER.flatMap((rank) => candidates.filter((c) => c.rank === rank));
 const settled = sequenceOrder[sequenceOrder.length - 1];
 
-function label(box: number) {
-  const b = RAIL_BOXES.find((r) => r.box === box);
-  return { label: b?.label ?? `Box ${box}`, labelBn: b?.labelBn };
-}
-
 /** sequenced = the whole value fades in as one; Box 33 sequences its own children instead. */
 function Cell({
   box,
@@ -60,7 +55,7 @@ function Cell({
   extra?: ReactNode;
   sequenced?: boolean;
 }) {
-  const { label: l, labelBn } = label(box);
+  const { label: l, labelBn } = boxLabel(box);
   return (
     <SadCell
       box={box}
@@ -152,6 +147,8 @@ export function HeroForm() {
   useEffect(() => () => timeline.current?.stop(), []);
 
   const cpc = `${consignment.declaration.cpcA} ${consignment.declaration.cpcB}`;
+  // The router's 0% VAT rests on an exemption that names only "computer modem" (SRO 127).
+  const vatInDoubt = item?.taxes.some((t) => t.type === "VAT" && t.ratePct === 0) ?? false;
 
   return (
     <div id="hero-form" ref={scope} className="group/hero relative" suppressHydrationWarning>
@@ -259,6 +256,7 @@ export function HeroForm() {
                 <div key={t.type}>
                   <dt className="text-xs font-normal text-ink-2">
                     {t.type} {pct(t.ratePct)}
+                    {t.type === "VAT" && t.ratePct === 0 ? "*" : null}
                   </dt>
                   <dd className={cx(t.amount === 0 ? "font-normal text-ink-2" : "text-ink")}>{bdt(t.amount)}</dd>
                 </div>
@@ -268,6 +266,9 @@ export function HeroForm() {
                 <dd className="text-ink">{item ? bdt(item.taxTotal) : null}</dd>
               </div>
             </dl>
+            {vatInDoubt ? (
+              <Sub>*VAT 0% as the tariff shows; the import exemption is in doubt and the Duty step flags it</Sub>
+            ) : null}
           </Cell>
         </div>
       </section>
@@ -282,7 +283,7 @@ export function HeroForm() {
             type="button"
             onClick={play}
             disabled={!canReplay}
-            className="inline-flex h-9 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-ink-2 transition-[background-color,color,opacity] duration-150 ease-form hover:bg-raised hover:text-ink disabled:opacity-0"
+            className="inline-flex h-11 items-center gap-1.5 rounded-control px-2.5 sm:h-9 text-sm font-medium text-ink-2 transition-[background-color,color,opacity] duration-150 ease-form hover:bg-raised hover:text-ink disabled:opacity-0"
           >
             <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden="true" />
             Play again

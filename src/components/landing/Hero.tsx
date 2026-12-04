@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { HeroForm } from "./HeroForm";
@@ -10,9 +11,9 @@ const ARM_SCRIPT = `(function(){var e=document.getElementById("hero-form");if(!e
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="pt-10 pb-20 md:pt-14 lg:pt-16 lg:pb-28">
-      <Container className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-5 lg:pt-12">
+    <section aria-labelledby="hero-title" className="pt-10 pb-20 md:pt-14 lg:pt-16 lg:pb-16">
+      <Container className="grid items-start gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div className="lg:col-span-5">
           <h1
             id="hero-title"
             className="text-[40px] leading-[1.02] font-medium tracking-[-0.025em] text-ink [font-stretch:120%] sm:text-[56px]"
@@ -22,9 +23,9 @@ export function Hero() {
             Bill of Entry out.
           </h1>
           <p className="mt-6 max-w-[44ch] text-lg text-ink-2">
-            A customs co-pilot for Chattogram C&amp;F agents and importers: it reads the supplier&rsquo;s invoice and
-            drafts the Bill of Entry, with HS codes you confirm, duty in taka and the Bangladesh Single Window permits
-            you still need.
+            For Chattogram C&amp;F agents and importers: ClearPath reads the supplier&rsquo;s invoice and drafts the
+            Bill of Entry, with HS codes you confirm, duty in taka and the Bangladesh Single Window permits you still
+            need.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button href="/app/declaration/upload/" size="lg">
@@ -37,7 +38,13 @@ export function Hero() {
             </Button>
           </div>
           <p className="mt-6 text-sm text-ink-2">
-            Round 1 prototype · sample data · no sign-up
+            Round 1 prototype · sample data · no sign-up ·{" "}
+            <Link
+              href="/app/declaration/bill-of-entry/"
+              className="whitespace-nowrap text-ink underline decoration-rule-strong hover:decoration-ink"
+            >
+              Skip to the Bill of Entry draft
+            </Link>
           </p>
         </div>
         <div className="lg:col-span-7">

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { lineByNo } from "@/lib/declaration";
 import { bdt, count } from "@/lib/format";
 import { consignment, dutyTotals, hsCandidates, lineItems } from "@/lib/sample-data";
-import { Container, SectionHeading } from "./primitives";
+import { Container, FormRule, SectionHeading } from "./primitives";
 
 const router = lineItems[0];
 const led = hsCandidates.find((c) => c.needsReview);
@@ -61,8 +61,9 @@ const PEOPLE: Persona[] = [
 
 export function BuiltForBoth() {
   return (
-    <section aria-labelledby="both-title" className="pt-20 pb-24 md:pt-28 md:pb-32">
+    <section aria-labelledby="both-title" className="pt-16 md:pt-20">
       <Container>
+        <FormRule>
         <SectionHeading
           id="both-title"
           title="Built for the agent who files and the importer who pays"
@@ -91,6 +92,7 @@ export function BuiltForBoth() {
           ))}
         </div>
         <p className="mt-8 text-sm text-ink-2">Illustrative workflows on the sample consignment. Not customer stories.</p>
+        </FormRule>
       </Container>
     </section>
   );

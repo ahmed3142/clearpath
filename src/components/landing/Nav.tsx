@@ -51,7 +51,7 @@ export function Nav() {
           </Button>
           <button
             type="button"
-            className="inline-flex size-9 items-center justify-center rounded-control text-ink-2 transition-colors duration-150 ease-form hover:bg-raised hover:text-ink md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-control text-ink-2 transition-colors duration-150 ease-form hover:bg-raised hover:text-ink md:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Close menu" : "Open menu"}

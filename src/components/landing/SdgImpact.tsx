@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { Stamp } from "@/components/sad/Stamp";
 import { bswFacts, validations } from "@/lib/sample-data";
-import { Cite, Container, SectionHeading } from "./primitives";
+import { Cite, Container, FormRule, SectionHeading } from "./primitives";
 
 const blocking = validations.filter((v) => v.result === "fail").length;
 
@@ -18,7 +19,12 @@ const INDICATORS: Array<{ name: string; measure: string; baseline: ReactNode }> 
   {
     name: "Rejections and amendments avoided",
     measure: "Blocking issues caught before filing: missing permits, codes not in the tariff, totals that do not add up",
-    baseline: <>On the sample consignment, {blocking} missing permit and 1 costly HS pick, caught before filing</>,
+    baseline: (
+      <>
+        On the sample consignment, {blocking} missing permit and 1 costly HS pick{" "}
+        <Stamp tone="form" size="sm" text="Caught before filing" className="align-middle" />
+      </>
+    ),
   },
   {
     name: "Permits sorted before filing",
@@ -47,23 +53,25 @@ const SUPPORTING = [
 
 export function SdgImpact() {
   return (
-    <section id="impact" aria-labelledby="impact-title" className="scroll-mt-14 pt-20 pb-24 md:pt-28 md:pb-32">
+    <section id="impact" aria-labelledby="impact-title" className="scroll-mt-14 pt-16 pb-20 md:pt-20 md:pb-28">
       <Container>
+        <FormRule>
         <SectionHeading
           id="impact-title"
           title="Measured against SDG 9.4"
           lead="Target 9.4 asks industries to upgrade for resource-use efficiency. For a customs declaration that means less time, fewer amended filings and fewer permits chased after filing, each one counted."
         />
 
-        <div className="mt-10 rounded-panel border border-rule bg-card p-5 md:mt-12 md:p-8">
-          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        {/* A square, form-ruled register: the same hairlines as the Bill of Entry, no soft card */}
+        <div className="mt-10 border border-form/30 bg-card md:mt-12">
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-form/30 px-4 py-3 md:px-5">
             <span className="text-2xl font-medium text-ink [font-stretch:116%]">SDG 9.4</span>
             <span className="text-base text-ink-2">Primary target · three indicators</span>
           </p>
-          {/* Below lg: one block per indicator, so no prose is cut off at the panel edge */}
-          <dl className="mt-6 grid gap-6 lg:hidden">
+          {/* Below lg: one block per indicator, so no prose is cut off at the frame edge */}
+          <dl className="grid lg:hidden">
             {INDICATORS.map((r) => (
-              <div key={r.name} className="border-t border-rule-strong pt-4">
+              <div key={r.name} className="border-b border-form/15 px-4 py-4 last:border-b-0">
                 <dt className="text-base font-medium text-ink">{r.name}</dt>
                 <dd className="mt-3">
                   <span className="block text-sm text-ink-2">How ClearPath measures it</span>
@@ -76,30 +84,30 @@ export function SdgImpact() {
               </div>
             ))}
           </dl>
-          {/* From lg the table fits the panel, so it needs no scroll region */}
-          <table className="mt-6 hidden w-full border-collapse text-left text-sm lg:table">
+          {/* From lg the table fits the frame, so it needs no scroll region */}
+          <table className="hidden w-full border-collapse text-left text-sm lg:table">
             <caption className="sr-only">SDG 9.4 indicators</caption>
             <thead>
-              <tr className="border-b border-rule-strong text-ink-2">
-                <th scope="col" className="w-[26%] py-3 pr-6 font-normal">
+              <tr className="border-b border-form/30 text-ink-2">
+                <th scope="col" className="w-[26%] px-5 py-3 font-normal">
                   Indicator
                 </th>
-                <th scope="col" className="w-[40%] py-3 pr-6 font-normal">
+                <th scope="col" className="w-[40%] border-l border-form/15 px-5 py-3 font-normal">
                   How ClearPath measures it
                 </th>
-                <th scope="col" className="py-3 font-normal">
+                <th scope="col" className="border-l border-form/15 px-5 py-3 font-normal">
                   Starting point
                 </th>
               </tr>
             </thead>
             <tbody>
               {INDICATORS.map((r) => (
-                <tr key={r.name} className="border-b border-rule align-top last:border-b-0">
-                  <th scope="row" className="py-4 pr-6 text-base font-medium text-ink">
+                <tr key={r.name} className="border-b border-form/15 align-top last:border-b-0">
+                  <th scope="row" className="px-5 py-4 text-base font-medium text-ink">
                     {r.name}
                   </th>
-                  <td className="py-4 pr-6 text-base text-ink-2">{r.measure}</td>
-                  <td className="py-4 text-base text-ink">{r.baseline}</td>
+                  <td className="border-l border-form/15 px-5 py-4 text-base text-ink-2">{r.measure}</td>
+                  <td className="border-l border-form/15 px-5 py-4 text-base text-ink">{r.baseline}</td>
                 </tr>
               ))}
             </tbody>
@@ -117,6 +125,7 @@ export function SdgImpact() {
             </div>
           ))}
         </div>
+        </FormRule>
       </Container>
     </section>
   );

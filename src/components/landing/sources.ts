@@ -64,7 +64,7 @@ export const SOURCES: Source[] = [
   {
     id: "tariff",
     title: "NBR Operative Tariff FY2026-27 and duty calculator",
-    note: "HS codes and CD, RD, SD, VAT, AIT and AT rates in the sample data, checked 4 Dec 2026",
+    note: "HS codes and CD, RD, SD, VAT, AT and AIT rates in the sample data, checked 4 Dec 2026",
     links: [
       { label: "Operative Tariff", href: "https://bangladeshcustoms.gov.bd/trade_info/operating_center" },
       { label: "Duty calculator", href: "https://bangladeshcustoms.gov.bd/trade_info/duty_calculator" },
