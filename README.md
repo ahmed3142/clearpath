@@ -2,7 +2,7 @@
 
 An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and drafts the Bill of Entry: HS codes, a duty estimate and the Single Window permits the goods need, ready to key into ASYCUDA World.
 
-[Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](TODO) · [Project Idea Doc](https://drive.google.com/file/d/1gfy1dybDEzFUaMileEUQOPeMEVmyT79B/view?usp=drivesdk)
+[Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](TODO) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk)
 
 <!-- TODO(submission): replace the Video pitch TODO with the YouTube link (public or unlisted). Make the GitHub repo public before submitting (rule 3.2). -->
 
@@ -213,6 +213,7 @@ Listed as required by Aethermind 2026 rule 7.2.
 | Claude Code, running Claude Opus 5.5 | Anthropic | Design review: reviewed the screens for layout, accessibility and copy problems. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Video pitch: helped write the narration script, the Remotion project that assembles the video, the script that records the prototype footage, and `make_bed.py`, which synthesises the background music bed (an original pad from sine tones, no samples or third-party music). The end card says so. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Project Idea Doc: helped draft the text, the HTML/CSS layout, and the Python scripts that capture the prototype screenshots and print the PDF. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Pitch deck: helped write the slide text and the Node.js script that builds the slides and exports the PDF. |
 | Claude Code plugins and skills: superpowers, frontend-design, impeccable, ui-ux-pro-max, unslop | Their authors (frontend-design is by Anthropic); they run inside Claude Code | Planning and design: the spec and plan in `docs/superpowers/`, the design brief in `.impeccable/`, `PRODUCT.md` and `DESIGN.md`, and the design reviews. |
 | macOS text-to-speech, voice "Rishi" | Apple | The narration of the video pitch. It is an AI voiceover, and the video labels it "AI voiceover" on every frame. |
 
@@ -280,6 +281,19 @@ The Idea Doc PDF is laid out in HTML and CSS and printed to A4, in a build folde
 | [Poppler](https://poppler.freedesktop.org) (pdffonts, pdftoppm) | 26.04.0 | Font check and page previews | GPL-2.0-or-later |
 | [Anek Latin](https://fonts.google.com/specimen/Anek+Latin) and [Anek Bangla](https://fonts.google.com/specimen/Anek+Bangla) | | Type, same as the app | SIL Open Font License 1.1 |
 
+### Pitch deck toolchain
+
+The pitch deck PDF is built by a Node.js script kept outside this repo and exported to PDF. Its screenshot is of the live prototype.
+
+| Tool | Version | Used for | License |
+|---|---|---|---|
+| [PptxGenJS](https://gitbrent.github.io/PptxGenJS/) on [Node.js](https://nodejs.org) | 3.12.0 / 26.7.0 | Builds the slides | MIT |
+| [react-icons](https://react-icons.github.io/react-icons/) ([Lucide](https://lucide.dev) set) with React | 5.4.0 / 18.3.1 | Slide icons | MIT (react-icons, React), ISC (Lucide) |
+| [sharp](https://sharp.pixelplumbing.com) | 0.33.5 | Renders the icons to PNG; crops the prototype screenshot | Apache-2.0 |
+| [LibreOffice](https://www.libreoffice.org) | 26.8.3 | Exports the slides to PDF | MPL-2.0 |
+| [Poppler](https://poppler.freedesktop.org) (pdftoppm) | 26.07.0 | Page previews for checking | GPL-2.0-or-later |
+| Arial | | Type | Bundled with macOS (Monotype) |
+
 ### Data
 
 Tariff lines, rates and permit rules in the sample data come from public NBR, Bangladesh Customs, Bangladesh Bank, BSW, BTRC, BSTI and Ministry of Commerce documents. The problem figures come from NBR studies and Bangladeshi newspapers. Every source is listed under [Data sources](#data-sources).
@@ -290,7 +304,7 @@ Tariff lines, rates and permit rules in the sample data come from public NBR, Ba
 - **Google Fonts**: font files. `next/font` downloads them at build time and serves them from our own site.
 - **GitHub**: code hosting.
 - **YouTube**: hosts the video pitch.
-- **Google Drive**: hosts the Project Idea Doc PDF.
+- **Google Drive**: hosts the pitch deck PDF and the Project Idea Doc PDF.
 
 ### Planned for the build phase
 
@@ -343,7 +357,7 @@ Free tools compared on the landing page:
 - **Static mockup and docs only before 11 Dec 2026, 12:00 PM** (rules 3.2 and 5.3). `next.config.ts` sets `output: "export"`, and the build is plain HTML, CSS and JavaScript in `out/`. There are no API routes, server actions, middleware, database schemas, API integrations or AI/ML code. Every AI result is precomputed sample data.
 - **Open-source license** (rule 7.1). MIT, see [LICENSE](LICENSE).
 - **AI and outside tools listed** (rule 7.2). See [AI tools, APIs and open-source software used](#ai-tools-apis-and-open-source-software-used). The AI voiceover is labelled in the video.
-- **Public links** (rule 3.2). The repo, the live prototype, the video pitch and the Project Idea Doc are public at submission.
+- **Public links** (rule 3.2). The repo, the live prototype, the video pitch and the pitch deck are public at submission.
 
 ## Team
 
