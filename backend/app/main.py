@@ -1,15 +1,20 @@
 """ClearPath API."""
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException
 
 from app.config import get_settings
 from app.duty.routes import router as duty_router
 from app.errors import InputError
 from app.responses import ApiResponse, fail, ok
+
+logger = logging.getLogger(__name__)
 
 
 def describe(error: RequestValidationError) -> str:
@@ -41,6 +46,20 @@ def create_app() -> FastAPI:
     @app.exception_handler(InputError)
     def on_input_error(_: Request, error: InputError) -> JSONResponse:
         return JSONResponse(fail(str(error)).model_dump(), status_code=422)
+
+    @app.exception_handler(HTTPException)
+    def on_http_error(_: Request, error: HTTPException) -> JSONResponse:
+        return JSONResponse(
+            fail(str(error.detail)).model_dump(),
+            status_code=error.status_code,
+            headers=error.headers,
+        )
+
+    @app.exception_handler(Exception)
+    def on_crash(request: Request, error: Exception) -> JSONResponse:
+        logger.error("Unhandled error on %s %s", request.method, request.url.path, exc_info=error)
+        message = "Something went wrong on our side. Please try again."
+        return JSONResponse(fail(message).model_dump(), status_code=500)
 
     app.include_router(duty_router)
 

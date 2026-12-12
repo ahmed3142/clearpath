@@ -68,6 +68,11 @@ def test_line_order_and_numbers_survive(client, consignment):
         (("lines",), []),
         (("lines", 0, "fobUsd"), 0),
         (("lines", 0, "hsCode"), "85176230"),
+        (("lines", 0, "hsCode"), "٨٥١٧.٦٢.٣٠"),
+        (("lines", 0, "fobUsd"), 1e30),
+        (("freightUsd",), 1e30),
+        (("insuranceUsd",), 1e30),
+        (("exchangeRate",), 1e30),
         (("lines", 0, "rates", "cd"), -5),
         (("lines", 0, "rates", "cd"), "lots"),
     ],
@@ -105,3 +110,16 @@ def test_duplicate_line_numbers_are_rejected(client, consignment):
 
     assert response.status_code == 422
     assert "line" in response.json()["error"].lower()
+
+
+def test_largest_accepted_values_stay_exact_in_the_browser(client, consignment):
+    # JavaScript loses whole numbers above 2**53.
+    huge = deepcopy(consignment) | {"exchangeRate": 1000}
+    huge["lines"] = [
+        huge["lines"][0]
+        | {"fobUsd": 1e9, "rates": {"cd": 25, "rd": 5, "sd": 500, "vat": 15, "at": 7.5, "ait": 5}}
+    ]
+
+    totals = client.post(URL, json=huge).json()["data"]["totals"]
+
+    assert totals["avPlusTax"] < 2**53

@@ -6,7 +6,15 @@ from typing import Annotated
 from fastapi import APIRouter
 from pydantic import Field, model_validator
 
-from app.contracts import Contract, HsCode, JsonDecimal, Percent
+from app.contracts import (
+    Contract,
+    ExchangeRate,
+    HsCode,
+    JsonDecimal,
+    Percent,
+    PositiveUsd,
+    Usd,
+)
 from app.duty.engine import CENT, HUNDRED, DutyResult, TaxRates, allocate_by_value, calculate_duty
 from app.responses import ApiResponse, ok
 
@@ -14,8 +22,6 @@ MAX_LINES = 500
 SUMMED = ("av_bdt", "cd", "rd", "sd", "vat", "at", "ait", "total_tax", "av_plus_tax")
 
 router = APIRouter(prefix="/v1/duty", tags=["duty"])
-
-Usd = Annotated[JsonDecimal, Field(ge=0)]
 
 
 class RatesModel(Contract):
@@ -30,12 +36,12 @@ class RatesModel(Contract):
 class DutyLineIn(Contract):
     line_no: Annotated[int, Field(ge=1)]
     hs_code: HsCode
-    fob_usd: Annotated[JsonDecimal, Field(gt=0)]
+    fob_usd: PositiveUsd
     rates: RatesModel
 
 
 class DutyRequest(Contract):
-    exchange_rate: Annotated[JsonDecimal, Field(gt=0)]
+    exchange_rate: ExchangeRate
     freight_usd: Usd
     insurance_usd: Usd
     lines: Annotated[list[DutyLineIn], Field(min_length=1, max_length=MAX_LINES)]
