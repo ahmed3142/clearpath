@@ -2,9 +2,7 @@
 
 An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and drafts the Bill of Entry: HS codes, a duty estimate and the Single Window permits the goods need, ready to key into ASYCUDA World.
 
-[Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](TODO) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk)
-
-<!-- TODO(submission): replace the Video pitch TODO with the YouTube link (public or unlisted). Make the GitHub repo public before submitting (rule 3.2). -->
+[Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](https://www.youtube.com/watch?v=Nkv7dcJVKDE) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk)
 
 > **Build phase, 11 to 20 Dec 2026.** The screens still show the Round 1 prototype: every AI result on them is precomputed sample data. The real backend is being built in [`backend/`](backend/README.md), starting with the duty engine. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
 
