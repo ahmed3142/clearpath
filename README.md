@@ -6,7 +6,7 @@ An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and
 
 <!-- TODO(submission): replace the Video pitch TODO with the YouTube link (public or unlisted). Make the GitHub repo public before submitting (rule 3.2). -->
 
-> **Round 1 prototype.** This repo holds a static frontend mockup and docs. Every AI result on screen is precomputed sample data. There is no OCR, LLM or backend code yet. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
+> **Build phase, 11 to 20 Dec 2026.** The screens still show the Round 1 prototype: every AI result on them is precomputed sample data. The real backend is being built in [`backend/`](backend/README.md), starting with the duty engine. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
 
 Built by Team TI_TS for Aethermind 2026 (BRAC University Computer Club), track 2.5 Industry & Enterprise Automation.
 
@@ -36,9 +36,13 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 
 ## What's real and what's sample data
 
+### Built so far in the build phase
+
+- **Duty engine and API** (`backend/`, from 13 Dec 2026). Works out CD, RD, SD, VAT, AT and AIT for each line. It reproduces every figure the Round 1 mockup published, to the taka. The screens are not connected to it yet.
+
 ### Not built yet
 
-- There is no OCR, LLM, HS model, rule engine, backend, database or API call in this repo. Competition rule 5.3 bans backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We build those parts from 11 to 20 Dec 2026.
+- There is no OCR, LLM, HS model, permit rule engine or database in this repo yet, and the screens make no API calls. Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We are building those parts until 20 Dec 2026.
 - The upload step does not read your files. If you choose or drop a file, the app says it reads only the sample documents. "Use the sample documents" then plays a short reading animation.
 - Every extraction, HS suggestion, confidence score, duty figure, permit flag and validation check on screen is precomputed and stored in `src/lib/sample-data.ts`. App screens carry a "Round 1 prototype · sample data" label.
 - Confirming an HS code or marking a permit as applied switches between precomputed states. If you confirm a code other than the preset pick, its duty and Box 47 values are worked out in the browser from that code's sample rates (`dutyFor()` in `src/lib/sample-data.ts`, plain arithmetic). Your choices stay in the browser's `sessionStorage` and are not sent anywhere.
@@ -91,7 +95,7 @@ Tariffs change with every June budget and with mid-year SROs. ClearPath is a pro
 
 ## How it will work
 
-This is the plan for the build phase, 11 to 20 Dec 2026. None of it is in this repo yet. The stack is proposed and may change.
+This is the plan for the build phase, 11 to 20 Dec 2026. Only the duty engine is in this repo so far. The stack is proposed and may change.
 
 ```
 Upload (web app)
@@ -207,7 +211,7 @@ Listed as required by Aethermind 2026 rule 7.2.
 
 | Tool | Maker | What we used it for |
 |---|---|---|
-| Claude Code, running Claude Opus 5.5 | Anthropic | Code: helped write the mockup code and the sample data module. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Code: helped write the mockup code, the sample data module, and the backend code and its tests. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Copy: drafts of the UI copy and this README. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Research: helped with desk research on tariffs, BSW permits, the SAD form and the problem figures. A person checked every figure we use against its cited source. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Design review: reviewed the screens for layout, accessibility and copy problems. |
@@ -294,6 +298,17 @@ The pitch deck PDF is built by a Node.js script kept outside this repo and expor
 | [Poppler](https://poppler.freedesktop.org) (pdftoppm) | 26.07.0 | Page previews for checking | GPL-2.0-or-later |
 | Arial | | Type | Bundled with macOS (Monotype) |
 
+### Backend
+
+| Tool | Used for | License |
+|---|---|---|
+| [FastAPI](https://fastapi.tiangolo.com) with [Uvicorn](https://www.uvicorn.org) | The API | MIT (FastAPI), BSD-3-Clause (Uvicorn) |
+| [Pydantic](https://docs.pydantic.dev) and pydantic-settings | Checking input and settings | MIT |
+| [uv](https://docs.astral.sh/uv/) and [Ruff](https://docs.astral.sh/ruff/) | Dependencies, linting, formatting | MIT or Apache-2.0 (uv), MIT (Ruff) |
+| [pytest](https://docs.pytest.org) and pytest-cov | Tests and coverage | MIT |
+
+Exact versions are in `backend/uv.lock`.
+
 ### Data
 
 Tariff lines, rates and permit rules in the sample data come from public NBR, Bangladesh Customs, Bangladesh Bank, BSW, BTRC, BSTI and Ministry of Commerce documents. The problem figures come from NBR studies and Bangladeshi newspapers. Every source is listed under [Data sources](#data-sources).
@@ -354,7 +369,7 @@ Free tools compared on the landing page:
 ## Competition compliance
 
 - **Repo created after 25 Nov 2026** (rules 3.2 and 5.3). The repository was created on 4 Dec 2026. The first commit is dated 4 Dec 2026, 18:52 (UTC+6).
-- **Static mockup and docs only before 11 Dec 2026, 12:00 PM** (rules 3.2 and 5.3). `next.config.ts` sets `output: "export"`, and the build is plain HTML, CSS and JavaScript in `out/`. There are no API routes, server actions, middleware, database schemas, API integrations or AI/ML code. Every AI result is precomputed sample data.
+- **Static mockup and docs only before 11 Dec 2026, 12:00 PM** (rules 3.2 and 5.3). `next.config.ts` sets `output: "export"`, and the build is plain HTML, CSS and JavaScript in `out/`. Up to commit `fba4138` (5 Dec 2026) there were no API routes, server actions, middleware, database schemas, API integrations or AI/ML code, and every AI result was precomputed sample data. The first backend commit is dated 13 Dec 2026.
 - **Open-source license** (rule 7.1). MIT, see [LICENSE](LICENSE).
 - **AI and outside tools listed** (rule 7.2). See [AI tools, APIs and open-source software used](#ai-tools-apis-and-open-source-software-used). The AI voiceover is labelled in the video.
 - **Public links** (rule 3.2). The repo, the live prototype, the video pitch and the pitch deck are public at submission.
