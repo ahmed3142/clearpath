@@ -13,6 +13,8 @@ from app.config import get_settings
 from app.duty.routes import router as duty_router
 from app.errors import InputError
 from app.responses import ApiResponse, fail, ok
+from app.tariff.routes import router as tariff_router
+from app.tariff.store import get_tariff
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +33,7 @@ class Health(BaseModel):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    get_tariff()  # fail at startup, not on the first request, if the data is bad
     app = FastAPI(title="ClearPath API", version=settings.version)
     app.add_middleware(
         CORSMiddleware,
@@ -45,7 +48,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(InputError)
     def on_input_error(_: Request, error: InputError) -> JSONResponse:
-        return JSONResponse(fail(str(error)).model_dump(), status_code=422)
+        return JSONResponse(fail(str(error)).model_dump(), status_code=error.status_code)
 
     @app.exception_handler(HTTPException)
     def on_http_error(_: Request, error: HTTPException) -> JSONResponse:
@@ -62,6 +65,7 @@ def create_app() -> FastAPI:
         return JSONResponse(fail(message).model_dump(), status_code=500)
 
     app.include_router(duty_router)
+    app.include_router(tariff_router)
 
     @app.get("/health")
     def health() -> ApiResponse[Health]:

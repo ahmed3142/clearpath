@@ -11,6 +11,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "httpx2>=2.18.1",
+    "pypdf>=7.3.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.7",
@@ -22,7 +23,8 @@ addopts = "--strict-markers -q"
 
 [tool.coverage.run]
 branch = true
-source = ["app"]
+source = ["app", "tools"]
+omit = ["tools/fetch_tariff.py"]
 
 [tool.ruff]
 line-length = 100

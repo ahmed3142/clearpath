@@ -37,6 +37,13 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 ### Built so far in the build phase
 
 - **Duty engine and API** (`backend/`, from 13 Dec 2026). Works out CD, RD, SD, VAT, AT and AIT for each line. It reproduces every figure the Round 1 mockup published, to the taka. The screens are not connected to it yet.
+- **Full tariff** (`backend/app/tariff/`). All 7,446 lines of the FY2026-27 Operative Tariff, fetched from Bangladesh Customs on 13 Dec 2026. The duty API needs only an HS code.
+- **Lines it refuses to calculate.** 33 lines are marked for manual duty, nearly all because they are taxed in taka, not as a percentage: BDT 4000 per tonne of sugar, BDT 25 per ml of vape liquid. The Operative Tariff shows these as bare numbers that can look like percentages, so we read them from NBR's First Schedule.
+- **Minimum customs values.** The API warns on 396 lines where customs may tax a value other than the invoice price, mostly from NBR's minimum value order (SRO 189-Ain/2026/44). It does not work out the minimum yet.
+- **Checked against official sources.** Each check has its own limits:
+  - Our total tax incidence (%) matches the Bangladesh Customs duty calculator on 300 of 300 random codes ([report](backend/reports/duty-verification.json)). This checks the six rates taken together, not each one.
+  - Our customs duty column matches NBR's First Schedule on 7,197 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
+  - Our list of codes is identical to the First Schedule in 91 of 96 chapters. In chapter 84 the live tariff has four codes where the schedule has two. NBR's server did not give us the other four chapters (38, 50, 59 and 63).
 
 ### Not built yet
 
@@ -93,7 +100,7 @@ Tariffs change with every June budget and with mid-year SROs. ClearPath is a pro
 
 ## How it will work
 
-This is the plan for the build phase, 11 to 20 Dec 2026. Only the duty engine is in this repo so far. The stack is proposed and may change.
+This is the plan for the build phase, 11 to 20 Dec 2026. Only the duty engine and the tariff data are in this repo so far. The stack is proposed and may change.
 
 ```
 Upload (web app)
@@ -304,6 +311,7 @@ The pitch deck PDF is built by a Node.js script kept outside this repo and expor
 | [Pydantic](https://docs.pydantic.dev) and pydantic-settings | Checking input and settings | MIT |
 | [uv](https://docs.astral.sh/uv/) and [Ruff](https://docs.astral.sh/ruff/) | Dependencies, linting, formatting | MIT or Apache-2.0 (uv), MIT (Ruff) |
 | [pytest](https://docs.pytest.org) and pytest-cov | Tests and coverage | MIT |
+| [pypdf](https://github.com/py-pdf/pypdf) | Reads NBR's First Schedule PDFs for the cross-check | BSD-3-Clause |
 
 Exact versions are in `backend/uv.lock`.
 

@@ -1,7 +1,7 @@
 """POST /v1/duty/calculate: the tax stack for a whole consignment."""
 
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter
 from pydantic import Field, model_validator
@@ -16,7 +16,9 @@ from app.contracts import (
     Usd,
 )
 from app.duty.engine import CENT, HUNDRED, DutyResult, TaxRates, allocate_by_value, calculate_duty
+from app.errors import InputError
 from app.responses import ApiResponse, ok
+from app.tariff.store import get_tariff
 
 MAX_LINES = 500
 SUMMED = ("av_bdt", "cd", "rd", "sd", "vat", "at", "ait", "total_tax", "av_plus_tax")
@@ -37,7 +39,8 @@ class DutyLineIn(Contract):
     line_no: Annotated[int, Field(ge=1)]
     hs_code: HsCode
     fob_usd: PositiveUsd
-    rates: RatesModel
+    # Leave out to use the tariff's own rates. Give them to test a "what if".
+    rates: RatesModel | None = None
 
 
 class DutyRequest(Contract):
@@ -75,6 +78,10 @@ class DutyLineOut(Contract):
     av_plus_tax: int
     effective_pct: JsonDecimal
     tti_pct: JsonDecimal
+    # "given" means the caller supplied the rates to test a what-if.
+    rates_source: Literal["tariff", "given"]
+    # Set when customs may tax a value other than the invoice price.
+    valuation_note: str | None
 
 
 class DutyTotals(Contract):
@@ -95,13 +102,39 @@ class DutyResponse(Contract):
     totals: DutyTotals
 
 
+def rates_for_lines(lines: list[DutyLineIn]) -> list[TaxRates]:
+    """Rates for every line, or one message naming every line that has a problem."""
+    tariff = get_tariff()
+    rates: list[TaxRates] = []
+    problems: list[str] = []
+    for line in lines:
+        try:
+            if line.rates is None:
+                rates.append(tariff.rates_for(line.hs_code))
+            else:
+                tariff.get(line.hs_code)  # given rates do not excuse a mistyped code
+                rates.append(TaxRates(**line.rates.model_dump()))
+        except InputError as error:
+            problems.append(f"Line {line.line_no}: {error}")
+    if problems:
+        raise InputError(" ".join(f"{p.rstrip('.')}." for p in problems))
+    return rates
+
+
 def line_out(line: DutyLineIn, result: DutyResult) -> DutyLineOut:
     figures = {
         name: getattr(result, name)
         for name in DutyLineOut.model_fields
-        if name not in {"line_no", "hs_code", "rates"}
+        if name in DutyResult.__dataclass_fields__ and name != "rates"
     }
-    return DutyLineOut(line_no=line.line_no, hs_code=line.hs_code, rates=line.rates, **figures)
+    return DutyLineOut(
+        line_no=line.line_no,
+        hs_code=line.hs_code,
+        rates=RatesModel.model_validate(result.rates),
+        rates_source="tariff" if line.rates is None else "given",
+        valuation_note=get_tariff().get(line.hs_code).valuation_note,
+        **figures,
+    )
 
 
 def totals_of(results: list[DutyResult]) -> DutyTotals:
@@ -116,10 +149,10 @@ def calculate(request: DutyRequest) -> ApiResponse[DutyResponse]:
         request.freight_usd + request.insurance_usd, [line.fob_usd for line in request.lines]
     )
     results = [
-        calculate_duty(
-            line.fob_usd, share, TaxRates(**line.rates.model_dump()), request.exchange_rate
+        calculate_duty(line.fob_usd, share, rates, request.exchange_rate)
+        for line, share, rates in zip(
+            request.lines, shares, rates_for_lines(request.lines), strict=True
         )
-        for line, share in zip(request.lines, shares, strict=True)
     ]
     lines = [line_out(line, r) for line, r in zip(request.lines, results, strict=True)]
     return ok(DutyResponse(lines=lines, totals=totals_of(results)))

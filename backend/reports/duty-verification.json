@@ -1,0 +1,1811 @@
+{
+ "checkedAt": "2026-12-12T22:48:56+00:00",
+ "fiscalYear": "2026-27",
+ "calculator": "https://bangladeshcustoms.gov.bd/trade_info/duty_calculator?hscode=<code>",
+ "seed": 2026,
+ "sample": 300,
+ "chapters": 73,
+ "agree": 300,
+ "results": [
+  {
+   "code": "0810.70.10",
+   "ours": "121.78",
+   "calculator": "121.78",
+   "agrees": true
+  },
+  {
+   "code": "3302.90.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "6103.23.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "6113.00.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "8402.90.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "9018.39.50",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "0714.50.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "9401.39.00",
+   "ours": "135.91",
+   "calculator": "135.91",
+   "agrees": true
+  },
+  {
+   "code": "2815.30.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "9507.10.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "7315.89.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "7616.10.00",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "7015.90.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "4807.00.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8702.90.59",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7209.17.90",
+   "ours": "52.00",
+   "calculator": "52",
+   "agrees": true
+  },
+  {
+   "code": "6905.90.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "8806.29.00",
+   "ours": "58.13",
+   "calculator": "58.13",
+   "agrees": true
+  },
+  {
+   "code": "8504.23.10",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "8606.92.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8541.49.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "5806.39.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8524.19.90",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8546.20.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "7226.20.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "5205.23.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "2846.10.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "0105.13.90",
+   "ours": "20.00",
+   "calculator": "20",
+   "agrees": true
+  },
+  {
+   "code": "7419.80.10",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "0504.00.00",
+   "ours": "15.00",
+   "calculator": "15",
+   "agrees": true
+  },
+  {
+   "code": "0804.20.21",
+   "ours": "71.75",
+   "calculator": "71.75",
+   "agrees": true
+  },
+  {
+   "code": "2932.13.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8703.80.51",
+   "ours": "223.50",
+   "calculator": "223.5",
+   "agrees": true
+  },
+  {
+   "code": "0712.39.90",
+   "ours": "35.00",
+   "calculator": "35",
+   "agrees": true
+  },
+  {
+   "code": "5209.49.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "0206.41.10",
+   "ours": "58.13",
+   "calculator": "58.13",
+   "agrees": true
+  },
+  {
+   "code": "8703.70.55",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "9405.92.00",
+   "ours": "135.91",
+   "calculator": "135.91",
+   "agrees": true
+  },
+  {
+   "code": "8438.40.00",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "5805.00.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8431.20.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "3206.41.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "2710.12.32",
+   "ours": "28.18",
+   "calculator": "28.18",
+   "agrees": true
+  },
+  {
+   "code": "4403.96.00",
+   "ours": "10.00",
+   "calculator": "10",
+   "agrees": true
+  },
+  {
+   "code": "2905.14.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "3825.49.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "3909.10.00",
+   "ours": "52.00",
+   "calculator": "52",
+   "agrees": true
+  },
+  {
+   "code": "8703.50.44",
+   "ours": "159.80",
+   "calculator": "159.8",
+   "agrees": true
+  },
+  {
+   "code": "4005.20.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8518.90.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "6116.92.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "8208.30.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "0402.21.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8484.10.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "3811.90.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "0708.20.90",
+   "ours": "35.00",
+   "calculator": "35",
+   "agrees": true
+  },
+  {
+   "code": "7018.10.00",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "6603.20.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "2933.92.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "2932.20.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "5401.10.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "1201.10.10",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "9110.19.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8309.90.10",
+   "ours": "70.38",
+   "calculator": "70.38",
+   "agrees": true
+  },
+  {
+   "code": "8462.29.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "8478.90.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7212.50.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "3102.60.00",
+   "ours": "0.00",
+   "calculator": "0",
+   "agrees": true
+  },
+  {
+   "code": "0302.29.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8906.10.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8471.30.00",
+   "ours": "9.50",
+   "calculator": "9.5",
+   "agrees": true
+  },
+  {
+   "code": "3921.90.93",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "3920.10.90",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "5403.42.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "4810.32.00",
+   "ours": "45.88",
+   "calculator": "45.88",
+   "agrees": true
+  },
+  {
+   "code": "0709.40.90",
+   "ours": "55.00",
+   "calculator": "55",
+   "agrees": true
+  },
+  {
+   "code": "4407.12.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "7225.50.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7010.90.00",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "6005.36.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "9028.90.90",
+   "ours": "45.88",
+   "calculator": "45.88",
+   "agrees": true
+  },
+  {
+   "code": "0809.21.10",
+   "ours": "121.78",
+   "calculator": "121.78",
+   "agrees": true
+  },
+  {
+   "code": "4816.90.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "6105.10.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "8703.50.11",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "8523.80.20",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "9028.30.20",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "7315.11.20",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "9108.11.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "5806.40.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "4406.11.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "6211.39.00",
+   "ours": "58.13",
+   "calculator": "58.13",
+   "agrees": true
+  },
+  {
+   "code": "2911.00.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8901.20.10",
+   "ours": "58.13",
+   "calculator": "58.13",
+   "agrees": true
+  },
+  {
+   "code": "4805.93.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7108.11.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "5516.41.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "6115.95.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "6204.29.00",
+   "ours": "127.95",
+   "calculator": "127.95",
+   "agrees": true
+  },
+  {
+   "code": "0302.32.90",
+   "ours": "69.45",
+   "calculator": "69.45",
+   "agrees": true
+  },
+  {
+   "code": "7210.70.91",
+   "ours": "76.50",
+   "calculator": "76.5",
+   "agrees": true
+  },
+  {
+   "code": "2820.90.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8539.90.90",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "0910.11.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8704.21.12",
+   "ours": "135.91",
+   "calculator": "135.91",
+   "agrees": true
+  },
+  {
+   "code": "0304.55.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8462.51.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "6209.90.00",
+   "ours": "119.38",
+   "calculator": "119.38",
+   "agrees": true
+  },
+  {
+   "code": "9403.40.00",
+   "ours": "118.15",
+   "calculator": "118.15",
+   "agrees": true
+  },
+  {
+   "code": "8422.90.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "8479.79.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "7802.00.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "4823.70.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "5509.31.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "1204.00.90",
+   "ours": "2.00",
+   "calculator": "2",
+   "agrees": true
+  },
+  {
+   "code": "5603.92.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "9401.49.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "2828.90.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "9002.90.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "9402.90.90",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "0901.12.10",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "8103.20.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8459.59.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "5309.21.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8426.19.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "5508.20.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8475.90.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "6815.91.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "2905.11.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7019.69.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "4409.29.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8421.99.90",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "3006.70.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "6907.22.00",
+   "ours": "159.80",
+   "calculator": "159.8",
+   "agrees": true
+  },
+  {
+   "code": "8703.40.32",
+   "ours": "159.80",
+   "calculator": "159.8",
+   "agrees": true
+  },
+  {
+   "code": "8402.19.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "6102.20.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "8456.20.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "5516.33.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "8703.50.42",
+   "ours": "223.50",
+   "calculator": "223.5",
+   "agrees": true
+  },
+  {
+   "code": "9401.52.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "4409.22.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "4911.91.00",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "2603.00.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "2936.23.00",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "8708.80.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "2918.21.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "0204.41.90",
+   "ours": "48.00",
+   "calculator": "48",
+   "agrees": true
+  },
+  {
+   "code": "0302.89.99",
+   "ours": "54.50",
+   "calculator": "54.5",
+   "agrees": true
+  },
+  {
+   "code": "1212.29.11",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8413.81.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "9304.00.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7308.90.99",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "5402.32.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8703.50.23",
+   "ours": "112.03",
+   "calculator": "112.03",
+   "agrees": true
+  },
+  {
+   "code": "6208.99.00",
+   "ours": "119.38",
+   "calculator": "119.38",
+   "agrees": true
+  },
+  {
+   "code": "5802.30.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "3916.90.90",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "2523.90.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "2914.11.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8448.31.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "5702.32.00",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "5501.20.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "6112.31.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8540.79.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8706.00.10",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "6003.20.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "8703.60.23",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "5007.20.00",
+   "ours": "127.95",
+   "calculator": "127.95",
+   "agrees": true
+  },
+  {
+   "code": "7019.11.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8419.12.00",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "0302.92.90",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8708.30.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "2933.39.20",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "3210.00.90",
+   "ours": "112.03",
+   "calculator": "112.03",
+   "agrees": true
+  },
+  {
+   "code": "5402.11.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8703.70.16",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "0712.90.91",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "5112.11.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8443.39.91",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8479.10.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "8703.22.22",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "6202.40.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "2912.12.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "5211.52.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "2202.91.00",
+   "ours": "223.50",
+   "calculator": "223.5",
+   "agrees": true
+  },
+  {
+   "code": "4817.20.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8806.91.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8501.80.20",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "0306.39.90",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8406.90.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "2917.14.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "9701.22.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "3923.30.90",
+   "ours": "127.95",
+   "calculator": "127.95",
+   "agrees": true
+  },
+  {
+   "code": "0711.90.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "2508.40.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8522.90.20",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "9017.80.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "4601.22.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "1209.23.00",
+   "ours": "2.00",
+   "calculator": "2",
+   "agrees": true
+  },
+  {
+   "code": "5209.42.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "0207.26.10",
+   "ours": "73.44",
+   "calculator": "73.44",
+   "agrees": true
+  },
+  {
+   "code": "0709.59.10",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "0101.29.00",
+   "ours": "10.00",
+   "calculator": "10",
+   "agrees": true
+  },
+  {
+   "code": "5210.51.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "7216.91.00",
+   "ours": "63.70",
+   "calculator": "63.7",
+   "agrees": true
+  },
+  {
+   "code": "6903.20.10",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "8711.50.10",
+   "ours": "223.50",
+   "calculator": "223.5",
+   "agrees": true
+  },
+  {
+   "code": "0602.30.00",
+   "ours": "20.00",
+   "calculator": "20",
+   "agrees": true
+  },
+  {
+   "code": "7408.11.00",
+   "ours": "45.88",
+   "calculator": "45.88",
+   "agrees": true
+  },
+  {
+   "code": "8703.32.21",
+   "ours": "135.91",
+   "calculator": "135.91",
+   "agrees": true
+  },
+  {
+   "code": "2521.00.10",
+   "ours": "46.49",
+   "calculator": "46.49",
+   "agrees": true
+  },
+  {
+   "code": "2903.77.30",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "0813.30.90",
+   "ours": "50.00",
+   "calculator": "50",
+   "agrees": true
+  },
+  {
+   "code": "7614.90.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "0303.99.90",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8525.60.20",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "6903.10.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "2918.17.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8421.29.50",
+   "ours": "17.88",
+   "calculator": "17.88",
+   "agrees": true
+  },
+  {
+   "code": "8532.10.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8205.51.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "3909.50.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "1501.10.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "0201.20.10",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "3204.90.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8419.39.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "7219.34.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7210.50.00",
+   "ours": "52.00",
+   "calculator": "52",
+   "agrees": true
+  },
+  {
+   "code": "8542.39.90",
+   "ours": "35.75",
+   "calculator": "35.75",
+   "agrees": true
+  },
+  {
+   "code": "9018.90.10",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "5810.92.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8443.99.10",
+   "ours": "30.63",
+   "calculator": "30.63",
+   "agrees": true
+  },
+  {
+   "code": "8481.80.10",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "1008.10.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "6901.00.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "2815.11.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "5512.11.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "7228.30.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "1001.99.10",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "7311.00.10",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "9109.10.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8448.20.90",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "6104.39.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "2933.53.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "0604.20.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "4804.42.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "1515.21.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "1008.29.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8702.40.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "7225.92.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "3004.49.90",
+   "ours": "10.00",
+   "calculator": "10",
+   "agrees": true
+  },
+  {
+   "code": "6107.29.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "4602.11.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "4202.29.00",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "8703.60.24",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "1211.50.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "6204.69.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "8703.60.11",
+   "ours": "73.44",
+   "calculator": "73.44",
+   "agrees": true
+  },
+  {
+   "code": "2516.12.00",
+   "ours": "135.91",
+   "calculator": "135.91",
+   "agrees": true
+  },
+  {
+   "code": "4003.00.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "0207.26.90",
+   "ours": "42.50",
+   "calculator": "42.5",
+   "agrees": true
+  },
+  {
+   "code": "0802.31.90",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "4114.20.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "9403.89.00",
+   "ours": "118.15",
+   "calculator": "118.15",
+   "agrees": true
+  },
+  {
+   "code": "0308.21.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "0304.73.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8711.10.92",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "3824.99.93",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "8401.20.00",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "3904.50.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8542.90.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "0302.34.90",
+   "ours": "69.45",
+   "calculator": "69.45",
+   "agrees": true
+  },
+  {
+   "code": "0302.33.90",
+   "ours": "54.50",
+   "calculator": "54.5",
+   "agrees": true
+  },
+  {
+   "code": "6111.20.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "5514.30.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "3506.10.00",
+   "ours": "76.50",
+   "calculator": "76.5",
+   "agrees": true
+  },
+  {
+   "code": "8434.10.00",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "3003.42.00",
+   "ours": "10.00",
+   "calculator": "10",
+   "agrees": true
+  },
+  {
+   "code": "5210.11.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "3405.90.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "0813.50.91",
+   "ours": "82.63",
+   "calculator": "82.63",
+   "agrees": true
+  },
+  {
+   "code": "6004.10.00",
+   "ours": "80.18",
+   "calculator": "80.18",
+   "agrees": true
+  },
+  {
+   "code": "7208.52.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7606.91.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "8703.50.43",
+   "ours": "159.80",
+   "calculator": "159.8",
+   "agrees": true
+  },
+  {
+   "code": "1901.20.00",
+   "ours": "96.10",
+   "calculator": "96.1",
+   "agrees": true
+  },
+  {
+   "code": "1404.20.10",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7304.31.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "6204.59.00",
+   "ours": "104.06",
+   "calculator": "104.06",
+   "agrees": true
+  },
+  {
+   "code": "2701.11.00",
+   "ours": "27.50",
+   "calculator": "27.5",
+   "agrees": true
+  },
+  {
+   "code": "5003.00.00",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "7901.12.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "3807.00.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "5402.45.00",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  },
+  {
+   "code": "7311.00.20",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "2836.20.00",
+   "ours": "33.63",
+   "calculator": "33.63",
+   "agrees": true
+  },
+  {
+   "code": "8430.50.00",
+   "ours": "28.73",
+   "calculator": "28.73",
+   "agrees": true
+  },
+  {
+   "code": "0307.60.10",
+   "ours": "64.25",
+   "calculator": "64.25",
+   "agrees": true
+  },
+  {
+   "code": "6903.90.90",
+   "ours": "39.75",
+   "calculator": "39.75",
+   "agrees": true
+  }
+ ]
+}
