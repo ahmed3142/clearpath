@@ -13,8 +13,29 @@ uv run ruff check . && uv run ruff format --check .
 | Endpoint | What it does |
 |---|---|
 | `GET /health` | Version and status |
-| `POST /v1/duty/calculate` | CD, RD, SD, VAT, AT and AIT for every line of a consignment, and the totals |
+| `POST /v1/duty/calculate` | CD, RD, SD, VAT, AT and AIT for every line of a consignment, and the totals. Send HS codes; add `rates` to a line only to test a "what if" |
+| `GET /v1/tariff/{code}` | One tariff line, e.g. `8517.62.30`, with its rates and total tax |
 
 Every response has the same shape: `{ "success": bool, "data": ..., "error": string | null }`.
 
 The duty engine is plain arithmetic in `app/duty/engine.py`, with the legal basis for each tax at the top of the file. `tests/fixtures/mockup_duty.json` holds the figures the Round 1 mockup published; the engine has to reproduce them to the taka.
+
+## Tariff data
+
+`app/tariff/data/2026-27/` is a dated snapshot, loaded into memory at start. It needs no database and works offline.
+
+| File | What it holds | Where it comes from |
+|---|---|---|
+| `tariff.csv`, `manifest.json` | Every line of the Operative Tariff, as published | `tools.fetch_tariff` |
+| `fixed_duties.json` | Customs duties set as taka amounts | `tools.crosscheck_schedule`, from NBR's First Schedule PDFs |
+| `minimum_values.json` | Codes with an NBR minimum customs value | Entered by hand from the SRO |
+
+```bash
+uv run python -m tools.fetch_tariff          # refresh after each June budget and mid-year SROs
+uv run python -m tools.crosscheck_schedule   # codes and customs duty vs NBR's First Schedule PDFs
+uv run python -m tools.verify_duty           # total tax vs the government calculator, 300 codes
+```
+
+The import stops if the table's columns change or if any tariff row cannot be read. The API will not calculate tax for a line with a `manualReason`, and it adds a `valuationNote` where customs may not use the invoice price.
+
+Known limit: a VAT or AIT that is a taka amount but happens to equal a normal percentage would not be noticed, because NBR's schedule PDFs list only customs duty.
