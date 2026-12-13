@@ -1,0 +1,27 @@
+{
+ "note": "Customs duties the First Schedule sets as amounts, not percentages.",
+ "source": "https://nbr.gov.bd/frontend_controllers/taxtypes_controller/tariff_schedule_by_year/eng",
+ "readAt": "2026-12-12T23:03:37+00:00",
+ "notChecked": [
+  "38",
+  "50",
+  "59",
+  "63"
+ ],
+ "duties": {
+  "1701.12.00": "BDT 3000 per MT",
+  "1701.13.00": "BDT 3000 per MT",
+  "1701.14.00": "BDT 3000 per MT",
+  "1701.91.00": "BDT 6000 per MT",
+  "1701.99.00": "BDT 4000 per MT",
+  "2404.11.10": "BDT 8.00 per stick",
+  "2404.12.10": "BDT 25.00 per ml",
+  "2404.12.20": "BDT 15.00 per ml",
+  "2713.20.10": "BDT 4500 per MT",
+  "2713.20.90": "BDT 3500 per MT",
+  "7106.91.00": "BDT 6.00 per 11.664 gm",
+  "7106.92.00": "BDT 6.00 per 11.664 gm",
+  "7108.12.90": "BDT 2000 per 11.664 gm",
+  "7108.13.00": "BDT 2000 per 11.664 gm"
+ }
+}
