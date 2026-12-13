@@ -13,6 +13,11 @@ FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "mockup_duty.json").r
 URL = "/v1/duty/calculate"
 
 
+def mockup_fields(lines: list[dict]) -> list[dict]:
+    """The fields the Round 1 screens know, without the ones added since."""
+    return [{k: line[k] for k in FIXTURE["publishedTable"][0]} for line in lines]
+
+
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(create_app())
@@ -41,7 +46,7 @@ def test_sample_consignment_returns_the_published_table(client, consignment):
     body = client.post(URL, json=consignment).json()
 
     assert body["success"] is True
-    assert body["data"]["lines"] == FIXTURE["publishedTable"]
+    assert mockup_fields(body["data"]["lines"]) == FIXTURE["publishedTable"]
 
 
 def test_sample_consignment_returns_the_published_totals(client, consignment):
@@ -123,3 +128,73 @@ def test_largest_accepted_values_stay_exact_in_the_browser(client, consignment):
     totals = client.post(URL, json=huge).json()["data"]["totals"]
 
     assert totals["avPlusTax"] < 2**53
+
+
+def without_rates(consignment: dict) -> dict:
+    slim = deepcopy(consignment)
+    for line in slim["lines"]:
+        del line["rates"]
+    return slim
+
+
+def test_code_alone_is_enough_to_get_the_published_result(client, consignment):
+    data = client.post(URL, json=without_rates(consignment)).json()["data"]
+
+    assert mockup_fields(data["lines"]) == FIXTURE["publishedTable"]
+    assert data["totals"]["totalTax"] == 4_095_437
+    assert {line["ratesSource"] for line in data["lines"]} == {"tariff"}
+
+
+def test_given_rates_win_over_the_tariff(client, consignment):
+    # The router "what if customs charges 15% VAT" case: 36.75% instead of 20.25%.
+    what_if = without_rates(consignment)
+    what_if["lines"][0]["rates"] = consignment["lines"][0]["rates"] | {"vat": 15}
+
+    router = client.post(URL, json=what_if).json()["data"]["lines"][0]
+
+    assert router["ttiPct"] == 36.75
+    assert router["ratesSource"] == "given"
+
+
+@pytest.mark.parametrize(
+    ("code", "message"),
+    [("9999.99.99", "not in the 2026-27 tariff"), ("1701.99.00", "by hand")],
+)
+def test_codes_we_cannot_price_are_refused_by_name(client, consignment, code, message):
+    broken = without_rates(consignment)
+    broken["lines"][2]["hsCode"] = code
+
+    response = client.post(URL, json=broken)
+
+    assert response.status_code == 422
+    assert code in response.json()["error"]
+    assert message in response.json()["error"]
+
+
+def test_every_problem_line_is_named_at_once(client, consignment):
+    broken = without_rates(consignment)
+    broken["lines"][1]["hsCode"] = "1701.99.00"
+    broken["lines"][4]["hsCode"] = "9999.99.99"
+
+    error = client.post(URL, json=broken).json()["error"]
+
+    assert "Line 2" in error
+    assert "Line 5" in error
+    assert "Line 1 " not in error
+
+
+def test_given_rates_do_not_excuse_a_code_that_does_not_exist(client, consignment):
+    typo = deepcopy(consignment)
+    typo["lines"][0]["hsCode"] = "9999.99.99"
+
+    assert client.post(URL, json=typo).status_code == 422
+
+
+def test_minimum_value_goods_carry_a_warning(client, consignment):
+    chocolate = without_rates(consignment)
+    chocolate["lines"][0]["hsCode"] = "1806.31.00"
+
+    lines = client.post(URL, json=chocolate).json()["data"]["lines"]
+
+    assert "minimum" in lines[0]["valuationNote"]
+    assert lines[1]["valuationNote"] is None
