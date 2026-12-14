@@ -45,6 +45,8 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
   - Our customs duty column matches NBR's First Schedule on 7,197 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
   - Our list of codes is identical to the First Schedule in 91 of 96 chapters. In chapter 84 the live tariff has four codes where the schedule has two. NBR's server did not give us the other four chapters (38, 50, 59 and 63).
 
+- **HS scoring script and keyword baseline** (`ml/`, from 14 Dec 2026). A script that grades any HS engine's top 3 suggestions against a labelled test set, at the 8-, 6-, 4- and 2-digit level. The first engine it grades is plain keyword search (BM25) over the tariff: right in the top 3 on 44% of 50 test invoice lines at 8 digits, 82% at the chapter. That is the floor the retrieval engine has to beat. Most test labels were drafted with AI assistance and are not yet checked by the team ([details](ml/README.md)).
+
 ### Not built yet
 
 - There is no OCR, LLM, HS model, permit rule engine or database in this repo yet, and the screens make no API calls. Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We are building those parts until 20 Dec 2026.
@@ -100,7 +102,7 @@ Tariffs change with every June budget and with mid-year SROs. ClearPath is a pro
 
 ## How it will work
 
-This is the plan for the build phase, 11 to 20 Dec 2026. Only the duty engine and the tariff data are in this repo so far. The stack is proposed and may change.
+This is the plan for the build phase, 11 to 20 Dec 2026. So far this repo has the duty engine, the tariff data, and the HS scoring script with its keyword baseline. The stack is proposed and may change.
 
 ```
 Upload (web app)
@@ -216,7 +218,8 @@ Listed as required by Aethermind 2026 rule 7.2.
 
 | Tool | Maker | What we used it for |
 |---|---|---|
-| Claude Code, running Claude Opus 5.5 | Anthropic | Code: helped write the mockup code, the sample data module, and the backend code and its tests. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Code: helped write the mockup code, the sample data module, the backend code and its tests, and the HS scoring script and keyword baseline in `ml/`. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Data: drafted 44 of the 50 invoice lines and HS labels in the HS test set (`ml/data/hs-testset.jsonl`). Each row says so, and none is marked reviewed until a team member checks it. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Copy: drafts of the UI copy and this README. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Research: helped with desk research on tariffs, BSW permits, the SAD form and the problem figures. A person checked every figure we use against its cited source. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Design review: reviewed the screens for layout, accessibility and copy problems. |
