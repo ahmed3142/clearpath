@@ -1,0 +1,1031 @@
+{
+ "engine": "keyword search (BM25)",
+ "tariff": "2026-27",
+ "all": {
+  "items": 50,
+  "top1": {
+   "line": 0.3,
+   "subheading": 0.34,
+   "heading": 0.5,
+   "chapter": 0.68
+  },
+  "top3": {
+   "line": 0.44,
+   "subheading": 0.48,
+   "heading": 0.64,
+   "chapter": 0.82
+  },
+  "mrr": 0.36,
+  "noPrediction": 0,
+  "noSuggestion": 0,
+  "suggestionsNotInTariff": 0,
+  "calibration": {
+   "meanTop1Confidence": 0.3733,
+   "top1Accuracy": 0.3,
+   "expectedCalibrationError": 0.1777
+  }
+ },
+ "reviewed": null,
+ "items": [
+  {
+   "id": "sample-01",
+   "text": "WIFI6 AX3000 DUAL BAND ROUTER W/ 4 ANT, 2.4G+5.8G, GIGABIT WAN/LAN, IPV6",
+   "gold": "8517.62.30",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8511.40.00",
+    "8202.20.00",
+    "9113.90.00"
+   ],
+   "top1Confidence": 0.358,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "sample-02",
+   "text": "TWS BT5.3 EARBUDS ENC W/CHARGING CASE ASSTD COLOR (BLK/WHT)",
+   "gold": "8518.30.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8504.40.50",
+    "9001.10.10",
+    "3206.19.20"
+   ],
+   "top1Confidence": 0.3507,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "sample-03",
+   "text": "LED BULB LIGHT 12W E27 A60 6500K AC220-240V (CEILING LAMP USE)",
+   "gold": "8539.52.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8539.52.00",
+    "8539.90.30",
+    "9405.11.00"
+   ],
+   "top1Confidence": 0.3559,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "sample-04",
+   "text": "POWER BANK 10000MAH 22.5W PD+QC LI-POLYMER W/ TYPE-C CABLE",
+   "gold": "8507.80.10",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "9504.30.00",
+    "3905.99.00",
+    "8544.19.10"
+   ],
+   "top1Confidence": 0.3442,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 3
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "sample-05",
+   "text": "PD 20W USB-C FAST CHARGER WALL ADAPTOR 5V3A/9V2.22A UK PIN",
+   "gold": "8504.40.90",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "7319.40.00",
+    "5905.00.00",
+    "8504.40.50"
+   ],
+   "top1Confidence": 0.3888,
+   "rank": {
+    "line": null,
+    "subheading": 3,
+    "heading": 3,
+    "chapter": 3
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "sample-06",
+   "text": "SMART WATCH 1.85\" AMOLED BT CALLING HR/SPO2 IP67 MODEL QW-W18",
+   "gold": "8517.62.70",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8517.62.70",
+    "8523.52.00",
+    "9023.00.00"
+   ],
+   "top1Confidence": 0.3973,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-01",
+   "text": "ANDROID SMARTPHONE 6.7\" 8GB/256GB 5G DUAL SIM, BRAND NEW SEALED BOX",
+   "gold": "8517.13.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8517.13.00",
+    "8703.60.23",
+    "8703.40.23"
+   ],
+   "top1Confidence": 0.3393,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-02",
+   "text": "NOTEBOOK COMPUTER 14\" CORE I5 16GB RAM 512GB SSD WIN11, 1.4KG",
+   "gold": "8471.30.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8443.32.10",
+    "8443.32.90",
+    "8471.49.10"
+   ],
+   "top1Confidence": 0.3513,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 3,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-03",
+   "text": "SPLIT TYPE AIR CONDITIONER 1.5 TON 18000 BTU INVERTER, INDOOR+OUTDOOR UNIT",
+   "gold": "8415.10.90",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8415.90.10",
+    "8415.81.20",
+    "8415.82.20"
+   ],
+   "top1Confidence": 0.4421,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-04",
+   "text": "DOUBLE DOOR FRIDGE 250 LTR FROST FREE, R600A, FOR HOME USE",
+   "gold": "8418.21.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2901.23.10",
+    "8305.90.00",
+    "8704.31.12"
+   ],
+   "top1Confidence": 0.3383,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-05",
+   "text": "FRONT LOADING WASHING MACHINE 8KG FULLY AUTO, 1200RPM",
+   "gold": "8450.11.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8450.11.00",
+    "8450.20.10",
+    "8450.20.90"
+   ],
+   "top1Confidence": 0.4389,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-06",
+   "text": "MONO PERC SOLAR MODULE 550WP 144 HALF CUT CELLS, WITH JUNCTION BOX",
+   "gold": "8541.43.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8541.42.00",
+    "8541.43.00",
+    "8542.31.20"
+   ],
+   "top1Confidence": 0.3653,
+   "rank": {
+    "line": 2,
+    "subheading": 2,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-07",
+   "text": "LITHIUM ION RECHARGEABLE CELL 18650 3.7V 2600MAH (BARE CELL)",
+   "gold": "8507.60.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8507.60.00",
+    "8506.50.00",
+    "2845.30.00"
+   ],
+   "top1Confidence": 0.4329,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "elec-08",
+   "text": "3 PHASE INDUCTION MOTOR 7.5KW 10HP 1450RPM 415V IE2",
+   "gold": "8501.52.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8501.51.00",
+    "8501.40.10",
+    "8501.40.90"
+   ],
+   "top1Confidence": 0.3434,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "mach-01",
+   "text": "DIESEL GENERATOR SET 500KVA PRIME, OPEN TYPE, WITH ATS PANEL",
+   "gold": "8502.13.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8529.90.22",
+    "7019.73.00",
+    "8501.61.00"
+   ],
+   "top1Confidence": 0.3485,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "mach-02",
+   "text": "DEEP GROOVE BALL BEARING 6205-2RS 25X52X15MM",
+   "gold": "8482.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8482.10.00",
+    "8482.80.00",
+    "8483.20.00"
+   ],
+   "top1Confidence": 0.354,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "mach-03",
+   "text": "CENTRIFUGAL WATER PUMP 5HP MONOBLOCK, CAST IRON IMPELLER",
+   "gold": "8413.70.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8413.70.00",
+    "7325.10.00",
+    "7325.99.00"
+   ],
+   "top1Confidence": 0.4194,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "veh-01",
+   "text": "RECONDITIONED TOYOTA AXIO HYBRID SEDAN 1496CC, YEAR 2022, CBU",
+   "gold": "8703.22.31",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8703.21.24",
+    "8704.90.14",
+    "8703.32.35"
+   ],
+   "top1Confidence": 0.3479,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "veh-02",
+   "text": "MOTORCYCLE TYRE 2.75-18 4PR TUBE TYPE, NEW",
+   "gold": "4011.40.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "4011.40.00",
+    "4011.30.00",
+    "4011.50.00"
+   ],
+   "top1Confidence": 0.398,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "veh-03",
+   "text": "PCR RADIAL TYRE 195/65R15 91H TUBELESS, NEW",
+   "gold": "4011.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "4011.30.00",
+    "4011.50.00",
+    "4011.40.00"
+   ],
+   "top1Confidence": 0.3393,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "tex-01",
+   "text": "100% COTTON GREY WOVEN FABRIC 40X40 133X72 58/59\" PLAIN, 120 GSM",
+   "gold": "5208.12.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "5208.11.00",
+    "5208.21.00",
+    "5208.31.00"
+   ],
+   "top1Confidence": 0.3333,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "tex-02",
+   "text": "100% COTTON COMBED RING SPUN YARN NE 30/1 FOR KNITTING, ON CONES",
+   "gold": "5205.23.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "5206.25.00",
+    "5206.41.00",
+    "5205.41.00"
+   ],
+   "top1Confidence": 0.3358,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 3,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "tex-03",
+   "text": "METAL ZIPPER #5 ANTIQUE BRASS TEETH, CLOSE END, 18CM",
+   "gold": "9607.11.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "9021.21.00",
+    "9706.10.00",
+    "9706.90.00"
+   ],
+   "top1Confidence": 0.3473,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "tex-04",
+   "text": "SPUN POLYESTER SEWING THREAD 40/2 5000M PER CONE",
+   "gold": "5508.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "5401.10.00",
+    "5401.20.00",
+    "5508.10.00"
+   ],
+   "top1Confidence": 0.3405,
+   "rank": {
+    "line": 3,
+    "subheading": 3,
+    "heading": 3,
+    "chapter": 3
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "tex-05",
+   "text": "POLYESTER RESIN BUTTONS 4 HOLE 18L ASSTD COLOURS FOR SHIRTS",
+   "gold": "9606.21.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "9606.30.00",
+    "9606.29.00",
+    "3909.10.00"
+   ],
+   "top1Confidence": 0.3612,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "tex-06",
+   "text": "REACTIVE RED 195 DYESTUFF FOR COTTON DYEING, 25KG DRUM",
+   "gold": "3204.16.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8451.40.00",
+    "2824.90.10",
+    "2824.90.90"
+   ],
+   "top1Confidence": 0.347,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "chem-01",
+   "text": "PP HOMOPOLYMER RESIN INJECTION MOULDING GRADE MFI 12, 25KG BAG",
+   "gold": "3902.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8477.10.00",
+    "8480.30.00",
+    "3909.10.00"
+   ],
+   "top1Confidence": 0.4144,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 3
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "chem-02",
+   "text": "LLDPE BUTENE FILM GRADE GRANULES DENSITY 0.918",
+   "gold": "3901.40.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2404.91.10",
+    "2404.91.90",
+    "4702.00.00"
+   ],
+   "top1Confidence": 0.353,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "chem-03",
+   "text": "PET CHIPS BOTTLE GRADE IV 0.80 DL/G",
+   "gold": "3907.61.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "3402.39.10",
+    "3402.39.90",
+    "3924.90.10"
+   ],
+   "top1Confidence": 0.3391,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 3
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "chem-04",
+   "text": "CAUSTIC SODA FLAKES 99% MIN, 25KG BAG",
+   "gold": "2815.11.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2815.11.00",
+    "2815.20.00",
+    "2815.12.00"
+   ],
+   "top1Confidence": 0.4388,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "chem-05",
+   "text": "HYDROGEN PEROXIDE 50% TECH GRADE IN 30KG CARBOYS",
+   "gold": "2847.00.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2847.00.00",
+    "2804.10.00",
+    "8423.81.00"
+   ],
+   "top1Confidence": 0.4627,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "chem-06",
+   "text": "GRANULAR UREA 46% N FERTILISER IN BULK",
+   "gold": "3102.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8432.42.00",
+    "2828.10.10",
+    "3102.10.00"
+   ],
+   "top1Confidence": 0.3622,
+   "rank": {
+    "line": 3,
+    "subheading": 3,
+    "heading": 3,
+    "chapter": 3
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "pharm-01",
+   "text": "AMOXICILLIN TRIHYDRATE USP COMPACTED POWDER (API)",
+   "gold": "2941.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2933.59.90",
+    "2933.59.10",
+    "2934.99.20"
+   ],
+   "top1Confidence": 0.3532,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "pharm-02",
+   "text": "PARACETAMOL BP DC GRADE (ACETAMINOPHEN) API, 25KG FIBRE DRUM",
+   "gold": "2924.29.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2843.90.10",
+    "8501.31.00",
+    "8501.34.00"
+   ],
+   "top1Confidence": 0.3583,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-01",
+   "text": "CRUDE PALM OIL IN BULK, FFA 5% MAX",
+   "gold": "1511.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "1513.21.00",
+    "1511.90.90",
+    "1511.10.00"
+   ],
+   "top1Confidence": 0.3842,
+   "rank": {
+    "line": 3,
+    "subheading": 3,
+    "heading": 2,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-02",
+   "text": "REFINED SOYBEAN OIL IN FLEXI TANK",
+   "gold": "1507.90.10",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "3803.00.00",
+    "1507.90.10",
+    "1515.19.00"
+   ],
+   "top1Confidence": 0.3642,
+   "rank": {
+    "line": 2,
+    "subheading": 2,
+    "heading": 2,
+    "chapter": 2
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-03",
+   "text": "RED LENTILS SPLIT (MASUR DAL), 50KG PP BAG",
+   "gold": "0713.40.90",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "0713.40.90",
+    "2824.90.10",
+    "2824.90.90"
+   ],
+   "top1Confidence": 0.3593,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-04",
+   "text": "CANADIAN WESTERN RED SPRING WHEAT 13.5% PROTEIN, BULK VESSEL",
+   "gold": "1001.99.90",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2106.10.00",
+    "2106.90.50",
+    "2824.90.10"
+   ],
+   "top1Confidence": 0.3758,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-05",
+   "text": "FULL CREAM MILK POWDER 26% FAT, 25KG MULTIWALL BAG",
+   "gold": "0402.21.90",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "0402.21.10",
+    "0402.29.10",
+    "0401.10.90"
+   ],
+   "top1Confidence": 0.3493,
+   "rank": {
+    "line": null,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-06",
+   "text": "FRESH RED ONION 40-60MM, 25KG MESH BAG",
+   "gold": "0703.10.19",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "0703.10.19",
+    "0703.10.11",
+    "2824.90.10"
+   ],
+   "top1Confidence": 0.3946,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-07",
+   "text": "DRIED AJWA DATES 5KG CARTON",
+   "gold": "0804.10.29",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "0804.10.21",
+    "0804.10.29",
+    "0804.10.11"
+   ],
+   "top1Confidence": 0.3521,
+   "rank": {
+    "line": 2,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-08",
+   "text": "FRESH FUJI APPLES 18KG CARTON",
+   "gold": "0808.10.90",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "0808.10.90",
+    "0808.10.10",
+    "0813.30.90"
+   ],
+   "top1Confidence": 0.3981,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "food-09",
+   "text": "RAW CANE SUGAR ICUMSA 600-1200 IN BULK",
+   "gold": "1701.14.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "1701.12.00",
+    "1701.14.00",
+    "1212.93.10"
+   ],
+   "top1Confidence": 0.3606,
+   "rank": {
+    "line": 2,
+    "subheading": 2,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "bulk-01",
+   "text": "CEMENT CLINKER IN BULK FOR GRINDING",
+   "gold": "2523.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2523.10.00",
+    "2523.29.00",
+    "2523.30.00"
+   ],
+   "top1Confidence": 0.506,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "bulk-02",
+   "text": "HOT ROLLED STEEL COIL 2.0MM X 1250MM SAE1006, NOT PICKLED",
+   "gold": "7208.39.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "7227.10.00",
+    "7227.20.00",
+    "7213.20.00"
+   ],
+   "top1Confidence": 0.3344,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "bulk-03",
+   "text": "HEAVY MELTING SCRAP HMS 1&2 80:20",
+   "gold": "7204.49.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2845.10.00",
+    "8417.10.00",
+    "2710.19.39"
+   ],
+   "top1Confidence": 0.365,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "cons-01",
+   "text": "BABY DIAPER PANTS SIZE M 54 PCS",
+   "gold": "9619.00.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "8715.00.00",
+    "6111.20.00",
+    "6209.20.00"
+   ],
+   "top1Confidence": 0.3433,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "cons-02",
+   "text": "FLUORIDE TOOTHPASTE 150G TUBE",
+   "gold": "3306.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "2826.12.00",
+    "2826.19.10",
+    "2826.19.90"
+   ],
+   "top1Confidence": 0.3437,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": null
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "cons-03",
+   "text": "ANTI DANDRUFF SHAMPOO 340ML BOTTLE",
+   "gold": "3305.10.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "3305.10.00",
+    "3003.49.10",
+    "3924.90.10"
+   ],
+   "top1Confidence": 0.4107,
+   "rank": {
+    "line": 1,
+    "subheading": 1,
+    "heading": 1,
+    "chapter": 1
+   },
+   "notInTariff": []
+  },
+  {
+   "id": "cons-04",
+   "text": "A4 COPY PAPER 80GSM 500 SHEETS PER REAM",
+   "gold": "4802.56.00",
+   "reviewed": false,
+   "predicted": true,
+   "top3": [
+    "4809.20.00",
+    "4816.20.00",
+    "4806.20.00"
+   ],
+   "top1Confidence": 0.4256,
+   "rank": {
+    "line": null,
+    "subheading": null,
+    "heading": null,
+    "chapter": 1
+   },
+   "notInTariff": []
+  }
+ ]
+}
