@@ -72,6 +72,8 @@ class TariffLine:
         """Set when customs may tax a value other than the invoice price."""
         if self.has_minimum_value:
             return MINIMUM_VALUE_NOTE
-        if re.search(r"\bTV\b", self.description):
+        # The marker closes the description ("Sunglasses, TV"). Anywhere else, "TV" is
+        # a television ("Metal frames for LCD/LED TV panel").
+        if re.search(r"\bTV\s*$", self.description):
             return TARIFF_VALUE_NOTE
         return None

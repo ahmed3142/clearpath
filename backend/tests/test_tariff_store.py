@@ -86,8 +86,16 @@ def test_warns_where_nbr_sets_a_minimum_value(tariff, code):
     assert "SRO 189" in tariff.get(code).valuation_note
 
 
-def test_warns_on_lines_the_tariff_marks_as_tariff_value(tariff):
-    assert "TV" in tariff.get("2710.12.62").valuation_note
+@pytest.mark.parametrize("code", ["2710.12.62", "2709.00.00", "9004.10.00"])
+def test_warns_on_lines_the_tariff_marks_as_tariff_value(tariff, code):
+    assert "tariff value" in tariff.get(code).valuation_note
+
+
+# "TV" in these means a television, not the tariff value marker.
+@pytest.mark.parametrize("code", ["7308.90.91", "8529.90.29"])
+def test_a_television_is_not_a_tariff_value(tariff, code):
+    assert "TV" in tariff.get(code).description
+    assert tariff.get(code).valuation_note is None
 
 
 SAMPLE_CONSIGNMENT = [
