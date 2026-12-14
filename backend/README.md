@@ -39,3 +39,14 @@ uv run python -m tools.verify_duty           # total tax vs the government calcu
 The import stops if the table's columns change or if any tariff row cannot be read. The API will not calculate tax for a line with a `manualReason`, and it adds a `valuationNote` where customs may not use the invoice price.
 
 Known limit: a VAT or AIT that is a taka amount but happens to equal a normal percentage would not be noticed, because NBR's schedule PDFs list only customs duty.
+
+## Measuring HS-code search
+
+Finding the right code among 7,446 is the hard part, so we score it. A predictor writes a ranked list of candidate codes for each test product; `tools.score_hs` grades those against the agreed codes and reports how often the right one lands in the top 1, 3, 5 and 10, with mean reciprocal rank, overall and by sector.
+
+```bash
+uv run python -m tools.score_hs \
+    --test test-set/items.json --predictions reports/hs-predictions.json
+```
+
+The test answers are labelled by hand and kept private, out of this repo; pass their path with `--test`. Predictions are JSON: `{ "<product id>": ["<hs code>", ...] }`, best guess first.
