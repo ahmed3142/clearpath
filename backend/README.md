@@ -44,7 +44,10 @@ Known limit: a VAT or AIT that is a taka amount but happens to equal a normal pe
 
 Finding the right code among 7,446 is the hard part, so we score it. A predictor writes a ranked list of candidate codes for each test product; `tools.score_hs` grades those against the agreed codes and reports how often the right one lands in the top 1, 3, 5 and 10, with mean reciprocal rank, overall and by sector.
 
+The baseline is `tools.hs_baseline`: a plain BM25 keyword search over the tariff's own wording, with no training and no model (`app/hs/keyword.py`). It is the "before" the AI search is measured against — supplier descriptions are terse and share few words with the legal text, so it is expected to be weak.
+
 ```bash
+uv run python -m tools.hs_baseline --test test-set/items.json   # writes reports/hs-predictions.json
 uv run python -m tools.score_hs \
     --test test-set/items.json --predictions reports/hs-predictions.json
 ```
