@@ -1,13 +1,8 @@
 {
  "note": "Customs duties the First Schedule sets as amounts, not percentages.",
  "source": "https://nbr.gov.bd/frontend_controllers/taxtypes_controller/tariff_schedule_by_year/eng",
- "readAt": "2026-12-12T23:03:37+00:00",
- "notChecked": [
-  "38",
-  "50",
-  "59",
-  "63"
- ],
+ "readAt": "2026-12-15T21:40:24+00:00",
+ "notChecked": [],
  "duties": {
   "1701.12.00": "BDT 3000 per MT",
   "1701.13.00": "BDT 3000 per MT",

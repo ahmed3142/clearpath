@@ -1,7 +1,10 @@
 {
- "checkedAt": "2026-12-12T23:03:37+00:00",
+ "checkedAt": "2026-12-15T21:40:24+00:00",
  "fiscalYear": "2026-27",
  "source": "https://nbr.gov.bd/frontend_controllers/taxtypes_controller/tariff_schedule_by_year/eng",
+ "notInNbrList": {
+  "63": "https://nbr.gov.bd/uploads/tariff_schedule/Chapter_63.pdf"
+ },
  "codes": {
   "identicalChapters": [
    "01",
@@ -41,6 +44,7 @@
    "35",
    "36",
    "37",
+   "38",
    "39",
    "40",
    "41",
@@ -52,6 +56,7 @@
    "47",
    "48",
    "49",
+   "50",
    "51",
    "52",
    "53",
@@ -60,9 +65,11 @@
    "56",
    "57",
    "58",
+   "59",
    "60",
    "61",
    "62",
+   "63",
    "64",
    "65",
    "66",
@@ -110,15 +117,10 @@
     ]
    }
   },
-  "notChecked": {
-   "38": "NBR's server: HTTP Error 522: <none>",
-   "50": "NBR's server: HTTP Error 522: <none>",
-   "59": "NBR's server: HTTP Error 522: <none>",
-   "63": "Not in NBR's list for this year"
-  }
+  "notChecked": {}
  },
  "customsDuty": {
-  "same": 7197,
+  "same": 7426,
   "liveIsLower": {
    "0801.31.90": "15 against 25",
    "0801.32.90": "15 against 25"

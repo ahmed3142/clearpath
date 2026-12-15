@@ -32,11 +32,22 @@ INDEX_URL = (
 )
 REPORT = BACKEND / "reports" / "schedule-crosscheck.json"
 CODE = re.compile(r"(?<![0-9.])[0-9]{4}\.[0-9]{2}\.[0-9]{2}(?![0-9])")
+# Chapters NBR's list leaves out although the file is on its server, checked by hand. 2026-27
+# chapter 63: page 1 says "Chapter 63", and the PDF was made on 7 Jun 2026 at 14:41:06,
+# between chapter 62 (14:40:52) and chapter 64 (14:41:24), so it is this year's file.
+UNLISTED = {
+    "2026-27": {"63": "https://nbr.gov.bd/uploads/tariff_schedule/Chapter_63.pdf"},
+}
 
 
 def chapter_links(index: str) -> dict[str, str]:
     pattern = r"<a[^>]*href=[\"']([^\"']+\.pdf)[\"'][^>]*>\s*Chapter\D*([0-9]{1,2})"
     return {f"{int(n):02d}": url for url, n in re.findall(pattern, index, flags=re.I)}
+
+
+def with_unlisted(links: dict[str, str], fiscal_year: str) -> dict[str, str]:
+    """NBR's links, plus the files we found outside its list that year. NBR's own link wins."""
+    return {**UNLISTED.get(fiscal_year, {}), **links}
 
 
 def codes_in(text: str, chapter: str) -> set[str]:
@@ -141,7 +152,8 @@ def main() -> None:
     cache = BACKEND / ".cache" / f"schedule-{tariff.fiscal_year}"
     cache.mkdir(parents=True, exist_ok=True)
 
-    links = chapter_links(fetch(INDEX_URL, {"SelectYear": year}))
+    listed = chapter_links(fetch(INDEX_URL, {"SelectYear": year}))
+    links = with_unlisted(listed, tariff.fiscal_year)
     live: dict[str, set[str]] = defaultdict(set)
     for code in tariff.codes:
         live[code[:2]].add(code)
@@ -166,6 +178,7 @@ def main() -> None:
             "checkedAt": checked_at,
             "fiscalYear": tariff.fiscal_year,
             "source": INDEX_URL,
+            "notInNbrList": {ch: url for ch, url in links.items() if ch not in listed},
             "codes": codes,
             "customsDuty": customs_duty,
         },
