@@ -42,7 +42,7 @@ Known limit: a VAT or AIT that is a taka amount but happens to equal a normal pe
 
 ## Measuring HS-code search
 
-Finding the right code among 7,446 is the hard part, so we score it. A predictor writes a ranked list of candidate codes for each test product; `tools.score_hs` grades those against the agreed codes and reports how often the right one lands in the top 1, 3, 5 and 10, with mean reciprocal rank, overall and by sector.
+Finding the right code among 7,446 is the hard part, so we score it. A predictor writes a ranked list of candidate codes for each test product; `tools.score_hs` grades those against the agreed codes and reports how often the right one lands in the top 1, 3, 5 and 10, with mean reciprocal rank, overall and by sector. Only the first 10 guesses count. A predictions file that leaves out a product, or holds anything but a list of 8-digit codes for it, stops the run instead of scoring as misses. Write an empty list for a product with no guess.
 
 The baseline is `tools.hs_baseline`: a plain BM25 keyword search over the tariff's own wording, with no training and no model (`app/hs/keyword.py`). It is the "before" the AI search is measured against — supplier descriptions are terse and share few words with the legal text, so it is expected to be weak.
 

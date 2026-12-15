@@ -65,7 +65,6 @@ def test_summarise_counts_top_k_mrr_and_hits():
     assert out["withPrediction"] == 3
     assert out["topK"]["1"] == 0.25
     assert out["topK"]["3"] == 0.5
-    assert out["foundAnywhere"] == 0.5
     assert out["mrr"] == round((1 / 1 + 1 / 3) / 4, 3)
     assert out["headingTop1"] == 0.25
     assert out["chapterTop1"] == 0.5
@@ -76,7 +75,6 @@ def test_summarise_of_nothing_divides_by_nothing():
     assert out["products"] == 0
     assert out["mrr"] is None
     assert out["topK"]["1"] is None
-    assert out["foundAnywhere"] is None
 
 
 def test_score_breaks_down_by_sector():
@@ -132,3 +130,77 @@ def test_load_predictions_requires_an_object(tmp_path):
     path.write_text('[["T1", ["x"]]]')
     with pytest.raises(ValueError, match="expected an object"):
         load_predictions(path, ["T1"])
+
+
+# A predictor bug must stop the run, not quietly score a right answer as a miss.
+@pytest.mark.parametrize(
+    "value",
+    ['"8517.62.30"', "null", '{"code": "8517.62.30"}'],
+    ids=["bare string", "null", "object"],
+)
+def test_load_predictions_requires_a_list_for_each_product(tmp_path, value):
+    path = tmp_path / "p.json"
+    path.write_text('{"T1": ' + value + "}")
+    with pytest.raises(ValueError, match="T1: expected a list of codes"):
+        load_predictions(path, ["T1"])
+
+
+@pytest.mark.parametrize(
+    "code", ["8517.62", "", "HS 8517.62.30", "85176230 1", "8517.6230", " 8517.62.30"]
+)
+def test_load_predictions_rejects_a_guess_that_is_not_an_8_digit_code(tmp_path, code):
+    path = tmp_path / "p.json"
+    path.write_text(json.dumps({"T1": [code]}))
+    with pytest.raises(ValueError, match="not an 8-digit HS code"):
+        load_predictions(path, ["T1"])
+
+
+@pytest.mark.parametrize("guess", ["85176230", '["8517.62.30"]', "null", "true"])
+def test_load_predictions_rejects_a_guess_that_is_not_text(tmp_path, guess):
+    path = tmp_path / "p.json"
+    path.write_text('{"T1": [' + guess + "]}")
+    with pytest.raises(ValueError, match="not an 8-digit HS code"):
+        load_predictions(path, ["T1"])
+
+
+def test_load_predictions_rejects_the_same_code_guessed_twice(tmp_path):
+    path = tmp_path / "p.json"
+    path.write_text('{"T1": ["8517.62.30", "85176230"]}')
+    with pytest.raises(ValueError, match="T1: '85176230' is guessed twice"):
+        load_predictions(path, ["T1"])
+
+
+def test_a_duplicate_after_the_tenth_guess_is_still_rejected(tmp_path):
+    path = tmp_path / "p.json"
+    guesses = [f"0101.{n:02d}.00" for n in range(12)] + ["0101.11.00"]
+    path.write_text(json.dumps({"T1": guesses}))
+    with pytest.raises(ValueError, match="guessed twice"):
+        load_predictions(path, ["T1"])
+
+
+def test_load_predictions_requires_every_product(tmp_path):
+    path = tmp_path / "p.json"
+    path.write_text('{"T1": ["0101.21.00"]}')
+    with pytest.raises(ValueError, match=r"no entry for 2 products: \['T2', 'T3'\]"):
+        load_predictions(path, ["T1", "T2", "T3"])
+
+
+def test_load_predictions_accepts_dotted_and_plain_codes(tmp_path):
+    path = tmp_path / "p.json"
+    path.write_text('{"T1": ["8517.62.30", "85176250"], "T2": []}')
+    assert load_predictions(path, ["T1", "T2"]) == {"T1": ["8517.62.30", "85176250"], "T2": []}
+
+
+# Listing every code in the tariff must not count as finding the right one.
+def test_guesses_after_the_tenth_do_not_count():
+    gold = GoldItem(id="E1", code="8517.62.30", sector="electronics")
+    eleventh = [f"0101.{n:02d}.00" for n in range(10)] + ["8517.62.30"]
+    assert score_item(gold, eleventh).rank is None
+    assert score_item(gold, eleventh[1:]).rank == 10
+
+
+def test_load_gold_rejects_an_agreed_code_that_is_not_8_digits(tmp_path):
+    path = tmp_path / "items.json"
+    path.write_text(json.dumps([{"id": "T1", "code": "8517.62", "sector": "x"}]))
+    with pytest.raises(ValueError, match=r"T1.*not an 8-digit HS code"):
+        load_gold(path)
