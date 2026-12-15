@@ -12,6 +12,8 @@ from starlette.exceptions import HTTPException
 from app.config import get_settings
 from app.duty.routes import router as duty_router
 from app.errors import InputError
+from app.permits.routes import router as permits_router
+from app.permits.rules import get_rules
 from app.responses import ApiResponse, fail, ok
 from app.tariff.routes import router as tariff_router
 from app.tariff.store import get_tariff
@@ -34,6 +36,7 @@ class Health(BaseModel):
 def create_app() -> FastAPI:
     settings = get_settings()
     get_tariff()  # fail at startup, not on the first request, if the data is bad
+    get_rules()  # the same for the permit rules
     app = FastAPI(title="ClearPath API", version=settings.version)
     app.add_middleware(
         CORSMiddleware,
@@ -66,6 +69,7 @@ def create_app() -> FastAPI:
 
     app.include_router(duty_router)
     app.include_router(tariff_router)
+    app.include_router(permits_router)
 
     @app.get("/health")
     def health() -> ApiResponse[Health]:
