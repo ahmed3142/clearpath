@@ -40,6 +40,7 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 - **Full tariff** (`backend/app/tariff/`). All 7,446 lines of the FY2026-27 Operative Tariff, fetched from Bangladesh Customs on 13 Dec 2026. The duty API needs only an HS code.
 - **Lines it refuses to calculate.** 33 lines are marked for manual duty, nearly all because they are taxed in taka, not as a percentage: BDT 4000 per tonne of sugar, BDT 25 per ml of vape liquid. The Operative Tariff shows these as bare numbers that can look like percentages, so we read them from NBR's First Schedule.
 - **Minimum customs values.** The API warns on 394 lines where customs may tax a value other than the invoice price, mostly from NBR's minimum value order (SRO 189-Ain/2026/44). It does not work out the minimum yet.
+- **Permit checker** (`backend/app/permits/`, from 16 Dec 2026). Flags the Single Window and agency documents a consignment needs, from 24 rules covering 12 agencies and the importer's bank. Each rule cites the official text it follows and the date we checked it. A rule marked "check" asks the agent to confirm, for example where the source is unsure or the tariff lines are our own reading. Lines no rule covers get "none found in the rules we checked", never "not needed". The screens are not connected to it yet.
 - **Checked against official sources.** Each check has its own limits:
   - Our total tax incidence (%) matches the Bangladesh Customs duty calculator on 300 of 300 random codes ([report](backend/reports/duty-verification.json)). This checks the six rates taken together, not each one.
   - Our customs duty column matches NBR's First Schedule on 7,197 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
@@ -47,7 +48,7 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 
 ### Not built yet
 
-- There is no OCR, LLM, HS model, permit rule engine or database in this repo yet, and the screens make no API calls. Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We are building those parts until 20 Dec 2026.
+- There is no OCR, LLM, HS model or database in this repo yet, and the screens make no API calls. Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We are building those parts until 20 Dec 2026.
 - The upload step does not read your files. If you choose or drop a file, the app says it reads only the sample documents. "Use the sample documents" then plays a short reading animation.
 - Every extraction, HS suggestion, confidence score, duty figure, permit flag and validation check on screen is precomputed and stored in `src/lib/sample-data.ts`. App screens carry a "Round 1 prototype · sample data" label.
 - Confirming an HS code or marking a permit as applied switches between precomputed states. If you confirm a code other than the preset pick, its duty and Box 47 values are worked out in the browser from that code's sample rates (`dutyFor()` in `src/lib/sample-data.ts`, plain arithmetic). Your choices stay in the browser's `sessionStorage` and are not sent anywhere.
