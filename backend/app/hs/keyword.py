@@ -1,70 +1,104 @@
 """A plain keyword search over the tariff: the baseline for finding an HS code.
 
-No training and no model. It ranks tariff lines by how well their official wording shares
-words with a product description, using BM25 (the standard lexical ranking). Supplier
-descriptions are terse and full of short forms that share no words with the legal text, so
-this is deliberately weak: it is the "before" the AI search is measured against with
-tools.score_hs, not the finished product.
+No training and no model. It ranks tariff lines by how many words they share with a product
+description, using BM25 (the standard lexical ranking). Each line is scored on three texts,
+each with its own BM25 statistics, and the three scores are added with these weights:
+
+  line        the line's own description                          1.0
+  subheading  every description under the same 6 digits           0.5
+  heading     every description under the same 4 digits           0.25
+
+The wider texts help the many lines whose own description is short ("Other", "Lithium-ion").
+Supplier descriptions are terse and share few words with the legal text, so this is still
+weak: it is the "before" the AI search is measured against with tools.score_hs. BM25 runs at
+its usual settings and each wider text counts half the one before; neither was tuned on any
+test set.
 """
 
 import math
-import re
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+
+from app.hs.text import invoice_words, tariff_words
 
 # BM25 term-saturation and length-normalisation knobs, at their usual defaults.
-K1 = 1.5
+K1 = 1.2
 B = 0.75
-# Words too common in the tariff to tell one line from another.
-_COMMON_WORDS = (
-    "a an and or of for the to in on with within without other others nes etc not "
-    "whether being used kind form"
-)
-STOPWORDS = frozenset(_COMMON_WORDS.split())
-TOKEN = re.compile(r"[a-z0-9]+")
+# (how many leading code digits a group shares, weight). 8 digits is the line on its own.
+FIELDS = ((8, 1.0), (6, 0.5), (4, 0.25))
 
 
-def tokenize(text: str) -> list[str]:
-    """Lower-cased words of two or more characters, minus the common stop words."""
-    return [word for word in TOKEN.findall(text.lower()) if len(word) > 1 and word not in STOPWORDS]
+class Bm25:
+    """BM25 over a list of documents, each a list of words."""
+
+    def __init__(self, documents: Sequence[Sequence[str]]) -> None:
+        counts = [Counter(document) for document in documents]
+        self._lengths = [len(document) for document in documents]
+        self._average_length = sum(self._lengths) / len(documents) if documents else 0.0
+        self._postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
+        for index, document in enumerate(counts):
+            for word, count in document.items():
+                self._postings[word].append((index, count))
+        total = len(documents)
+        self._idf = {
+            word: math.log(1 + (total - len(posting) + 0.5) / (len(posting) + 0.5))
+            for word, posting in self._postings.items()
+        }
+
+    def scores(self, query: Iterable[str]) -> dict[int, float]:
+        """Each document that shares a word with the query, and its score."""
+        found: dict[int, float] = defaultdict(float)
+        for word in dict.fromkeys(query):
+            for index, count in self._postings.get(word, ()):
+                norm = 1 - B + B * self._lengths[index] / self._average_length
+                found[index] += self._idf[word] * count * (K1 + 1) / (count + K1 * norm)
+        return found
+
+
+@dataclass(frozen=True, slots=True)
+class Field:
+    """One text every line is scored on: its own wording, or that of the group it sits in."""
+
+    weight: float
+    bm25: Bm25
+    # For each group (BM25 document), the positions of the tariff lines in it.
+    members: tuple[tuple[int, ...], ...]
+
+
+def build_field(
+    codes: Sequence[str], words: Sequence[list[str]], digits: int, weight: float
+) -> Field:
+    """Group the lines whose codes share their first `digits` digits, and index each group."""
+    groups: dict[str, list[int]] = defaultdict(list)
+    for line, code in enumerate(codes):
+        groups[code.replace(".", "")[:digits]].append(line)
+    members = tuple(tuple(lines) for lines in groups.values())
+    documents = [[word for line in lines for word in words[line]] for lines in members]
+    return Field(weight=weight, bm25=Bm25(documents), members=members)
 
 
 class KeywordIndex:
-    """BM25 over (code, wording) tariff lines, built once and queried many times."""
+    """Weighted BM25 over (code, wording) tariff lines, built once and queried many times."""
 
     def __init__(self, documents: Iterable[tuple[str, str]]) -> None:
-        self._codes: list[str] = []
-        self._lengths: list[int] = []
-        self._postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
-        for code, text in documents:
-            terms = Counter(tokenize(text))
-            index = len(self._codes)
-            self._codes.append(code)
-            self._lengths.append(sum(terms.values()))
-            for term, count in terms.items():
-                self._postings[term].append((index, count))
-        self._count = len(self._codes)
-        self._avg_len = sum(self._lengths) / self._count if self._count else 0.0
-        self._idf = {
-            term: math.log(1 + (self._count - len(posting) + 0.5) / (len(posting) + 0.5))
-            for term, posting in self._postings.items()
-        }
+        lines = list(documents)
+        self._codes = [code for code, _ in lines]
+        words = [tariff_words(text) for _, text in lines]
+        self._fields = tuple(
+            build_field(self._codes, words, digits, weight) for digits, weight in FIELDS
+        )
 
     def __len__(self) -> int:
-        return self._count
+        return len(self._codes)
 
     def search(self, text: str, limit: int = 10) -> list[str]:
         """The codes whose wording best matches the text, best first (at most `limit`)."""
-        if not self._avg_len:
-            return []
-        scores: dict[int, float] = defaultdict(float)
-        for term in dict.fromkeys(tokenize(text)):
-            posting = self._postings.get(term)
-            if not posting:
-                continue
-            idf = self._idf[term]
-            for doc, count in posting:
-                length_norm = 1 - B + B * self._lengths[doc] / self._avg_len
-                scores[doc] += idf * count * (K1 + 1) / (count + K1 * length_norm)
-        ranked = sorted(scores.items(), key=lambda item: (-item[1], self._codes[item[0]]))
-        return [self._codes[doc] for doc, _ in ranked[:limit]]
+        query = invoice_words(text)
+        totals: dict[int, float] = defaultdict(float)
+        for field in self._fields:
+            for group, score in field.bm25.scores(query).items():
+                for line in field.members[group]:
+                    totals[line] += field.weight * score
+        ranked = sorted(totals.items(), key=lambda item: (-item[1], self._codes[item[0]]))
+        return [self._codes[line] for line, _ in ranked[:limit]]
