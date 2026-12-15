@@ -1,6 +1,13 @@
 from decimal import Decimal
 
-from tools.crosscheck_schedule import chapter_links, codes_in, compare, compare_duty, read_duties
+from tools.crosscheck_schedule import (
+    chapter_links,
+    codes_in,
+    compare,
+    compare_duty,
+    read_duties,
+    with_unlisted,
+)
 
 INDEX = """
 <li><a href="https://nbr.gov.bd/uploads/tariff_schedule/Chapter_11.pdf" target='_blank'>Chapter-01</a></li>
@@ -72,3 +79,16 @@ def test_compare_duty_sorts_codes_by_what_was_found():
 
 def test_a_pdf_with_no_codes_gives_nothing_instead_of_crashing():
     assert read_duties("Chapter 77\nReserved", "77") == {}
+
+
+def test_adds_a_file_nbr_left_off_its_list_but_never_replaces_nbrs_own_link():
+    nbr = {"62": "https://nbr.gov.bd/62.pdf", "64": "https://nbr.gov.bd/64.pdf"}
+
+    links = with_unlisted(nbr, "2026-27")
+
+    assert links["63"] == "https://nbr.gov.bd/uploads/tariff_schedule/Chapter_63.pdf"
+    assert links["62"] == nbr["62"]
+    assert with_unlisted({"63": "https://nbr.gov.bd/new-63.pdf"}, "2026-27") == {
+        "63": "https://nbr.gov.bd/new-63.pdf"
+    }
+    assert with_unlisted(nbr, "2027-28") == nbr
