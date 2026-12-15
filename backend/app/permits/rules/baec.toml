@@ -1,0 +1,20 @@
+# Bangladesh Atomic Energy Commission. Source: BAEC's BSW manual (research/bsw.md, checked 2026-12-04).
+agency = "BAEC"
+agency_full = "Bangladesh Atomic Energy Commission"
+
+[[rules]]
+id = "baec-food-radiation"
+document = "Radiation test certificate for imported food"
+clp_code = "3502"
+clp_code_note = "3501 is BAEC's sample collection certificate."
+confidence = "check"
+reason = "BAEC tests imported food for radioactivity and issues a certificate through BSW. Which foods customs sends for testing is not in our sources, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (BAEC CLP 3502)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/03/3.-BAEC_CLP-3501-3502-3503-3504-3505-Submission-Manual.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+# meat, fish, dairy, vegetables, fruit, spices, cereals, flour, oil seeds, fats, food preparations
+hs = ["02", "03", "04", "07", "08", "09", "10", "11", "12", "15", "16", "17", "18", "19", "20", "21"]

@@ -15,6 +15,8 @@ uv run ruff check . && uv run ruff format --check .
 | `GET /health` | Version and status |
 | `POST /v1/duty/calculate` | CD, RD, SD, VAT, AT and AIT for every line of a consignment, and the totals. Send HS codes; add `rates` to a line only to test a "what if" |
 | `GET /v1/tariff/{code}` | One tariff line, e.g. `8517.62.30`, with its rates and total tax |
+| `POST /v1/permits/check` | The agency permits a consignment needs, line by line. Send each line's HS code and invoice text; list in `onFile` the rule ids whose document the importer already holds |
+| `GET /v1/permits/rules` | Every permit rule, with its codes and sources, for review |
 
 Every response has the same shape: `{ "success": bool, "data": ..., "error": string | null }`.
 
@@ -39,6 +41,23 @@ uv run python -m tools.verify_duty           # total tax vs the government calcu
 The import stops if the table's columns change or if any tariff row cannot be read. The API will not calculate tax for a line with a `manualReason`, and it adds a `valuationNote` where customs may not use the invoice price.
 
 Known limit: a VAT or AIT that is a taka amount but happens to equal a normal percentage would not be noticed, because NBR's schedule PDFs list only customs duty.
+
+## Permit rules
+
+`app/permits/rules/` holds one TOML file per agency, so the rules can be read and checked without reading Python. A rule names the document, its BSW CLP code where one is confirmed, a reason, at least one official `https://` source and the date it was checked. It fires when an invoice line's HS code starts with one of its codes. A condition can also ask for words in the invoice text: a router needs a BTRC permit only if it is wireless.
+
+```toml
+[[rules.when]]
+hs = ["8517.62.30"]                 # chapter, heading, subheading or full code
+words = ["wifi", "wi fi", "wireless"]
+words_mean = "wireless (Wi-Fi)"     # shown to the agent when the words are missing
+```
+
+Each rule says how sure we are. `required` means the source says so. `check` means the agent must confirm: the source is unsure, or the tariff lines are our own reading of the goods it names. When a line's code matches but the words are missing, the line is also listed as `check`, with the reason.
+
+Words are read from the invoice, so they show what the supplier wrote, not what the goods are. "No wifi", "non-wireless" and "w/o bluetooth" do not count. Only English text is matched.
+
+The app will not start if a rule has no source, a code that matches no tariff line, an unknown key or a repeated id. Lines that no rule covers are reported as "none found in the rules we checked": the app never says a permit is not needed.
 
 ## Measuring HS-code search
 

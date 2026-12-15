@@ -1,0 +1,33 @@
+# Department of Fisheries. Source: DoF's BSW manual for CLPs 3903 to 3905 (research/bsw.md, checked 2026-12-04).
+agency = "DoF"
+agency_full = "Department of Fisheries"
+
+[[rules]]
+id = "dof-fish-feed"
+document = "NOC to import fish feed or feed ingredients"
+clp_code = "3903"
+confidence = "check"
+reason = "The Department of Fisheries issues an NOC to import fish feed and feed ingredients through BSW. The tariff lines are our reading, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DoF CLP 3903)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/01/3.-CLP-3903-3904-3905-সাবমিশন-প্রক্রিয়ার-ম্যানুয়াল.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["2309.90.21", "2309.90.22", "2309.90.23", "2309.90.24", "2309.90.29", "2301.20"]  # fish feed, fish meal
+
+[[rules]]
+id = "dof-live-fish"
+document = "NOC to import live fish"
+clp_code = "3905"
+confidence = "check"
+reason = "The Department of Fisheries issues an NOC to import live fish through BSW. The tariff lines are our reading, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DoF CLP 3905)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/01/3.-CLP-3903-3904-3905-সাবমিশন-প্রক্রিয়ার-ম্যানুয়াল.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["0301"]

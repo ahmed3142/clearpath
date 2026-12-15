@@ -1,0 +1,17 @@
+# Office of the Chief Controller of Imports & Exports. Sources: research/bsw.md, checked 2026-12-04.
+agency = "CCI&E"
+agency_full = "Office of the Chief Controller of Imports & Exports"
+
+[[rules]]
+id = "ccie-irc"
+scope = "consignment"
+document = "Import Registration Certificate (IRC)"
+clp_code_note = "CCI&E's BSW CLP 2912 is an Import Permit for restricted or conditional goods, a different document."
+confidence = "required"
+reason = "The importer's registration with CCI&E. A one-time registration, not a per-shipment permit."
+where_to_apply = "CCI&E, ccie.portal.gov.bd"
+sources = [
+  "https://ccie.portal.gov.bd/site/page/a6e988ff-47a2-4e79-bc70-13a378d3d07a/-",
+  "https://customs.gov.bd/files/IRC.pdf",
+]
+checked = 2026-12-04

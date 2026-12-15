@@ -1,0 +1,38 @@
+# Department of Environment. Source: BSW's CLP list (research/bsw.md, checked 2026-12-04).
+# The CLP list names the substances, not tariff lines: the codes below are our reading.
+agency = "DoE"
+agency_full = "Department of Environment"
+
+[[rules]]
+id = "doe-hfc"
+document = "HFC import licence"
+clp_code = "4604"
+confidence = "check"
+reason = "DoE licenses imports of HFC refrigerants through BSW. HFCs and mixtures that contain them are on these lines. The mapping is ours, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DoE CLP 4604)"
+sources = ["https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf"]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = [
+  "2903.41", "2903.42", "2903.43", "2903.44", "2903.45", "2903.46", "2903.47", "2903.48",
+  "3827.31", "3827.51", "3827.59", "3827.61", "3827.62", "3827.63", "3827.64", "3827.65",
+  "3827.68", "3827.69",
+]
+
+[[rules]]
+id = "doe-ods"
+document = "Ozone-depleting substance (ODS) import licence"
+clp_code = "4603"
+confidence = "check"
+reason = "DoE licenses imports of ozone-depleting substances through BSW, such as the refrigerant R-22 and mixtures that contain CFCs, HCFCs or halons. The mapping is ours, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DoE CLP 4603)"
+sources = ["https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf"]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = [
+  "2903.71", "2903.72", "2903.73", "2903.74", "2903.75", "2903.76", "2903.77", "2903.78",
+  "2903.79", "3827.11", "3827.12", "3827.13", "3827.14", "3827.20", "3827.32", "3827.39",
+  "3827.40",
+]

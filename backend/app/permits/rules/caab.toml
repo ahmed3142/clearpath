@@ -1,0 +1,19 @@
+# Civil Aviation Authority of Bangladesh. Source: CAAB's BSW manual (research/bsw.md, checked 2026-12-04).
+agency = "CAAB"
+agency_full = "Civil Aviation Authority of Bangladesh"
+
+[[rules]]
+id = "caab-aircraft"
+document = "NOC to import aircraft, or aircraft parts, tools and equipment"
+clp_code = "4301"
+clp_code_note = "4301 is for aircraft and 4302 for parts, tools and equipment."
+confidence = "check"
+reason = "CAAB issues an NOC to import aircraft and aviation parts through BSW. The tariff lines are our reading, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (CAAB CLP 4301 or 4302)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/05/CLP-4301430243034304-43054306-4307-Submission-Manual.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["8802", "8807"]  # aircraft, and parts of aircraft

@@ -1,0 +1,21 @@
+# Bangladesh Atomic Energy Regulatory Authority. Source: BAERA's BSW manuals (research/bsw.md, checked 2026-12-04).
+agency = "BAERA"
+agency_full = "Bangladesh Atomic Energy Regulatory Authority"
+
+[[rules]]
+id = "baera-radiation"
+document = "Import permit for radioactive material and radiation-generating equipment"
+clp_code = "3603"
+clp_code_note = "3605 is an import NOC \"where applicable\". BAERA also issues an E-class licence to import radiation sources."
+confidence = "check"
+reason = "BAERA's import permit covers radioactive material and equipment that generates radiation, such as X-ray machines. The tariff lines are our reading of the goods the source names, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (BAERA CLP 3603)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/12/BAERA-CLP-Submission-Payment-and-Approval-Process.pdf",
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/03/CLP-3603-3604-3605-3606-সাবমিশন-প্রক্রিয়ার-ম্যানুয়াল-1.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+# X-ray and alpha, beta, gamma apparatus (not tubes or parts); radioactive elements
+hs = ["9022.12", "9022.13", "9022.14", "9022.19", "9022.21", "9022.29", "2844"]

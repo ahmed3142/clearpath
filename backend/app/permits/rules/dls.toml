@@ -1,0 +1,19 @@
+# Department of Livestock Services. Source: DLS's BSW manual (research/bsw.md, checked 2026-12-04).
+agency = "DLS"
+agency_full = "Department of Livestock Services"
+
+[[rules]]
+id = "dls-feed"
+document = "NOC to import animal feed ingredients"
+clp_code = "4001"
+confidence = "check"
+reason = "The Department of Livestock Services issues an NOC to import animal-nutrition ingredients through BSW. The tariff lines are our reading, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DLS CLP 4001)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2025/07/3.-DLS_CLP_-সাবমিশন-প্রক্রিয়ার-ম্যানুয়াল.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+# feed preparations other than for fish, and meat meal
+hs = ["2309.90.11", "2309.90.12", "2309.90.13", "2309.90.14", "2309.90.19", "2309.90.90", "2301.10"]
