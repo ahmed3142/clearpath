@@ -42,8 +42,8 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 - **Minimum customs values.** The API warns on 394 lines where customs may tax a value other than the invoice price, mostly from NBR's minimum value order (SRO 189-Ain/2026/44). It does not work out the minimum yet.
 - **Checked against official sources.** Each check has its own limits:
   - Our total tax incidence (%) matches the Bangladesh Customs duty calculator on 300 of 300 random codes ([report](backend/reports/duty-verification.json)). This checks the six rates taken together, not each one.
-  - Our customs duty column matches NBR's First Schedule on 7,197 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
-  - Our list of codes is identical to the First Schedule in 91 of 96 chapters. In chapter 84 the live tariff has four codes where the schedule has two. NBR's server did not give us the other four chapters (38, 50, 59 and 63).
+  - Our customs duty column matches NBR's First Schedule on 7,426 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
+  - Our list of codes is identical to the First Schedule in 95 of 96 chapters. In chapter 84 the live tariff has four codes where the schedule has two. NBR's list of files leaves out chapter 63, so we read it from the same folder as the other chapters, after checking it is this year's file.
 
 ### Not built yet
 
