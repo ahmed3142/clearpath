@@ -9,7 +9,11 @@ often the agreed code lands near the top of that list, overall and by sector, an
 full result to reports/hs-scoring.json.
 
 The test answers are private and never live in this repo, so pass their path with --test. The
-predictions file is JSON: {"<product id>": ["<hs code>", ...]}, best guess first.
+predictions file is JSON: {"<product id>": ["<hs code>", ...]}, best guess first. Only the first
+10 guesses count, so listing every code in the tariff cannot pass for finding the right one. A
+file that leaves out a product, or holds anything other than a list of 8-digit codes for it,
+stops the run, because a predictor bug must never show up as a quiet miss. A predictor with no
+guess for a product writes an empty list.
 """
 
 import argparse
@@ -24,6 +28,10 @@ from pathlib import Path
 REPORT = Path(__file__).parent.parent / "reports" / "hs-scoring.json"
 # How far down the ranked list we still count the agreed code as "found".
 TOP_K = (1, 3, 5, 10)
+# Guesses after this many are ignored.
+MAX_GUESSES = max(TOP_K)
+# An 8-digit code, dotted (8517.62.30) or plain (85176230).
+HS_CODE = re.compile(r"[0-9]{8}|[0-9]{4}\.[0-9]{2}\.[0-9]{2}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,10 +59,15 @@ def canon(code: str) -> str:
     return re.sub(r"\D", "", code)
 
 
+def is_hs_code(value: object) -> bool:
+    """True for an 8-digit HS code, dotted or plain."""
+    return isinstance(value, str) and HS_CODE.fullmatch(value) is not None
+
+
 def rank_of(gold_code: str, predicted: Sequence[str]) -> int | None:
-    """Where the agreed code sits in the ranked guesses (1-based), or None if absent."""
+    """Where the agreed code sits in the first MAX_GUESSES guesses (1-based), or None."""
     target = canon(gold_code)
-    for position, code in enumerate(predicted, start=1):
+    for position, code in enumerate(predicted[:MAX_GUESSES], start=1):
         if canon(code) == target:
             return position
     return None
@@ -85,7 +98,6 @@ def summarise(scored: Sequence[Scored]) -> dict[str, object]:
         "products": total,
         "withPrediction": sum(s.predicted_top is not None for s in scored),
         "topK": {str(k): _share(sum(r <= k for r in ranks), total) for k in TOP_K},
-        "foundAnywhere": _share(len(ranks), total),
         "mrr": round(sum(1 / r for r in ranks) / total, 3) if total else None,
         "headingTop1": _share(sum(s.heading_hit for s in scored), total),
         "chapterTop1": _share(sum(s.chapter_hit for s in scored), total),
@@ -115,6 +127,8 @@ def load_gold(path: Path) -> list[GoldItem]:
         code = str(entry.get("code") or "").strip()
         if not code:
             raise ValueError(f"{path.name}: product {item_id} has no agreed code yet")
+        if not is_hs_code(code):
+            raise ValueError(f"{path.name}: product {item_id}: {code!r} is not an 8-digit HS code")
         items.append(GoldItem(id=item_id, code=code, sector=str(entry.get("sector") or "unsorted")))
     return items
 
@@ -123,10 +137,32 @@ def load_predictions(path: Path, known_ids: Iterable[str]) -> dict[str, list[str
     raw = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ValueError(f"{path.name}: expected an object of product id to list of codes")
-    unknown = sorted(set(raw) - set(known_ids))
+    known = list(known_ids)
+    unknown = sorted(set(raw) - set(known))
     if unknown:
         raise ValueError(f"{path.name}: predictions for unknown products: {unknown}")
-    return {pid: [str(code) for code in codes] for pid, codes in raw.items()}
+    missing = sorted(set(known) - set(raw))
+    if missing:
+        raise ValueError(
+            f"{path.name}: no entry for {len(missing)} products: {missing[:10]}"
+            " (write an empty list for a product with no guess)"
+        )
+    return {pid: _checked_guesses(path.name, pid, codes) for pid, codes in raw.items()}
+
+
+def _checked_guesses(source: str, product_id: str, codes: object) -> list[str]:
+    """One product's guesses, or a ValueError that names the product and the problem."""
+    if not isinstance(codes, list):
+        kind = "null" if codes is None else type(codes).__name__
+        raise ValueError(f"{source}: product {product_id}: expected a list of codes, got {kind}")
+    seen: set[str] = set()
+    for code in codes:
+        if not is_hs_code(code):
+            raise ValueError(f"{source}: product {product_id}: {code!r} is not an 8-digit HS code")
+        if canon(code) in seen:
+            raise ValueError(f"{source}: product {product_id}: {code!r} is guessed twice")
+        seen.add(canon(code))
+    return list(codes)
 
 
 def main() -> None:
