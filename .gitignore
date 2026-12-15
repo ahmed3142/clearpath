@@ -53,3 +53,8 @@ __pycache__/
 .ruff_cache/
 .coverage
 .cache/
+
+# clearpath: generated from the private test set, kept local until the set is frozen
+/backend/reports/hs-predictions.json
+/backend/reports/hs-scoring.json
+/backend/test-set/
