@@ -1,0 +1,44 @@
+# Department of Explosives. Source: BSW's CLP list (research/bsw.md, checked 2026-12-04).
+agency = "DoEX"
+agency_full = "Department of Explosives"
+
+[[rules]]
+id = "doex-explosives"
+document = "Department of Explosives permission for explosives"
+clp_code = "4808"
+clp_code_note = "4808 and 4809 are the two explosives CLPs. Which one applies is not confirmed."
+confidence = "check"
+reason = "The Department of Explosives issues permissions for explosives through BSW. Propellent powders, prepared explosives, fuses and detonators are on these lines. The tariff lines are our reading of the goods the source names, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DoEX CLP 4808 or 4809)"
+sources = ["https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf"]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["3601", "3602", "3603"]
+
+[[rules]]
+id = "doex-lpg"
+document = "Department of Explosives permission for LPG"
+clp_code = "4804"
+confidence = "check"
+reason = "The Department of Explosives issues permissions for LPG through BSW. Liquefied propane and butane are the LPG lines. The mapping is ours, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DoEX CLP 4804)"
+sources = ["https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf"]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["2711.12", "2711.13", "2711.19"]
+
+[[rules]]
+id = "doex-gas-cylinder"
+document = "Department of Explosives permission for gas cylinders and valves"
+clp_code = "4802"
+clp_code_note = "4802 is the first permission and 4803 the final one."
+confidence = "check"
+reason = "The Department of Explosives issues permissions for gas cylinders and their valves through BSW, in two steps. The mapping to these lines is ours, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DoEX CLP 4802, then 4803)"
+sources = ["https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf"]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["7311"]  # containers for compressed or liquefied gas, of iron or steel

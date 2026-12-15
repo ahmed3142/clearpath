@@ -1,0 +1,72 @@
+# Bangladesh Standards and Testing Institution. Sources: research/bsw.md, checked 2026-12-04.
+agency = "BSTI"
+agency_full = "Bangladesh Standards and Testing Institution"
+
+[[rules]]
+id = "bsti-led-lamp"
+document = "Import clearance for a mandatory-certification product: self-ballasted LED lamps above 50 V, BDS IEC 62612:2015 (CM list item 301)"
+clp_code_note = "No BSW CLP code found for BSTI's general import clearance. Whether it goes through BSW is not confirmed."
+confidence = "required"
+reason = "Self-ballasted LED lamps above 50 V, the kind that runs on mains power, are on BSTI's list of 335 mandatory products (item 301) and in Import Policy Order 2026-2029 Appendix-4 (item 73). Customs releases them after a test report on the consignment, or without testing if the exporter has an accredited-lab certificate to the standard or a BSTI CM licence, subject to random checks (Art. 30(39)(ক)). BSTI's own testing takes 5 to 22 working days."
+where_to_apply = "BSTI e-application, bstieapp.gov.bd"
+sources = [
+  "https://bsti.gov.bd/pages/static-pages/6922dcba933eb65569e11af8",
+  "https://bsti.gov.bd/pages/static-pages/6922deed933eb65569e1e712",
+  "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-mincom/2026/8/0ef3d693-fb24-479c-9f66-77c0dbb356c1.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["8539.52"]  # LED lamps: the list covers mains (self-ballasted, above 50 V) lamps only
+words = [
+  "220v", "230v", "240v", "250v", "265v", "110v", "120v", "ac85", "ac100", "ac110", "ac220",
+  "ac230", "ac240", "e27", "e26", "e14", "b22", "b15", "gu10",
+]
+words_mean = "mains-voltage LED lamps (self-ballasted, above 50 V)"
+
+[[rules]]
+id = "bsti-led-luminaire"
+document = "Import clearance for a mandatory-certification product: LED luminaires, BDS IEC 62722-2-1:2025 and BDS 2053:2025"
+clp_code_note = "No BSW CLP code found for BSTI's general import clearance."
+confidence = "check"
+reason = "SRO 232-Ain/2026 added LED luminaires to BSTI's mandatory list, in force from about 24 August 2026, two months after the 23 June 2026 gazette. Which tariff lines it covers is our reading of \"LED luminaire\", so confirm."
+where_to_apply = "BSTI e-application, bstieapp.gov.bd"
+sources = [
+  "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-bsti/2026/6/863986a8-da05-46dc-b5c5-78b323981035.pdf",
+  "https://bsti.gov.bd/pages/static-pages/6922dcba933eb65569e11af8",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["9405.11", "9405.21", "9405.41", "9405.42"]  # luminaires designed for LED only
+
+[[rules]]
+id = "bsti-primary-battery"
+document = "Import clearance for a mandatory-certification product: primary batteries, BDS IEC 60086 (CM list item 284)"
+clp_code_note = "No BSW CLP code found for BSTI's general import clearance."
+confidence = "required"
+reason = "Primary (non-rechargeable) cells and batteries are on BSTI's mandatory list (item 284) and in Import Policy Order 2026-2029 Appendix-4 (item 64). The list covers primary batteries only, so power banks are not on it."
+where_to_apply = "BSTI e-application, bstieapp.gov.bd"
+sources = [
+  "https://bsti.gov.bd/pages/static-pages/6922dcba933eb65569e11af8",
+  "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-mincom/2026/8/0ef3d693-fb24-479c-9f66-77c0dbb356c1.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["8506.10", "8506.30", "8506.40", "8506.50", "8506.60", "8506.80"]  # cells, not parts
+
+[[rules]]
+id = "bsti-metrology"
+document = "Metrology Import Clearance Certificate"
+clp_code = "4115"
+confidence = "check"
+reason = "BSTI issues a Metrology Import Clearance Certificate through BSW for imported weighing and measuring instruments. Which instruments need it is not in our sources, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (BSTI CLP 4115)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/03/BSTI-CLP-4113-4115-Submission-Manual.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["8423.10", "8423.20", "8423.30", "8423.81", "8423.82", "8423.89"]  # scales, not parts

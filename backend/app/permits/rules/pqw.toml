@@ -1,0 +1,20 @@
+# Plant Quarantine Wing, Department of Agricultural Extension. Source: PQW's BSW manual (research/bsw.md, checked 2026-12-04).
+agency = "PQW"
+agency_full = "Plant Quarantine Wing, Department of Agricultural Extension"
+
+[[rules]]
+id = "pqw-plant-quarantine"
+document = "Plant Quarantine Wing document BSW calls \"PC\", probably the phytosanitary certificate"
+clp_code = "5704"
+clp_code_note = "The manual also calls it an \"Import Permit\". What \"PC\" stands for is not confirmed."
+confidence = "check"
+reason = "The Plant Quarantine Wing checks imported plants and plant products through BSW. Which goods it covers is our reading, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (PQW CLP 5704)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2025/07/3.-PQW_CLP_-সাবমিশন-প্রক্রিয়ার-ম্যানুয়াল.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+# live plants, vegetables, fruit, coffee and spices, cereals, seeds, plaiting materials
+hs = ["06", "07", "08", "09", "10", "12", "14"]

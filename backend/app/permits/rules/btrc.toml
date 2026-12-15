@@ -1,0 +1,72 @@
+# Bangladesh Telecommunication Regulatory Commission. Sources: research/bsw.md, checked 2026-12-04.
+agency = "BTRC"
+agency_full = "Bangladesh Telecommunication Regulatory Commission"
+
+[[rules]]
+id = "btrc-noc-radio"
+document = "NOC to import radio communication apparatus"
+clp_code_note = "Probably 3803, or 3805 (release certificate for radio apparatus) where a release certificate is needed. Which code BSW uses for routers is not confirmed."
+confidence = "required"
+reason = "Wi-Fi equipment transmits in the 2.4 and 5 GHz ISM bands. BTRC's 2024 radio equipment guideline says importing any radio equipment needs BTRC's prior permission (§1, §8(ঝ), §12), and importing without it is prohibited (§9(গ)). Routers must also be dual-band, after BTRC reinstated its single-band ban on 4 August 2025, and support IPv6 (§9(ণ))."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (BTRC CLP)"
+sources = [
+  "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf",
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/04/CLP-380138023803-38053811-3813-Submission-Manual.pdf",
+  "https://thefinancialexpress.com.bd/trade/btrc-reinstates-ban-on-single-band-router-import-production",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+# routers, switches and modems (.30); Wi-Fi, WiMAX and LAN cards and access points (.50):
+# only the wireless ones
+hs = ["8517.62.30", "8517.62.50"]
+words = ["wifi", "wi fi", "wireless", "wlan", "wimax", "dual band", "access point"]
+words_mean = "wireless (Wi-Fi)"
+
+[[rules]]
+id = "btrc-noc-bluetooth"
+document = "NOC to import radio communication apparatus"
+clp_code_note = "No code confirmed. 3803 is BTRC's NOC for radio apparatus; whether 3811 (mobile handset accessories) applies instead is not confirmed."
+confidence = "check"
+reason = "Bluetooth uses the 2.4 GHz ISM band, which the guideline covers with no low-power exemption (§8(ঝ), §10.1.3). Whether customs asks for a BTRC NOC for earbuds and smartwatches at clearance is not confirmed. A smartwatch may also count as IoT under §8(জ), which adds a cybersecurity or ISO/IEC 30141 certificate."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (BTRC CLP)"
+sources = [
+  "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf",
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/04/CLP-380138023803-38053811-3813-Submission-Manual.pdf",
+  "https://www.nemko.com/blog/updates-on-regulations-for-telecom-equipment-in-bangladesh",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["8517.62.70"]  # smart watches
+
+[[rules.when]]
+hs = ["8518.30.00"]  # headphones and earphones: only the wireless ones
+words = ["bluetooth", "bt", "tws", "wireless"]
+words_mean = "wireless (Bluetooth)"
+
+[[rules]]
+id = "btrc-enlistment"
+document = "Enlistment certificate as a radio equipment importer, valid 2 years"
+confidence = "required"
+reason = "The guideline requires importers of radio equipment to hold BTRC's enlistment certificate. It is valid for 2 years (§7)."
+where_to_apply = "BTRC. Held by the importer, not applied for per shipment."
+sources = [
+  "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["8517.62.30", "8517.62.50"]
+words = ["wifi", "wi fi", "wireless", "wlan", "wimax", "dual band", "access point"]
+words_mean = "wireless (Wi-Fi)"
+
+[[rules.when]]
+hs = ["8517.62.70"]
+confidence = "check"  # only if Bluetooth products need the NOC, which is not confirmed
+
+[[rules.when]]
+hs = ["8518.30.00"]
+words = ["bluetooth", "bt", "tws", "wireless"]
+words_mean = "wireless (Bluetooth)"
+confidence = "check"

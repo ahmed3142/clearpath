@@ -1,0 +1,53 @@
+# Directorate General of Drug Administration. Source: BSW's CLP list (research/bsw.md, checked 2026-12-04).
+# The CLP list names the kind of goods, not tariff lines: the codes below are our reading.
+agency = "DGDA"
+agency_full = "Directorate General of Drug Administration"
+
+[[rules]]
+id = "dgda-medicine"
+document = "Indent approval to import finished medicines and vaccines"
+clp_code = "4703"
+clp_code_note = "DGDA also issues clearance certificates for release of these imports (CLPs 4707 to 4709). Which one applies is not confirmed."
+confidence = "check"
+reason = "DGDA approves indents to import finished medicines and vaccines, and since 1 February 2025 its certificates must be submitted through BSW. Veterinary medicines are on the same tariff lines and may go to another agency. The tariff lines are our reading of the goods the source names, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DGDA CLP 4703)"
+sources = [
+  "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf",
+  "https://today.thefinancialexpress.com.bd/print/use-of-bd-single-window-made-mandatory-for-import-export-clearance-1736958546",
+]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["3003", "3004", "3002.41"]  # medicaments, and vaccines for human medicine
+
+[[rules]]
+id = "dgda-medical-device"
+document = "Indent approval to import medical devices"
+clp_code = "4703"
+confidence = "check"
+reason = "DGDA's indent approval (CLP 4703) also covers medical devices. Which devices DGDA regulates is not in our sources, and the tariff lines are our reading, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DGDA CLP 4703)"
+sources = ["https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf"]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["9018", "9021"]  # medical instruments; orthopaedic appliances, implants, hearing aids
+
+[[rules]]
+id = "dgda-pharma-material"
+document = "Block-list approval to import pharmaceutical raw materials, active ingredients and packing materials"
+clp_code = "4701"
+clp_code_note = "4702 is the second block-list CLP. Which one applies is not confirmed."
+confidence = "check"
+reason = "DGDA issues block-list approvals for pharmaceutical raw materials, active ingredients and packing materials. Hormones, alkaloids and antibiotics are mostly medicine ingredients. For other chemicals, the invoice has to say it is a pharmaceutical grade. The tariff lines are our reading of the goods the source names, so confirm."
+where_to_apply = "Bangladesh Single Window, bswnbr.gov.bd (DGDA CLP 4701 or 4702)"
+sources = ["https://bswnbr.gov.bd/trade-server/wp-content/uploads/2024/02/CLP-in-Prod.pdf"]
+checked = 2026-12-04
+
+[[rules.when]]
+hs = ["2937", "2939", "2941"]  # hormones, alkaloids, antibiotics
+
+[[rules.when]]
+hs = ["28", "29"]
+words = ["usp", "bp", "ep", "pharmacopoeia", "pharmaceutical", "pharma", "api"]
+words_mean = "a pharmaceutical grade or an active ingredient"

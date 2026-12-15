@@ -1,0 +1,15 @@
+# Documents from the importer's bank. Source: NBR Order 120/2001 (research/sad.md).
+agency = "Bank"
+agency_full = "LC-opening bank"
+
+[[rules]]
+id = "bank-lc-lca"
+scope = "consignment"
+document = "L/C and LCA (where applicable)"
+confidence = "check"
+reason = "NBR Order 120/2001, paragraph 5, lists the L/C and the LCA, where applicable, among the documents filed with the Bill of Entry. An import paid another way may not have them."
+where_to_apply = "Importer's bank"
+sources = [
+  "https://bangladeshcustoms.gov.bd/download/11._ORDER120-2001-Cus_2001_PrescribedBillOfEntryAndBillOfExportOrder-2001_.pdf",
+]
+checked = 2026-12-04
