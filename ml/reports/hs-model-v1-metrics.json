@@ -1,0 +1,168 @@
+{
+  "baseModel": "BAAI/bge-small-en-v1.5",
+  "settings": {
+    "epochs": 3,
+    "batchSize": 64,
+    "learningRate": 3e-05,
+    "warmupSteps": 100,
+    "maxTokens": 256,
+    "seed": 42,
+    "queryPrefix": "Represent this sentence for searching relevant passages: ",
+    "loss": "MultipleNegativesRankingLoss with one sibling hard negative"
+  },
+  "data": {
+    "builtAt": "2026-12-15T22:31:53+00:00",
+    "source": {
+      "rulings": "https://huggingface.co/datasets/Dayanand314Krishna/cross_rulings_hts_dataset_for_tariffs",
+      "revision": "0a66ad345d3fc9828f362836d86b31e20798513c",
+      "licence": "Apache-2.0",
+      "wording": "NBR First Schedule 2026-27, via backend/tools/build_wording.py"
+    },
+    "seed": 42,
+    "overlapThreshold": 0.7,
+    "corpus": 5612,
+    "train": {
+      "read": 18254,
+      "skippedSeveralSubheadings": 2735,
+      "duplicatesOrConflicts": 2010,
+      "nearDevOrTest": 164,
+      "nearHeldOutProducts": 0,
+      "subheadingNotInCorpus": 147,
+      "rows": 13198
+    },
+    "dev": {
+      "read": 200,
+      "skippedSeveralSubheadings": 35,
+      "subheadingNotInCorpus": 1,
+      "rows": 164
+    },
+    "test": {
+      "read": 200,
+      "skippedSeveralSubheadings": 24,
+      "subheadingNotInCorpus": 2,
+      "rows": 174
+    }
+  },
+  "trainingRows": 13198,
+  "base": {
+    "dev": {
+      "n": 164,
+      "subheading": {
+        "top1": 0.10365853658536585,
+        "top3": 0.21341463414634146,
+        "top10": 0.4146341463414634
+      },
+      "heading": {
+        "top1": 0.25609756097560976,
+        "top3": 0.4451219512195122,
+        "top10": 0.524390243902439
+      },
+      "mrr10": 0.18257355787843593
+    },
+    "test": {
+      "n": 174,
+      "subheading": {
+        "top1": 0.12643678160919541,
+        "top3": 0.23563218390804597,
+        "top10": 0.3275862068965517
+      },
+      "heading": {
+        "top1": 0.1896551724137931,
+        "top3": 0.3563218390804598,
+        "top10": 0.4540229885057471
+      },
+      "mrr10": 0.18645320197044335
+    }
+  },
+  "tuned": {
+    "dev": {
+      "n": 164,
+      "subheading": {
+        "top1": 0.43902439024390244,
+        "top3": 0.5853658536585366,
+        "top10": 0.7439024390243902
+      },
+      "heading": {
+        "top1": 0.5609756097560976,
+        "top3": 0.6951219512195121,
+        "top10": 0.7987804878048781
+      },
+      "mrr10": 0.5280052264808363
+    },
+    "test": {
+      "n": 174,
+      "subheading": {
+        "top1": 0.39080459770114945,
+        "top3": 0.5632183908045977,
+        "top10": 0.7068965517241379
+      },
+      "heading": {
+        "top1": 0.4885057471264368,
+        "top3": 0.6781609195402298,
+        "top10": 0.7758620689655172
+      },
+      "mrr10": 0.48916712278781244
+    }
+  },
+  "devByEpoch": [
+    {
+      "epoch": 1,
+      "dev": {
+        "n": 164,
+        "subheading": {
+          "top1": 0.38414634146341464,
+          "top3": 0.5304878048780488,
+          "top10": 0.6524390243902439
+        },
+        "heading": {
+          "top1": 0.5426829268292683,
+          "top3": 0.676829268292683,
+          "top10": 0.725609756097561
+        },
+        "mrr10": 0.46790795586527295
+      }
+    },
+    {
+      "epoch": 2,
+      "dev": {
+        "n": 164,
+        "subheading": {
+          "top1": 0.43902439024390244,
+          "top3": 0.5853658536585366,
+          "top10": 0.7439024390243902
+        },
+        "heading": {
+          "top1": 0.5609756097560976,
+          "top3": 0.6951219512195121,
+          "top10": 0.7987804878048781
+        },
+        "mrr10": 0.5280052264808363
+      }
+    },
+    {
+      "epoch": 3,
+      "dev": {
+        "n": 164,
+        "subheading": {
+          "top1": 0.43902439024390244,
+          "top3": 0.5792682926829268,
+          "top10": 0.7560975609756098
+        },
+        "heading": {
+          "top1": 0.5548780487804879,
+          "top3": 0.7134146341463414,
+          "top10": 0.8109756097560976
+        },
+        "mrr10": 0.5293336236933798
+      }
+    }
+  ],
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "sentence-transformers": "5.7.0"
+  },
+  "gpu": "Tesla T4",
+  "trainingSeconds": 575,
+  "totalSeconds": 614
+}
