@@ -28,11 +28,13 @@ The duty engine is plain arithmetic in `app/duty/engine.py`, with the legal basi
 |---|---|---|
 | `tariff.csv`, `manifest.json` | Every line of the Operative Tariff, as published | `tools.fetch_tariff` |
 | `fixed_duties.json` | Customs duties set as taka amounts | `tools.crosscheck_schedule`, from NBR's First Schedule PDFs |
+| `wording.json` | Each code's full official wording, from its heading down, for HS search and our HS model | `tools.build_wording`, from the same PDFs |
 | `minimum_values.json` | Codes with an NBR minimum customs value | Entered by hand from the SRO |
 
 ```bash
 uv run python -m tools.fetch_tariff          # refresh after each June budget and mid-year SROs
 uv run python -m tools.crosscheck_schedule   # codes and customs duty vs NBR's First Schedule PDFs
+uv run python -m tools.build_wording         # full wording per code, after crosscheck_schedule downloads the PDFs
 uv run python -m tools.verify_duty           # total tax vs the government calculator, 300 codes
 ```
 
