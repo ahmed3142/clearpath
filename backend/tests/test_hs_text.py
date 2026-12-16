@@ -85,3 +85,32 @@ def test_stem_strips_plurals_only(word, stemmed):
 def test_text_with_no_words_gives_nothing():
     assert invoice_words("12 / 220-240 , 2.5") == []
     assert tariff_words("") == []
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("Base Cap For Lamps", "cap"),  # 8539.90.10: a lamp cap
+        ("Footwear, With A Metal Toe-Cap, Leather Uppers", "cap"),  # 6403.40.00
+        ("Cot and Apron", "cot"),  # 3926.90.60: spinning-frame cots
+        ("ARTICLES OF VULCANIZED RUBBER,NES EX.RUBBER COT/APRON", "cot"),  # 4016.99.90
+    ],
+)
+def test_a_short_form_stays_literal_where_the_tariff_means_the_thing(text, kept):
+    words = tariff_words(text)
+
+    assert kept in words
+    assert ABBREVIATIONS[kept] not in words
+
+
+@pytest.mark.parametrize(
+    ("text", "expanded"),
+    [
+        ("Other Motor Cars,CKD, cap.>1600cc,but =<2000cc", "capacity"),
+        ("Bodies For Buses For Having Sea.Cap.=>40", "capacity"),
+        ("Com.Sin.Cot.Yarn,With>=85%Cot.,Nprs", "cotton"),
+        ("JERSEYS, PULLOVERS, KNITTED OR CROCHETED OF COT", "cotton"),
+    ],
+)
+def test_the_same_short_forms_still_expand_everywhere_else(text, expanded):
+    assert expanded in tariff_words(text)

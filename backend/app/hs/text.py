@@ -63,6 +63,12 @@ ABBREVIATIONS = {
     "vehi": "vehicle",
 }
 
+# Where the tariff writes a short form but means the thing itself. Read off the tariff: "cap"
+# is a capacity in 107 lines but a cap in "Toe-Cap" and "Base Cap For Lamps", and "cot" is
+# cotton except in "Cot and Apron" and "COT/APRON", parts for spinning machines.
+LITERAL_AFTER = {"cap": frozenset({"toe", "base"})}
+LITERAL_BEFORE = {"cot": ("apron", "and apron")}
+
 WORD = re.compile(r"[a-z0-9]+")
 
 
@@ -90,9 +96,25 @@ def _searchable(words: Iterable[str]) -> list[str]:
     return [stem(word) for word in words if word not in STOPWORDS]
 
 
+def _is_literal(words: list[str], index: int) -> bool:
+    """Whether the short form at `index` names the thing itself, as in "Toe-Cap"."""
+    word = words[index]
+    if index > 0 and words[index - 1] in LITERAL_AFTER.get(word, ()):
+        return True
+    following = " ".join(words[index + 1 : index + 3])
+    return any(
+        following == phrase or following.startswith(f"{phrase} ")
+        for phrase in LITERAL_BEFORE.get(word, ())
+    )
+
+
 def tariff_words(text: str) -> list[str]:
     """Searchable words of a tariff description, with the tariff's short forms written out."""
-    return _searchable(ABBREVIATIONS.get(word, word) for word in _raw_words(text))
+    words = _raw_words(text)
+    return _searchable(
+        word if _is_literal(words, index) else ABBREVIATIONS.get(word, word)
+        for index, word in enumerate(words)
+    )
 
 
 def invoice_words(text: str) -> list[str]:
