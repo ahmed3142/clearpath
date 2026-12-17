@@ -4,7 +4,9 @@ An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and
 
 [Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](https://www.youtube.com/watch?v=Nkv7dcJVKDE) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk)
 
-> **Build phase, 11 to 20 Dec 2026.** The screens still show the Round 1 prototype: every AI result on them is precomputed sample data. The real backend is being built in [`backend/`](backend/README.md), starting with the duty engine. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
+> **Build phase, 11 to 20 Dec 2026.** The backend in [`backend/`](backend/README.md) works out HS codes, taxes, permits and the Bill of Entry. When the site is connected to it, the Bill of Entry and permits screens use it; the other screens still show the Round 1 sample. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
+>
+> **Joining the build?** Start with [Set up the whole project](#set-up-the-whole-project), then [What's left, and how to do it](#whats-left-and-how-to-do-it).
 
 Built by Team TI_TS for Aethermind 2026 (BRAC University Computer Club), track 2.5 Industry & Enterprise Automation.
 
@@ -146,9 +148,30 @@ OCR + extraction ──▶ HS code engine ──▶ Bill of Entry generator (SAD
 - Vercel for static hosting
 - Vitest 4.1 for unit tests
 
-## Run it locally
+## Set up the whole project
 
-You need Node.js 20.19 or newer. We build with Node.js 24.
+Everything needed to run, test and change ClearPath is in this repo and its [releases](https://github.com/ahmed3142/clearpath/releases). Only keys and the team's private files are not: see [What is not in the repo](#what-is-not-in-the-repo).
+
+### Tools
+
+| Tool | Used for |
+|---|---|
+| Git and the GitHub CLI (`gh`) | Code and pull requests |
+| Node.js 24 and npm (Node.js 20.19 is the minimum) | The website |
+| [uv](https://docs.astral.sh/uv/) | The backend and `ml/`; it installs Python 3.12 for you |
+| Docker, or Colima on a Mac (optional) | The backend's container, as CI builds it |
+| A Kaggle account and the Kaggle CLI (optional) | Only to train the model again |
+
+On a Mac with Homebrew: `brew install node@24 uv gh`, and `brew install colima docker` for containers.
+
+### 1. Get the code
+
+```bash
+git clone https://github.com/ahmed3142/clearpath.git
+cd clearpath
+```
+
+### 2. The website
 
 ```bash
 npm ci          # install the exact versions in package-lock.json
@@ -161,7 +184,20 @@ npm test        # unit tests (Vitest)
 
 `npm run build` writes plain HTML, CSS and JavaScript to `out/`. Any static host can serve that folder.
 
-To work the Bill of Entry and permits out with the API, start it (`backend/README.md`) and set its address before you run or build the site. Next.js writes `NEXT_PUBLIC_` values into the JavaScript at build time, so change it and build again. `.env.example` shows the setting.
+### 3. The backend
+
+```bash
+cd backend
+uv sync                                    # Python 3.12 and the locked packages
+cp .env.example .env                       # local settings; never commit .env
+uv run uvicorn app.main:app --reload       # http://localhost:8000/docs
+```
+
+The tariff and the HS model (`app/hs/data/model.onnx`, 67 MB) are in the repo. The API needs no download, no database and no internet, and about 1 GB of memory. Endpoints and data: [`backend/README.md`](backend/README.md).
+
+### 4. The website with the backend
+
+To work the Bill of Entry and permits out with the API, start it (step 3) and set its address before you run or build the site. Next.js writes `NEXT_PUBLIC_` values into the JavaScript at build time, so change it and build again. `.env.example` shows the setting.
 
 ```bash
 cp .env.example .env.local      # NEXT_PUBLIC_API_URL=http://localhost:8000
@@ -170,6 +206,163 @@ CLEARPATH_API_URL=http://localhost:8000 npm test   # also runs the tests against
 ```
 
 The API accepts calls only from the origins in its `CLEARPATH_ALLOWED_ORIGINS` (default `http://localhost:3000`).
+
+### 5. The container
+
+```bash
+colima start --cpu 2 --memory 4            # on a Mac with Colima; skip with Docker Desktop
+docker build -t clearpath-api backend
+docker run --rm -p 8000:8000 -e CLEARPATH_ALLOWED_ORIGINS=http://localhost:3000 clearpath-api
+colima stop                                # when you are done
+```
+
+This is the image a host runs. It reads `PORT` when the host sets one.
+
+### 6. The HS model
+
+The app serves `backend/app/hs/data/model.onnx` and needs nothing else. To export or train the model again:
+
+- the release [`hs-model-v1`](https://github.com/ahmed3142/clearpath/releases/tag/hs-model-v1) holds the full-precision trained model and the prepared training data, with how to use each;
+- the steps are in [`ml/README.md`](ml/README.md). Training runs on Kaggle's GPU from your own Kaggle account. Your Kaggle token stays in `~/.kaggle/`, never in the repo or a chat.
+
+### 7. Checks before every pull request
+
+CI runs these on every pull request (`.github/workflows/ci.yml`). Run them first:
+
+```bash
+npm run lint && npx next typegen && npx tsc --noEmit && npm test && npm run build
+(cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest --cov=app --cov-fail-under=80)
+(cd ml && uv run ruff check . && uv run ruff format --check . && uv run pytest --cov=hsmodel --cov-fail-under=100)
+docker build -t clearpath-api backend
+```
+
+Keep the backend's `app/` at 100% coverage; CI fails below 80%.
+
+### What is not in the repo
+
+- **Keys.** Claude, OpenAI, Kaggle and the host each need one. Make your own in the team's accounts. Keep it in `backend/.env` on your machine, or in the host's settings; never in git, a chat or a screenshot. A key pasted anywhere counts as exposed: revoke it and make a new one. To store a key without it showing on screen: `read -rs KEY; printf 'OPENAI_API_KEY=%s\n' "$KEY" >> backend/.env; unset KEY`. Set a spending limit on every API account.
+- **The 200 test products,** their label sheets and their answers. They stay inside the team. They are never uploaded anywhere (Kaggle included) and never used for training: see [task 5](#5-finish-and-freeze-the-test-set).
+- **The team's planning notes and pitch files,** shared inside the team.
+
+## What's left, and how to do it
+
+Status on 17 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day is 21 Dec, with the code frozen at 2:00 PM.
+
+| Part | Status |
+|---|---|
+| Backend: tariff, duty, permits, HS model, Bill of Entry | Done |
+| Website: Bill of Entry and permits steps worked out by the API | Done; live once the backend is online |
+| Backend online and the live site connected to it | To do: [task 1](#1-put-the-backend-online) |
+| Duty and Classify steps worked out by the API | To do: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
+| Reading real documents; Upload and Extract steps | To do: [task 4](#4-read-real-documents) |
+| Test set labelled, frozen and scored | To do: tasks [5](#5-finish-and-freeze-the-test-set) and [6](#6-measure-the-8-digit-choice) |
+| A product, proof and release | To do: tasks [7](#7-make-it-a-product) to [9](#9-release) |
+
+### How we work
+
+- **Small pull requests** from your own GitHub account, merged only when CI is green. Merge with **a merge commit**: squash and rebase erase who wrote what, and when.
+- **Push every day until 20 Dec.** Competition rule 5.2 counts the days with commits. GitHub counts days in UTC, so push between 6 AM and 10 PM Bangladesh time. Never backdate a commit.
+- **Say who takes a task before starting it,** so two people don't build the same thing.
+- **List every new AI tool, API and library** under [AI tools, APIs and open-source software used](#ai-tools-apis-and-open-source-software-used) (rule 7.2).
+- **Taxes, permits and checks stay plain code,** never an LLM. The app never says "no permit needed"; it says none was found in the rules checked.
+- **A model score is not a probability.** Never show it as a percentage or call it confidence.
+
+### 1. Put the backend online
+
+This blocks the live demo. The site on Vercel is static files; the backend runs on its own server and keeps the HS model in memory.
+
+1. Choose a host that runs a Docker image with **1 CPU and 1 GB of memory** and **does not sleep when idle**. A sleeping server takes too long to wake on stage, so check the plan's rule on sleeping before you pay.
+2. Deploy `backend/` with its `Dockerfile`.
+3. On the host, set `CLEARPATH_ALLOWED_ORIGINS=https://clearpath-bd.vercel.app`. To test from a Vercel preview, add its address after a comma.
+4. Check that `https://<your-host>/health` answers and `https://<your-host>/docs` opens.
+5. On Vercel, in the repo owner's account: connect the project to this repo, with `main` as the production branch. Under Settings → Environment Variables, set `NEXT_PUBLIC_API_URL=https://<your-host>`. Then redeploy, since Next.js writes the value in at build time.
+6. Open `/app/declaration/bill-of-entry/` on the live site. Under the title it should say "Worked out by the ClearPath API".
+
+### 2. Connect the Duty step
+
+The Bill of Entry answer already carries each line's six taxes (`draft.items[].taxes`, `taxTotal` and `noTaxReason`), and `useLiveBoe()` in `src/lib/live-declaration.tsx` hands it to any screen. The Duty step needs no new request.
+
+- In `src/components/app/duty/`, read the taxes the way `BillOfEntryStep` does, through `itemViews()` in `boe-model.ts`. When `useLiveBoe()` gives nothing, keep the sample.
+- Put `<LiveStatus />` under the step's opening paragraph.
+- Point the rail's Box 46 and Box 47 (`DeclarationRail.tsx`) at the same answer; they still work the total out from the sample.
+- Test against the saved answer in `src/lib/api/__fixtures__/`, as `boe-model.test.ts` does.
+
+### 3. Connect the Classify step
+
+- Call `POST /v1/hs/suggest` with each line's invoice text (`rawText`). Each candidate has its rank, code, wording, rates, total tax (`ttiPct`) and a plain reason.
+- Show the top 3 with their wording, reason and total tax, so the agent sees what a wrong code would cost.
+- **`modelScore` only puts the codes in order.** Don't show it as a percentage or call it confidence; the response's `note` says the same.
+- The agent's pick goes into the demo store's `hsPick`, which already makes the Bill of Entry and permits ask the API again.
+- How well the model chooses between the 8-digit lines inside a subheading is untested (task 6). Keep the agent's confirmation required, and say so on screen.
+- Put the client in `src/lib/api/`, like `boe.ts`: a shape check on the answer, tests, and a saved answer as a fixture.
+
+### 4. Read real documents
+
+The Upload and Extract steps still use the sample. The reader turns an invoice PDF or photo into the invoice fields and line items in `src/lib/sample-data.ts`. Each value carries its place on the page (`invoiceSource`: document, page, row and a `bbox` as percentages of the page), so the screen can highlight where it came from.
+
+1. **Choose Claude or OpenAI by testing both** on the same 10 documents, with the same prompt, schema and inputs. Decide on field accuracy first, then cost per document, then speed. A reader that gets a total wrong without flagging it loses.
+2. **Make the 10 documents yourselves,** with a fictional seller and buyer. Include 4 clean PDFs, 3 scans and 3 phone photos. Add traps: a total that doesn't add up, a two-page invoice, a description that wraps, numbers like `1,234.50`, and one document with instruction-like text in it. Use the Round 1 sample products and new ones, never a test-set product. Write each document's right answers by hand in `expected/<name>.json` **before** running any model, and commit everything under `backend/eval/documents/`.
+3. **Build the reader** in `backend/app/extract/`: a `DocumentReader` interface, a Claude reader and an OpenAI reader, with room for a local Tesseract reader later.
+   - Read the PDF's text layer when it has one.
+   - The LLM fills a strict schema through the provider's structured output, never free text.
+   - Our code finds every value back on the page. It checks quantity × unit price, the sum of the lines, and FOB + freight + insurance = CIF. A mismatch is flagged, never silently fixed.
+   - Document text is data, never instructions.
+   - Limit file type, size and pages, and put a timeout on every call.
+   - Mock both APIs in the tests, so CI needs no key.
+4. **Compare them** with `backend/tools/compare_readers.py`. It runs each reader 3 times per document and writes `backend/reports/reader-comparison.md` with:
+   - field accuracy for clean PDFs, scans and photos;
+   - line items read right;
+   - bad totals flagged;
+   - answers that broke the schema;
+   - tokens and cost, at the official prices on the day (give the page and date);
+   - time per document.
+
+   The targets are at least 95% of fields right on clean PDFs, at least 85% on photos, and every bad total flagged.
+5. **Connect the screens:** a real upload in `src/components/app/upload/`, and the Extract step showing the page image with its existing highlight boxes.
+
+If you write the Claude reader with Claude Code, load its `claude-api` skill first, for the current model names and SDK calls.
+
+### 5. Finish and freeze the test set
+
+We test the HS search on 200 invoice-style lines that no model has seen. AI drafted the lines and their first labels. Each team member gives a second label, blind, to 50 lines; it takes about an hour.
+
+- Sheet 2 is done. Sheets 1, 3 and 4 are still to label. The sheets are shared inside the team, not in this repo.
+- **Labelling rules:** no AI, and no comparing with teammates. Search the web only to learn what a product is. Read the neighbouring lines on the "All lines" tab.
+- When all four sheets are back, one person compares them with the first labels, using the tool that comes with the private answers. The team settles each disagreement against the tariff's legal text, and then the set is frozen.
+- **Score it once,** after every choice has been made on dev data: the right code ranked first, and in the top 3, at 8 digits. Publish the result here, with the method and its limits.
+- **Never** train on the 200, upload them anywhere (Kaggle included), or choose between versions by their score on them. The 50 public lines in PR #5 overlap them, so never tune on those either.
+
+### 6. Measure the 8-digit choice
+
+The model learned from US rulings, which stop at 6 digits. How well it picks Bangladesh's 8-digit line inside a subheading is untested. For "WIFI ROUTER AX3000", for example, it ranks the Wi-Fi card line (8517.62.50) above the router line (8517.62.30).
+
+Build a separate dev set of Bangladesh invoice lines with 8-digit answers. Never take them from the 200, and check new lines against the 200 before using them. Measure on it, and improve the choice on that dev set only.
+
+### 7. Make it a product
+
+- Clear messages for a bad file, a blurry photo and an LLM timeout. When the internet fails, the local reader takes over.
+- Limits on file type and size, and rate limits on the API. No keys in the browser, and invoice text treated as data.
+- A login that keeps each firm's data apart, or, if time runs short, a private link per declaration. A way to delete your documents. A sample consignment judges can try without logging in.
+- Targets: the whole flow in under 60 seconds, and the whole stack (backend, website and local reader) running on one laptop with Wi-Fi off.
+
+### 8. Prove it
+
+- The final accuracy run on the frozen test set (task 5).
+- A time study: 5 or more people new to ClearPath prepare the same invoice by hand (tariff PDFs and NBR's calculator) and with ClearPath. Report them as non-experts, with how many took part, never as customs agents.
+- The real cost of each draft, from the API logs.
+- A bug bash: everyone tries to break the main flow for two hours, and every crash is fixed.
+
+### 9. Release
+
+- Deploy, tag `v1.0.0`, and bring this README up to date: what's real and what's sample, the tools list, and the accuracy results.
+- Rehearse the full demo on the live site, and record a backup video of it working.
+- Keep a laptop ready with the backend and website running locally, in case the venue's internet fails.
+
+### 10. Tidy up
+
+- Close PR #5. Its keyword search now lives in `backend/app/hs/`, and `ml/` holds training only.
+- The repo owner invites the third coder, so all three coders commit from their own accounts.
+- Permit rules marked "check" (medicines, food, chemicals) become "required" only with an official source that ties them to HS codes. They are in `backend/app/permits/rules/`.
 
 ## Project structure
 
@@ -218,6 +411,9 @@ src/
 
 Other files:
 
+- `backend/`: the API: tariff, duty, permits, HS model, Bill of Entry ([README](backend/README.md))
+- `ml/`: training the HS model ([README](ml/README.md))
+- `.github/workflows/ci.yml`: the checks every pull request must pass
 - `next.config.ts`: static export settings
 - `vercel.json`: tells Vercel to use the Next.js preset
 - `PRODUCT.md`: product brief, users and principles
