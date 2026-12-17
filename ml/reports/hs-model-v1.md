@@ -30,6 +30,13 @@ Dev is scored after each of the 3 training rounds (epochs), and the best round o
 - **The model learns 6 digits.** Bangladesh's last two digits are chosen within the subheading in a later step, and that step will be scored at 8 digits too.
 - **The keyword search reads less text.** It searches the Operative Tariff's short lines, as the app does today, while both models read the full official wording. So part of the models' lead comes from that richer text, not only from training. The tuned-vs-base comparison has no such difference: same text, same test, and the top 3 goes from 23.6% to 56.3%.
 - **Small sets.** 174 products is enough to show a gap this large. It is too few to trust a difference of one or two points.
+- **Near neighbours.** About 30% of dev and test rulings share at least half their words with a training ruling: 54 of 164 and 49 of 174. Training rows were dropped only at 70% or more. Products described in new words may score lower.
+
+## In the backend
+
+The backend runs an ONNX export with int8 matrix multiplications (70 MB). We chose it on dev over full precision (133 MB) and every weight in int8 (34 MB), each run through the backend's own search: dev top 3 57.9%, 57.3% and 57.3%; top 1 45.1%, 44.5% and 39.0%. Every weight in int8 lost the most. Dev also chose to give keyword search no weight in the ranking: every weight tried, from 0.02 to 1.0, moved the right code down.
+
+On the test split, scored once after both choices, the backend puts the right subheading in the top 3 for **55.2%** (top 1 37.9%, top 10 69.0%), close to the trained model's 56.3%. It encodes one text at a time: in a batch, int8 lets one line's vector shift with the others. Details: `backend/app/hs/data/MODEL.md`.
 
 ## Reproduce
 
