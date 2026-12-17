@@ -262,7 +262,9 @@ def permits(report: PermitReport, unchecked: Sequence[int]) -> Check:
     unfound = sorted({n for c in report.checks if c.status == "not required" for n in c.lines})
     rules = f"Checked against our {report.rules_checked} permit rules"
     if unfound:
-        rules += f"; none found for {line_list(unfound)}"
+        # The rest are document rules (IRC, L/C) that every line meets; the permits step
+        # counts only the rules for goods, so say which ones found nothing.
+        rules += f"; none of those for goods covers {line_list(unfound)}"
     if unchecked:
         rules += f"; not checked: {line_list(unchecked)}, which have no valid code yet"
     rules += "."
