@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
+from app.boe.routes import router as boe_router
 from app.config import get_settings
 from app.duty.routes import router as duty_router
 from app.errors import InputError
@@ -74,6 +75,7 @@ def create_app() -> FastAPI:
     app.include_router(tariff_router)
     app.include_router(permits_router)
     app.include_router(hs_router)
+    app.include_router(boe_router)
 
     @app.get("/health")
     def health() -> ApiResponse[Health]:
