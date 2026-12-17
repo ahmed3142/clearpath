@@ -1,5 +1,7 @@
-// The Bill of Entry draft as the demo state sees it. Reads sadBoxes and validations from
-// the sample data and adjusts only what the demo changes:
+// The Bill of Entry draft as the demo state sees it. With the ClearPath API (LiveBoe), the
+// boxes, Box 47 and the checks are the API's, worked out for the demo's picks and permit
+// actions; only Box 33's confirmation state is read from the picks here. Without it, this
+// reads sadBoxes and validations from the sample data and adjusts only what the demo changes:
 //   - Box 33 follows the agent's confirmed pick (resolveHs), never the module's preset;
 //   - Box 47 follows that pick: verbatim from sadBoxes at the preset code, otherwise the
 //     module's own dutyFor() stack for the picked candidate;
@@ -15,6 +17,8 @@ import {
   resolveHs,
   topCandidate,
 } from "@/lib/declaration";
+import { andList } from "@/components/app/permits/permit-view";
+import type { LiveBoe } from "@/lib/api/boe";
 import type { PermitAction } from "@/lib/demo-store";
 import { bdt, pct } from "@/lib/format";
 import {
@@ -24,6 +28,7 @@ import {
   sadBoxes,
   validations,
   type HsCandidate,
+  type SadDraft,
   type SadField,
   type SadItem,
   type SadTaxRow,
@@ -70,8 +75,8 @@ export function valueRepeatsPart(f: SadField): boolean {
 
 export const GENERAL_BOXES = new Set(sadBoxes.general.map((f) => f.box));
 
-export function generalField(box: string): SadField {
-  const f = sadBoxes.general.find((x) => x.box === box);
+export function generalField(box: string, draft: SadDraft = sadBoxes): SadField {
+  const f = draft.general.find((x) => x.box === box);
   if (!f) throw new Error(`No general SAD box ${box}`);
   return f;
 }
@@ -113,8 +118,8 @@ function taxesFor(item: SadItem, candidate: HsCandidate): { taxes: SadTaxRow[]; 
   return { taxes, taxTotal: d.totalTax };
 }
 
-export function itemViews(hsPick: HsPick): ItemView[] {
-  return sadBoxes.items.map((item) => {
+export function itemViews(hsPick: HsPick, live?: LiveBoe): ItemView[] {
+  return (live?.draft ?? sadBoxes).items.map((item) => {
     const cls = classificationFor(item.lineNo);
     const res = cls ? resolveHs(cls, hsPick) : undefined;
     const top = cls ? topCandidate(cls) : undefined;
@@ -123,7 +128,9 @@ export function itemViews(hsPick: HsPick): ItemView[] {
         ? { confirmed: true, code: res.code, candidate: res.candidate, byAgent: res.byAgent }
         : { confirmed: false, top: top as HsCandidate };
     const candidate = hs.confirmed ? hs.candidate : hs.top;
-    const { taxes, taxTotal } = candidate ? taxesFor(item, candidate) : { taxes: item.taxes, taxTotal: item.taxTotal };
+    // The API has already taxed each line at the code it was sent; only the sample needs recomputing.
+    const { taxes, taxTotal } =
+      candidate && !live ? taxesFor(item, candidate) : { taxes: item.taxes, taxTotal: item.taxTotal };
     return {
       item,
       shortName: lineByNo(item.lineNo)?.shortName ?? `Line ${item.lineNo}`,
@@ -138,6 +145,19 @@ export function itemViews(hsPick: HsPick): ItemView[] {
 
 export function declarationTotal(items: ItemView[]): number {
   return items.reduce((n, i) => n + i.taxTotal, 0);
+}
+
+/** A reason as a sentence, with its full stop. */
+export function sentence(text: string): string {
+  const t = text.trim();
+  return /[.!?]$/.test(t) ? t : `${t}.`;
+}
+
+/** The lines the total leaves out because no tax could be worked out for them: "lines 4 and 5". */
+export function untaxedLines(items: ItemView[]): string | undefined {
+  const lines = items.filter((i) => i.item.noTaxReason).map((i) => i.item.lineNo);
+  if (lines.length === 0) return undefined;
+  return lines.length === 1 ? `line ${lines[0]}` : `lines ${andList(lines.map(String))}`;
 }
 
 // ---------- checks ----------
@@ -162,7 +182,7 @@ export type CheckView = {
 const order: Record<CheckKind, number> = { fail: 0, confirm: 1, warn: 2, pass: 3 };
 
 function fromData(v: ValidationCheck): CheckView {
-  return { ...v, kind: v.result, blocking: v.result === "fail" };
+  return { ...v, kind: v.result, blocking: v.result === "fail" || v.result === "confirm" };
 }
 
 function ledCheck(v: ValidationCheck, hsPick: HsPick): CheckView {
@@ -228,9 +248,33 @@ function btrcCheck(v: ValidationCheck, permitAction: PermitActions): CheckView {
   };
 }
 
-export function checkViews(hsPick: HsPick, permitAction: PermitActions): CheckView[] {
-  return validations
-    .map((v) => {
+/** Where to fix a check that blocks filing, by the API's check id. */
+const FIX: Readonly<Record<string, { href: string; label: string }>> = {
+  permits: { href: "/app/declaration/permits/", label: "Back to BSW permits" },
+  "hs-confirmed": { href: "/app/declaration/classify/", label: "Go to Classify" },
+  "hs-in-tariff": { href: "/app/declaration/classify/", label: "Go to Classify" },
+  "duty-by-hand": { href: "/app/declaration/duty/", label: "Go to Duty" },
+  "invoice-sum": { href: "/app/declaration/extract/", label: "Go to Extract" },
+  "mass-packages": { href: "/app/declaration/extract/", label: "Go to Extract" },
+};
+
+function liveCheck(v: ValidationCheck): CheckView {
+  const blocking = v.result === "fail" || v.result === "confirm";
+  const fix = blocking ? FIX[v.id] : undefined;
+  return { ...v, kind: v.result, blocking, ...(fix ? { fix } : {}) };
+}
+
+function byKind(checks: CheckView[]): CheckView[] {
+  return checks
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => order[a.c.kind] - order[b.c.kind] || a.i - b.i)
+    .map((x) => x.c);
+}
+
+export function checkViews(hsPick: HsPick, permitAction: PermitActions, live?: LiveBoe): CheckView[] {
+  if (live) return byKind(live.checks.map(liveCheck));
+  return byKind(
+    validations.map((v) => {
       switch (v.id) {
         case "btrc-noc-missing":
           return btrcCheck(v, permitAction);
@@ -241,10 +285,8 @@ export function checkViews(hsPick: HsPick, permitAction: PermitActions): CheckVi
         default:
           return fromData(v);
       }
-    })
-    .map((c, i) => ({ c, i }))
-    .sort((a, b) => order[a.c.kind] - order[b.c.kind] || a.i - b.i)
-    .map((x) => x.c);
+    }),
+  );
 }
 
 // ---------- plain text for ASYCUDA ----------
@@ -260,18 +302,19 @@ function fieldLines(f: SadField, prefix = "Box"): string[] {
 }
 
 /** The draft as a plain-text box list, in SAD order, for keying into ASYCUDA World. Blank boxes are left out. */
-export function asycudaText(hsPick: HsPick): string {
-  const items = itemViews(hsPick);
+export function asycudaText(hsPick: HsPick, live?: LiveBoe): string {
+  const draft = live?.draft ?? sadBoxes;
+  const items = itemViews(hsPick, live);
   const out: string[] = [
-    `Bill of Entry draft, ${consignment.id}. ${sadBoxes.form}`,
-    "Prepared with ClearPath (Round 1 prototype, sample data). Not filed.",
+    `Bill of Entry draft, ${consignment.id}. ${draft.form}`,
+    `Prepared with ClearPath from the sample consignment${live ? "" : " (Round 1 prototype, sample results)"}. Not filed.`,
     "",
   ];
-  for (const h of sadBoxes.header) {
+  for (const h of draft.header) {
     out.push(`${h.label}: ${h.value || "(assigned by ASYCUDA World on registration)"}`);
   }
   out.push("", "General segment");
-  for (const f of sadBoxes.general) {
+  for (const f of draft.general) {
     if (f.box === "48" || f.box === "49") continue;
     out.push(...fieldLines(f));
   }
@@ -286,6 +329,10 @@ export function asycudaText(hsPick: HsPick): string {
       }
       out.push(...fieldLines(f));
     }
+    if (v.item.noTaxReason) {
+      out.push(`Box 47 Calculation of taxes: none worked out. ${sentence(v.item.noTaxReason)}`);
+      continue;
+    }
     out.push(`Box 47 Calculation of taxes${v.hs.confirmed ? "" : ` (provisional, at the top candidate ${v.hs.top.code})`}`);
     for (const t of v.taxes) {
       out.push(`  ${t.type}: tax base ${sadAmount(t.taxBase)}, rate ${pct(t.ratePct)}, amount ${sadAmount(t.amount)}`);
@@ -293,13 +340,14 @@ export function asycudaText(hsPick: HsPick): string {
     out.push(`  Total: ${sadAmount(v.taxTotal)}`);
   }
   out.push("");
-  for (const box of ["48", "49"]) out.push(...fieldLines(generalField(box)));
+  for (const box of ["48", "49"]) out.push(...fieldLines(generalField(box, draft)));
   const provisional = items.some((i) => i.provisional);
+  const untaxed = untaxedLines(items);
   out.push("Box B Accounting details");
-  for (const a of sadBoxes.accounting) {
+  for (const a of draft.accounting) {
     const value =
       a.label === "Total declaration BDT"
-        ? `${sadAmount(declarationTotal(items))}${provisional ? " (provisional, until every HS code is confirmed)" : ""}`
+        ? `${sadAmount(declarationTotal(items))}${provisional ? " (provisional, until every HS code is confirmed)" : ""}${untaxed ? ` (leaves out ${untaxed}, with no tax worked out)` : ""}`
         : a.value;
     if (value !== "") out.push(`  ${a.label}: ${value}`);
   }

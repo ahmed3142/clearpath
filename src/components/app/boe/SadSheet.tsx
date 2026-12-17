@@ -1,15 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Stamp } from "@/components/sad/Stamp";
 import { cx } from "@/lib/cx";
 import { pct } from "@/lib/format";
-import { consignment, sadBoxes } from "@/lib/sample-data";
-import { boxAnchor, declarationTotal, generalField, sadAmount, type ItemView } from "./boe-model";
+import { consignment, type SadDraft } from "@/lib/sample-data";
+import {
+  boxAnchor,
+  declarationTotal,
+  generalField,
+  sadAmount,
+  sentence,
+  untaxedLines,
+  type ItemView,
+} from "./boe-model";
 import { FieldCell, FormCell } from "./FormCell";
 
 type SheetProps = {
+  /** The boxes: the API's draft, or the sample one. */
+  draft: SadDraft;
+  /** True when the draft and Box 47 come from the ClearPath API. */
+  live: boolean;
   items: ItemView[];
   ready: boolean;
   explain: boolean;
@@ -22,8 +34,12 @@ function Half({ children, className }: { children: ReactNode; className?: string
   return <div className={cx("col-span-6 grid grid-cols-6", className)}>{children}</div>;
 }
 
+const DraftContext = createContext<SadDraft | null>(null);
+
 function G({ box, className, explain }: { box: string; className?: string; explain: boolean }) {
-  return <FieldCell f={generalField(box)} id={boxAnchor(box)} className={className} explain={explain} />;
+  const draft = useContext(DraftContext);
+  if (!draft) throw new Error("G must be rendered inside SadSheet");
+  return <FieldCell f={generalField(box, draft)} id={boxAnchor(box)} className={className} explain={explain} />;
 }
 
 function HeaderField({ label, value, placeholder }: { label: string; value: string; placeholder?: string }) {
@@ -141,12 +157,20 @@ function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain:
           id={boxAnchor("47", v.item.lineNo)}
           className="col-span-6"
         >
-          <TaxTable v={v} />
-          {!v.hs.confirmed ? (
-            <p className="mt-1 text-[11px] leading-4 font-normal text-ink-2">
-              Provisional: worked out at the top suggestion {v.hs.top.code} until the HS code is confirmed.
+          {v.item.noTaxReason ? (
+            <p className="mt-1 text-[11px] leading-4 font-normal text-ink">
+              No tax worked out. {sentence(v.item.noTaxReason)}
             </p>
-          ) : null}
+          ) : (
+            <>
+              <TaxTable v={v} />
+              {!v.hs.confirmed ? (
+                <p className="mt-1 text-[11px] leading-4 font-normal text-ink-2">
+                  Provisional: worked out at the top suggestion {v.hs.top.code} until the HS code is confirmed.
+                </p>
+              ) : null}
+            </>
+          )}
         </FormCell>
       </Half>
       <Half>
@@ -169,11 +193,13 @@ function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain:
  * halves, one item block per invoice line, accounting box B at the end. Values are the
  * strings to key into ASYCUDA World, verbatim from the sample data.
  */
-export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
+export function SadSheet({ draft, live, items, ready, explain, permitBlock }: SheetProps) {
   const total = declarationTotal(items);
   const provisional = items.some((i) => i.provisional);
+  const untaxed = untaxedLines(items);
 
   return (
+    <DraftContext.Provider value={draft}>
     <div
       data-print-root
       className="relative min-w-[640px] rounded-cell border-t border-form/30 bg-card text-ink [print-color-adjust:exact] [&>*]:border-l [&>*]:border-l-form/30"
@@ -183,7 +209,7 @@ export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
         <div className="col-span-6 flex items-start justify-between gap-3 border-r border-b border-form/30 px-3 py-2.5">
           <div className="min-w-0">
             <p className="text-base leading-6 font-semibold [font-stretch:112%]">Bill of Entry</p>
-            <p className="text-[11px] leading-4 text-ink-2">{sadBoxes.form}</p>
+            <p className="text-[11px] leading-4 text-ink-2">{draft.form}</p>
             <p className="mt-0.5 text-[11px] leading-4 text-ink-2">
               Draft for {consignment.id}, {consignment.customsOffice.name}. Not filed.
             </p>
@@ -196,7 +222,7 @@ export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
         </div>
         <div className="col-span-6 grid grid-cols-3 grid-rows-[1fr_auto]">
           <dl className="contents">
-            {sadBoxes.header.map((h) => (
+            {draft.header.map((h) => (
               <HeaderField
                 key={h.box}
                 label={h.label}
@@ -282,7 +308,7 @@ export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
         </Half>
         <FormCell box="B" label="Accounting details" id="boe-box-B" className="col-span-6">
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5 text-[12px] leading-5">
-            {sadBoxes.accounting.map((a) => {
+            {draft.accounting.map((a) => {
               const isTotal = a.label === "Total declaration BDT";
               return (
                 <div key={a.label} className="contents">
@@ -299,12 +325,17 @@ export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
               Provisional until every HS code is confirmed.
             </p>
           ) : null}
+          {untaxed ? (
+            <p className="mt-1 text-[11px] leading-4 font-normal text-ink">
+              Leaves out {untaxed}, with no tax worked out.
+            </p>
+          ) : null}
         </FormCell>
       </section>
 
       <div className="boe-keep border-r border-b border-form/30 px-3 py-2.5 text-[11px] leading-4 text-ink-2">
         <ul className="flex flex-col gap-1">
-          {sadBoxes.notes
+          {draft.notes
             .filter((n) => !n.startsWith("Boxes 50 to 54"))
             .map((n) => (
               <li key={n}>{n}</li>
@@ -312,7 +343,7 @@ export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
           <li>
             Layout after{" "}
             <a
-              href={sadBoxes.formSource}
+              href={draft.formSource}
               target="_blank"
               rel="noopener noreferrer"
               className="text-ink underline decoration-rule-strong hover:decoration-ink"
@@ -320,11 +351,14 @@ export function SadSheet({ items, ready, explain, permitBlock }: SheetProps) {
               NBR&apos;s SAD hardcopy
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-            . {sadBoxes.colourBand}
+            . {draft.colourBand}
           </li>
-          <li className="text-ink">Round 1 prototype · sample data</li>
+          <li className="text-ink">
+            {live ? "Sample consignment · boxes and taxes worked out by the ClearPath API" : "Round 1 prototype · sample data"}
+          </li>
         </ul>
       </div>
     </div>
+    </DraftContext.Provider>
   );
 }
