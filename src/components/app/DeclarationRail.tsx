@@ -16,6 +16,7 @@ import {
   unconfirmedLines,
 } from "@/lib/declaration";
 import { bdt, count, fx, usd } from "@/lib/format";
+import { useApiReadyToFile, useLiveBoe } from "@/lib/live-declaration";
 import { consignment, dutyTotals, hsCandidates, lineItems, sadBoxes } from "@/lib/sample-data";
 import { BOX_LABELS } from "@/lib/sad-labels";
 import { stepBySlug, type StepSlug } from "@/lib/steps";
@@ -235,14 +236,18 @@ export function DeclarationRail({ className, placement = "aside" }: { className?
   const titleId = useId();
   const countId = useId();
   const filled = RAIL_BOXES.filter((b) => demo.done[b.filledBy]).length;
-  const blocking = blockingPermits(demo.permitAction);
-  const toCheck = permitsToCheck(demo.permitAction);
-  // Only a complete draft is stamped: every box filled, no blocking permit, every code confirmed.
+  const permits = useLiveBoe()?.permits;
+  const apiReady = useApiReadyToFile();
+  const blocking = blockingPermits(demo.permitAction, permits);
+  const toCheck = permitsToCheck(demo.permitAction, permits);
+  // Only a complete draft is stamped: every box filled, no blocking permit, every code confirmed,
+  // and, when the API works the draft out, its checks agree.
   const ready =
     filled === RAIL_BOXES.length &&
     demo.done["bill-of-entry"] &&
     blocking.length === 0 &&
-    allHsConfirmed(demo.hsPick);
+    allHsConfirmed(demo.hsPick) &&
+    apiReady !== false;
   // On the Bill of Entry step the sheet beside the aside carries the same stamp; print it once.
   const onBoe = pathname.replace(/\/+$/, "") === stepBySlug("bill-of-entry").href.replace(/\/+$/, "");
   const showReady = ready && !(placement === "aside" && onBoe);
