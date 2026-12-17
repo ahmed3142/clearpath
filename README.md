@@ -40,7 +40,10 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 - **Full tariff** (`backend/app/tariff/`). All 7,446 lines of the FY2026-27 Operative Tariff, fetched from Bangladesh Customs on 13 Dec 2026. The duty API needs only an HS code.
 - **Lines it refuses to calculate.** 33 lines are marked for manual duty, nearly all because they are taxed in taka, not as a percentage: BDT 4000 per tonne of sugar, BDT 25 per ml of vape liquid. The Operative Tariff shows these as bare numbers that can look like percentages, so we read them from NBR's First Schedule.
 - **Minimum customs values.** The API warns on 394 lines where customs may tax a value other than the invoice price, mostly from NBR's minimum value order (SRO 189-Ain/2026/44). It does not work out the minimum yet.
-- **Permit checker** (`backend/app/permits/`, from 16 Dec 2026). Flags the Single Window and agency documents a consignment needs, from 24 rules covering 12 agencies and the importer's bank. Each rule cites the official text it follows and the date we checked it. A rule marked "check" asks the agent to confirm, for example where the source is unsure or the tariff lines are our own reading. Lines no rule covers get "none found in the rules we checked", never "not needed". The screens are not connected to it yet.
+- **Permit checker** (`backend/app/permits/`, from 16 Dec 2026). Flags the Single Window and agency documents a consignment needs, from 24 rules covering 12 agencies and the importer's bank. Each rule cites the official text it follows and the date we checked it. A rule marked "check" asks the agent to confirm, for example where the source is unsure or the tariff lines are our own reading. Lines no rule covers get "none found in the rules we checked", never "not needed". The BSW permits step shows its checks when the site is connected to the API (below).
+- **HS code model** (`backend/app/hs/`, from 17 Dec 2026). Our fine-tuned model ranks the tariff's lines for an invoice line, offline on the CPU (`POST /v1/hs/suggest`). Its scores put the codes in order; they are not probabilities. The Classify step does not use it yet.
+- **Bill of Entry builder** (`backend/app/boe/`, from 17 Dec 2026). Fills the boxes of NBR's SAD form, works out each line's taxes with the duty engine, and runs 9 checks before filing (`POST /v1/boe/draft`).
+- **Website connected to the API** (from 17 Dec 2026). When the site is built with `NEXT_PUBLIC_API_URL`, the Bill of Entry and BSW permits steps, the draft rail and the queue row are worked out by the API for the sample consignment, with the HS codes and permits you set. If the API cannot be reached, the screens say so and show the sample results.
 - **Checked against official sources.** Each check has its own limits:
   - Our total tax incidence (%) matches the Bangladesh Customs duty calculator on 300 of 300 random codes ([report](backend/reports/duty-verification.json)). This checks the six rates taken together, not each one.
   - Our customs duty column matches NBR's First Schedule on 7,426 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
@@ -48,10 +51,10 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 
 ### Not built yet
 
-- There is no OCR, LLM, HS model or database in this repo yet, and the screens make no API calls. Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We are building those parts until 20 Dec 2026.
+- There is no OCR, LLM or database in this repo yet. The Upload, Extract, Classify and Duty steps still show the sample results. Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We are building those parts until 20 Dec 2026.
 - The upload step does not read your files. If you choose or drop a file, the app says it reads only the sample documents. "Use the sample documents" then plays a short reading animation.
-- Every extraction, HS suggestion, confidence score, duty figure, permit flag and validation check on screen is precomputed and stored in `src/lib/sample-data.ts`. App screens carry a "Round 1 prototype · sample data" label.
-- Confirming an HS code or marking a permit as applied switches between precomputed states. If you confirm a code other than the preset pick, its duty and Box 47 values are worked out in the browser from that code's sample rates (`dutyFor()` in `src/lib/sample-data.ts`, plain arithmetic). Your choices stay in the browser's `sessionStorage` and are not sent anywhere.
+- Every extraction, HS suggestion, confidence score and Duty-step figure on screen is precomputed and stored in `src/lib/sample-data.ts`. So are the permit flags, validation checks and Bill of Entry boxes when the site is not connected to the API. App screens carry a "Round 1 prototype · sample data" label.
+- Confirming an HS code or marking a permit as applied switches between precomputed states. If you confirm a code other than the preset pick, its duty and Box 47 values are worked out in the browser from that code's sample rates (`dutyFor()` in `src/lib/sample-data.ts`, plain arithmetic). Your choices stay in the browser's `sessionStorage`. When the site is connected to the API, your HS code picks and permit marks are sent to it with the sample consignment to work out the draft; nothing else is sent.
 - The confidence scores are sample numbers for the static mockup. They are not measured model accuracy. We will measure HS accuracy on a test set during the build and report the result.
 
 ### Invented for the demo
@@ -141,6 +144,7 @@ OCR + extraction ──▶ HS code engine ──▶ Bill of Entry generator (SAD
 - lucide-react 1.87 for icons
 - motion 14.14 for the landing hero animation
 - Vercel for static hosting
+- Vitest 4.1 for unit tests
 
 ## Run it locally
 
@@ -152,9 +156,20 @@ npm run dev     # dev server at http://localhost:3000 (the demo starts at /app/)
 npm run build   # static export to out/
 npx serve out   # preview the export (npm start does not apply to a static export)
 npm run lint    # ESLint
+npm test        # unit tests (Vitest)
 ```
 
 `npm run build` writes plain HTML, CSS and JavaScript to `out/`. Any static host can serve that folder.
+
+To work the Bill of Entry and permits out with the API, start it (`backend/README.md`) and set its address before you run or build the site. Next.js writes `NEXT_PUBLIC_` values into the JavaScript at build time, so change it and build again. `.env.example` shows the setting.
+
+```bash
+cp .env.example .env.local      # NEXT_PUBLIC_API_URL=http://localhost:8000
+npm run dev
+CLEARPATH_API_URL=http://localhost:8000 npm test   # also runs the tests against the API
+```
+
+The API accepts calls only from the origins in its `CLEARPATH_ALLOWED_ORIGINS` (default `http://localhost:3000`).
 
 ## Project structure
 
@@ -190,10 +205,12 @@ src/
 │   ├── sad/              SAD form pieces: box tag, cell, stamp
 │   └── ui/               button and the "Round 1 prototype · sample data" label
 └── lib/
+    ├── api/              ClearPath API client; Bill of Entry request and answer
     ├── cx.ts             class-name helper
-    ├── declaration.ts    declaration state derived from the sample data; recalculates nothing
+    ├── declaration.ts    declaration state derived from the sample data or the API's answer
     ├── demo-store.tsx    demo progress in sessionStorage; "Reset demo" clears it
     ├── format.ts         number formatting for taka, dollars and kilograms
+    ├── live-declaration.tsx  asks the API for the draft when your choices change
     ├── sad-labels.ts     SAD box labels in English and Bangla
     ├── sample-data.ts    every value on screen, with the source for each tariff and permit figure
     └── steps.ts          the six steps and their routes
@@ -253,6 +270,7 @@ Every dependency and devDependency in `package.json`. Versions are the ones lock
 | [@types/node](https://github.com/DefinitelyTyped/DefinitelyTyped) | 20.19.43 | devDependency | Type definitions | MIT |
 | [@types/react](https://github.com/DefinitelyTyped/DefinitelyTyped) | 19.3.3 | devDependency | Type definitions | MIT |
 | [@types/react-dom](https://github.com/DefinitelyTyped/DefinitelyTyped) | 19.3.0 | devDependency | Type definitions | MIT |
+| [vitest](https://vitest.dev) | 4.1.12 | devDependency | Unit tests | MIT |
 
 Their own dependencies are listed in `package-lock.json`. We run them on [Node.js](https://nodejs.org) (MIT) with npm (Artistic-2.0). The preview command `npx serve out` uses [serve](https://github.com/vercel/serve) (MIT).
 

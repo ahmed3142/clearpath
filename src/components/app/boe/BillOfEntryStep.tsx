@@ -7,8 +7,11 @@ import { Stamp } from "@/components/sad/Stamp";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
 import { useDemo } from "@/lib/demo-store";
+import { LiveStatus } from "@/components/app/LiveStatus";
+import { lineNamesForSentence } from "@/components/app/permits/permit-view";
 import { blockingPermits, permitName } from "@/lib/declaration";
-import { consignment, lineItems } from "@/lib/sample-data";
+import { useLiveBoe, useLiveDeclaration } from "@/lib/live-declaration";
+import { consignment, lineItems, sadBoxes } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { bdt } from "@/lib/format";
 import { asycudaText, checkViews, declarationTotal, itemViews, sadAmount } from "./boe-model";
@@ -47,12 +50,18 @@ export function BillOfEntryStep() {
   const [copy, setCopy] = useState<CopyState>("idle");
   const resetTimer = useRef<number | undefined>(undefined);
 
-  const items = itemViews(hsPick);
+  const boe = useLiveBoe();
+  // While the API works out a new answer, the one on screen may be for earlier choices:
+  // nothing is ready, copied or printed from it.
+  const working = useLiveDeclaration().status === "loading";
+  const items = itemViews(hsPick, boe);
   const totalTax = declarationTotal(items);
-  const checks = checkViews(hsPick, permitAction);
+  const checks = checkViews(hsPick, permitAction, boe);
   const blockers = checks.filter((c) => c.blocking);
-  const ready = blockers.length === 0;
-  const permitBlock = blockingPermits(permitAction)[0];
+  const ready = blockers.length === 0 && !working;
+  const permitBlock = blockingPermits(permitAction, boe?.permits)[0];
+  // The permit banner below stands for the check that reports it; every other blocker gets its own row.
+  const otherBlockers = blockers.filter((b) => !(permitBlock && (b.id === "permits" || b.id === "btrc-noc-missing")));
   // Non-blocking checks that still deserve a look; listed above the form so they are not five screens down.
   const notes = checks.filter((c) => !c.blocking && c.kind !== "pass");
   const step = stepBySlug("bill-of-entry");
@@ -69,7 +78,7 @@ export function BillOfEntryStep() {
     // Clear the status first so a repeat click changes the live region and is announced again.
     window.clearTimeout(resetTimer.current);
     setCopy("idle");
-    const ok = await copyText(asycudaText(hsPick));
+    const ok = await copyText(asycudaText(hsPick, boe));
     window.requestAnimationFrame(() => setCopy(ok ? "copied" : "failed"));
     resetTimer.current = window.setTimeout(() => setCopy("idle"), 4000);
   }
@@ -89,13 +98,14 @@ export function BillOfEntryStep() {
             {consignment.customsOffice.code}), with {lineItems.length} item blocks. Every value carries its box number,
             ready to key into ASYCUDA World.
           </p>
+          <LiveStatus />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant={ready ? "primary" : "secondary"} onClick={onCopy}>
+          <Button variant={ready ? "primary" : "secondary"} onClick={onCopy} disabled={working}>
             <Copy aria-hidden="true" />
             Copy box values
           </Button>
-          <Button variant="secondary" onClick={() => window.print()}>
+          <Button variant="secondary" onClick={() => window.print()} disabled={working}>
             <Printer aria-hidden="true" />
             Print draft
           </Button>
@@ -144,7 +154,9 @@ export function BillOfEntryStep() {
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                     <Stamp tone="stamp" text="Missing" className="self-start sm:self-center" />
                     <p className="text-sm text-ink">
-                      <span className="font-medium">{permitName(permitBlock)} for the Wi-Fi routers.</span>{" "}
+                      <span className="font-medium">
+                        {permitName(permitBlock)} for the {lineNamesForSentence(permitBlock)}.
+                      </span>{" "}
                       <span className="text-ink-2">Apply on BSW before filing, or the Bill of Entry will stall at customs.</span>
                     </p>
                   </div>
@@ -154,16 +166,14 @@ export function BillOfEntryStep() {
                   </Button>
                 </div>
               ) : null}
-              {blockers
-                .filter((b) => b.kind === "confirm")
-                .map((b) => (
+              {otherBlockers.map((b) => (
                   <div
                     key={b.id}
                     className="flex flex-col gap-3 border-t border-rule bg-card px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
                   >
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                       <span className="self-start rounded-cell bg-carbon-tint px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-carbon-ink sm:self-center">
-                        Needs your confirmation
+                        {b.kind === "confirm" ? "Needs your confirmation" : "Fails"}
                       </span>
                       <p className="text-sm font-medium text-ink">{b.title}</p>
                     </div>
@@ -210,10 +220,16 @@ export function BillOfEntryStep() {
         <div
           role="region"
           aria-label="Bill of Entry form, scrolls sideways on small screens"
+          aria-busy={working}
           tabIndex={0}
-          className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0"
+          className={cx(
+            "-mx-4 overflow-x-auto px-4 pb-2 transition-opacity duration-150 ease-form sm:mx-0 sm:px-0",
+            working && "opacity-60",
+          )}
         >
           <SadSheet
+            draft={boe?.draft ?? sadBoxes}
+            live={boe !== undefined}
             items={items}
             ready={ready}
             explain={explain}

@@ -1,8 +1,9 @@
-// How each BSW / agency permit check reads on screen. Reads the sample data and the
-// demo store's permitAction; invents nothing (no document numbers the data lacks).
+// How each BSW / agency permit check reads on screen. Reads the permit checks (the API's,
+// or the sample's) and the demo store's permitAction; invents nothing (no document numbers
+// the data lacks).
 
-import { classificationFor, lineByNo, resolveHs } from "@/lib/declaration";
-import { consignment, lineItems, permits, type PermitCheck } from "@/lib/sample-data";
+import { classificationFor, lineByNo, permitActionFor, resolveHs } from "@/lib/declaration";
+import { consignment, lineItems, type PermitCheck } from "@/lib/sample-data";
 import type { PermitAction } from "@/lib/demo-store";
 
 /**
@@ -16,10 +17,9 @@ import type { PermitAction } from "@/lib/demo-store";
 export type PermitTone = "blocking" | "confirm" | "applied" | "checked" | "on-file" | "none";
 
 export function permitTone(p: PermitCheck, action: PermitAction): PermitTone {
-  if (p.status === "missing") {
-    if (action === "applied") return "applied";
-    return p.confidence === "required" ? "blocking" : "confirm";
-  }
+  // Received in this demo. The API then reports it "on file"; it still reads as received.
+  if (action === "applied" && p.status !== "not required") return "applied";
+  if (p.status === "missing") return p.confidence === "required" ? "blocking" : "confirm";
   if (p.status === "on file") return "on-file";
   if (p.confidence !== "check") return "none";
   return action === "applied" ? "checked" : "confirm";
@@ -29,13 +29,21 @@ const toneOrder: Record<PermitTone, number> = { blocking: 0, confirm: 1, applied
 
 /**
  * Blocking first, then what needs confirming, then what is on file; stable within a tone.
- * Ordered by each check's starting tone, so marking one as received changes the row in place
- * instead of moving it out from under the user's focus.
+ * Ordered by each check's tone before the demo's actions, so marking one as received changes
+ * the row in place instead of moving it out from under the user's focus.
  */
-export const sortedPermits: PermitCheck[] = permits
-  .map((p, i) => ({ p, i, t: toneOrder[permitTone(p, undefined)] }))
-  .sort((a, b) => a.t - b.t || a.i - b.i)
-  .map((x) => x.p);
+export function sortedPermits(list: readonly PermitCheck[], permitAction: Record<string, PermitAction>): PermitCheck[] {
+  const before = (p: PermitCheck): PermitTone =>
+    permitActionFor(permitAction, p.id) === "applied" && p.status === "on file"
+      ? p.confidence === "required"
+        ? "blocking"
+        : "confirm"
+      : permitTone(p, undefined);
+  return list
+    .map((p, i) => ({ p, i, t: toneOrder[before(p)] }))
+    .sort((a, b) => a.t - b.t || a.i - b.i)
+    .map((x) => x.p);
+}
 
 /**
  * The reference for a permit that is on file, where the sample data has one. The data
@@ -49,6 +57,7 @@ export function onFileReference(p: PermitCheck): string | undefined {
     case "bank-lc-lca":
       return `L/C ${consignment.lc.number}, ${consignment.lc.bankName}`;
     case "bsti-led":
+    case "bsti-led-lamp":
       // From the check's own reason: "On file: the exporter's accredited-lab certificate to BDS IEC 62612:2015"
       return "Exporter's accredited-lab certificate to BDS IEC 62612:2015";
     default:

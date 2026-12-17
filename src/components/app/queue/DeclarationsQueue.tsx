@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { useDemo, type DemoState } from "@/lib/demo-store";
 import { allHsConfirmed, blockingPermits, permitName } from "@/lib/declaration";
 import { count, usd } from "@/lib/format";
-import { consignment, queue, queueNotes, type QueueItem, type QueueStatus } from "@/lib/sample-data";
+import { useApiReadyToFile, useLiveBoe } from "@/lib/live-declaration";
+import { consignment, queue, queueNotes, type PermitCheck, type QueueItem, type QueueStatus } from "@/lib/sample-data";
 import { STEPS } from "@/lib/steps";
 import { cx } from "@/lib/cx";
 import { ExplainNote, SampleName, shortDate, withoutSampleMark } from "./text";
@@ -61,10 +62,17 @@ const scrollEdges = {
  * The demo row follows the walk: "Ready to file" once the draft is, otherwise the sample
  * row's own status, or a draft waiting on the agent once the blocking permit is in.
  */
-function demoRow(item: QueueItem, s: Pick<DemoState, "done" | "hsPick" | "permitAction">): QueueItem {
-  const block = blockingPermits(s.permitAction)[0];
+function demoRow(
+  item: QueueItem,
+  s: Pick<DemoState, "done" | "hsPick" | "permitAction">,
+  permits?: readonly PermitCheck[],
+  apiReady?: boolean,
+): QueueItem {
+  const block = blockingPermits(s.permitAction, permits)[0];
   if (block) return { ...item, status: "Needs permit", flag: item.flag ?? `${permitName(block)} missing` };
-  if (s.done["bill-of-entry"] && allHsConfirmed(s.hsPick)) return { ...item, status: "Ready to file", flag: "Checked, ready to key into ASYCUDA World" };
+  if (s.done["bill-of-entry"] && allHsConfirmed(s.hsPick) && apiReady !== false) {
+    return { ...item, status: "Ready to file", flag: "Checked, ready to key into ASYCUDA World" };
+  }
   return { ...item, status: "Draft", flag: allHsConfirmed(s.hsPick) ? "BTRC NOC received" : "HS code for LED bulbs to confirm" };
 }
 
@@ -87,7 +95,11 @@ function FreeDays({ item }: { item: QueueItem }) {
 export function DeclarationsQueue() {
   const router = useRouter();
   const { done, hsPick, permitAction, explain } = useDemo();
-  const rows = queue.map((q) => (q.id === DEMO_ID ? demoRow(q, { done, hsPick, permitAction }) : q));
+  const permits = useLiveBoe()?.permits;
+  const apiReady = useApiReadyToFile();
+  const rows = queue.map((q) =>
+    q.id === DEMO_ID ? demoRow(q, { done, hsPick, permitAction }, permits, apiReady) : q,
+  );
 
   // The demo row reopens the declaration where the visitor left it.
   const started = STEPS.some((s) => done[s.slug]);

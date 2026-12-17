@@ -69,7 +69,7 @@ def test_missing_permits_fail_and_name_the_agency_and_lines():
     assert check.source and check.source.startswith("https://")
     assert "Also confirm: BTRC" in check.detail
     assert check.detail.endswith(
-        "Checked against our 24 permit rules; none found for lines 4 and 5."
+        "Checked against our 24 permit rules; none of those for goods covers lines 4 and 5."
     )
     assert "None found" not in check.detail and check.lines == (1, 2, 3, 6)
 

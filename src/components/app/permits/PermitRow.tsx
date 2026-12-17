@@ -168,24 +168,28 @@ export function PermitRow({ permit, tone, hsPick, explain, onApply, headingRef }
             <dt className="text-ink-2">Apply at</dt>
             <dd className="text-ink">{permit.whereToApply}</dd>
 
-            <dt className="text-ink-2">{permit.sources.length > 1 ? "Sources" : "Source"}</dt>
-            <dd>
-              <ul className="flex flex-wrap gap-x-3 gap-y-1">
-                {permit.sources.map((s) => (
-                  <li key={s}>
-                    <a
-                      href={s}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-ink underline decoration-rule-strong hover:decoration-ink"
-                    >
-                      {sourceLabel(s)}
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </dd>
+            {permit.sources.length > 0 && (
+              <>
+                <dt className="text-ink-2">{permit.sources.length > 1 ? "Sources" : "Source"}</dt>
+                <dd>
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1">
+                    {permit.sources.map((s) => (
+                      <li key={s}>
+                        <a
+                          href={s}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-ink underline decoration-rule-strong hover:decoration-ink"
+                        >
+                          {sourceLabel(s)}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </>
+            )}
           </dl>
 
           {canApply ? (

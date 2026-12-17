@@ -1,5 +1,5 @@
-// Derived declaration state shared by the steps and the rail. Reads only the
-// precomputed sample data (src/lib/sample-data.ts); nothing is recalculated here.
+// Derived declaration state shared by the steps and the rail. Reads the precomputed sample
+// data (src/lib/sample-data.ts), or a list the API gave; nothing is recalculated here.
 
 import {
   dutyTotals,
@@ -117,18 +117,47 @@ export function permitName(p: PermitCheck): string {
   return p.document.startsWith("NOC") ? `${p.agencyShort} import NOC` : `${p.agencyShort} permit`;
 }
 
+/** Sample permit ids that the API's rules name differently, sample id to API id. */
+export const API_PERMIT_ID: Readonly<Record<string, string>> = {
+  "btrc-noc-router": "btrc-noc-radio",
+  "bsti-led": "bsti-led-lamp",
+};
+
+const SAMPLE_PERMIT_ID: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(API_PERMIT_ID).map(([sample, api]) => [api, sample]),
+);
+
+/**
+ * What the agent did about a permit, under either of its ids. A permit marked as received on
+ * the API's list still reads as received if the screens fall back to the sample, and back.
+ */
+export function permitActionFor(
+  permitAction: Record<string, "applied" | undefined>,
+  id: string,
+): "applied" | undefined {
+  const other = API_PERMIT_ID[id] ?? SAMPLE_PERMIT_ID[id];
+  return permitAction[id] ?? (other === undefined ? undefined : permitAction[other]);
+}
+
 /**
  * The single shipment-stalling block: a missing permit the source says is required.
  * Missing permits with confidence "check" are flagged to confirm, not stamped red.
  */
-export function blockingPermits(permitAction: Record<string, "applied" | undefined>): PermitCheck[] {
-  return permits.filter(
-    (p) => p.status === "missing" && p.confidence === "required" && permitAction[p.id] !== "applied",
+export function blockingPermits(
+  permitAction: Record<string, "applied" | undefined>,
+  list: readonly PermitCheck[] = permits,
+): PermitCheck[] {
+  return list.filter(
+    (p) =>
+      p.status === "missing" && p.confidence === "required" && permitActionFor(permitAction, p.id) !== "applied",
   );
 }
 
-export function permitsToCheck(permitAction: Record<string, "applied" | undefined>): PermitCheck[] {
-  return permits.filter(
-    (p) => p.status === "missing" && p.confidence === "check" && permitAction[p.id] !== "applied",
+export function permitsToCheck(
+  permitAction: Record<string, "applied" | undefined>,
+  list: readonly PermitCheck[] = permits,
+): PermitCheck[] {
+  return list.filter(
+    (p) => p.status === "missing" && p.confidence === "check" && permitActionFor(permitAction, p.id) !== "applied",
   );
 }

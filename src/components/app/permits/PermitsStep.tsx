@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { LiveStatus } from "@/components/app/LiveStatus";
 import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
-import { blockingPermits, permitName, permitsToCheck } from "@/lib/declaration";
-import { bswFacts, lineItems, permits, type PermitCheck } from "@/lib/sample-data";
+import { blockingPermits, permitActionFor, permitName, permitsToCheck } from "@/lib/declaration";
+import { useLiveBoe } from "@/lib/live-declaration";
+import { bswFacts, lineItems, permits as samplePermits, type PermitCheck } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { PermitRow } from "./PermitRow";
 import { andList, lineNamesForSentence, longDate, permitTone, sortedPermits, type PermitTone } from "./permit-view";
@@ -14,13 +16,15 @@ import { sourceLabel } from "./source-label";
 
 // Who the checks are against, in data order: "BTRC, BSTI, CCI&E and the L/C-opening bank".
 // The UI spells the document "L/C" throughout, as the invoice prints it.
-const agencies = Array.from(
-  new Set(
-    permits
-      .filter((p) => p.status !== "not required")
-      .map((p) => (p.agencyShort === "Bank" ? "the L/C-opening bank" : p.agencyShort)),
-  ),
-);
+function agenciesOf(permits: readonly PermitCheck[]): string[] {
+  return Array.from(
+    new Set(
+      permits
+        .filter((p) => p.status !== "not required")
+        .map((p) => (p.agencyShort === "Bank" ? "the L/C-opening bank" : p.agencyShort)),
+    ),
+  );
+}
 
 function plural(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
@@ -51,9 +55,11 @@ export function PermitsStep() {
   const headings = useRef(new Map<string, HTMLHeadingElement>());
   const focusAfterApply = useRef<string | null>(null);
 
-  const blocking = blockingPermits(permitAction);
-  const toCheck = permitsToCheck(permitAction);
-  const tones = permits.map((p) => permitTone(p, permitAction[p.id]));
+  const boe = useLiveBoe();
+  const permits = boe?.permits ?? samplePermits;
+  const blocking = blockingPermits(permitAction, permits);
+  const toCheck = permitsToCheck(permitAction, permits);
+  const tones = permits.map((p) => permitTone(p, permitActionFor(permitAction, p.id)));
   const tally = (t: PermitTone) => tones.filter((x) => x === t).length;
   const next = stepBySlug("bill-of-entry");
 
@@ -77,10 +83,10 @@ export function PermitsStep() {
     markApplied(id);
     if (p.status !== "missing") {
       // "No permit found" checks: the agent confirms the absence (the store records it as "applied").
-      setAnnouncement(`Marked as checked: no permit needed for the ${lineNamesForSentence(p)}.`);
+      setAnnouncement(`Marked as checked: no permit found for the ${lineNamesForSentence(p)} in the rules we checked.`);
       return;
     }
-    const stillBlocking = blockingPermits({ ...permitAction, [id]: "applied" }).length > 0;
+    const stillBlocking = blockingPermits({ ...permitAction, [id]: "applied" }, permits).length > 0;
     setAnnouncement(`${permitFor(p)} marked as received.${stillBlocking ? "" : " No permit blocks the Bill of Entry now."}`);
   }
 
@@ -103,8 +109,9 @@ export function PermitsStep() {
         </h1>
         <p className="max-w-[64ch] text-ink-2">
           Bangladesh Single Window (BSW): {plural(permits.length, "check", "checks")} on the {lineItems.length} invoice
-          lines, across {andList(agencies)}. {ledeStatus(blocking, toCheck)}
+          lines, across {andList(agenciesOf(permits))}. {ledeStatus(blocking, toCheck)}
         </p>
+        <LiveStatus />
         <p className="max-w-[64ch] text-sm text-ink-2">
           Since {longDate(bswFacts.mandatoryFrom)}, permits from {bswFacts.organisations} organisations must be submitted
           through BSW for customs clearance. {bswFacts.registration}{" "}
@@ -128,11 +135,11 @@ export function PermitsStep() {
           <p className="text-sm text-ink-2">{summary.join(" · ")}</p>
         </div>
         <ul className="divide-y divide-rule overflow-hidden rounded-card border border-rule">
-          {sortedPermits.map((p) => (
+          {sortedPermits(permits, permitAction).map((p) => (
             <PermitRow
               key={p.id}
               permit={p}
-              tone={permitTone(p, permitAction[p.id])}
+              tone={permitTone(p, permitActionFor(permitAction, p.id))}
               hsPick={hsPick}
               explain={explain}
               onApply={() => apply(p.id)}
