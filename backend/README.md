@@ -17,6 +17,7 @@ uv run ruff check . && uv run ruff format --check .
 | `GET /v1/tariff/{code}` | One tariff line, e.g. `8517.62.30`, with its rates and total tax |
 | `POST /v1/permits/check` | The agency permits a consignment needs, line by line. Send each line's HS code and invoice text; list in `onFile` the rule ids whose document the importer already holds |
 | `GET /v1/permits/rules` | Every permit rule, with its codes and sources, for review |
+| `POST /v1/hs/suggest` | The likeliest HS codes for each invoice line (up to 100 lines), ranked by our own model. Each code comes with its tariff wording, rates, total tax and a plain reason |
 
 Every response has the same shape: `{ "success": bool, "data": ..., "error": string | null }`.
 
@@ -60,6 +61,27 @@ Each rule says how sure we are. `required` means the source says so. `check` mea
 Words are read from the invoice, so they show what the supplier wrote, not what the goods are. "No wifi", "non-wireless" and "w/o bluetooth" do not count. Only English text is matched.
 
 The app will not start if a rule has no source, a code that matches no tariff line, an unknown key or a repeated id. Lines that no rule covers are reported as "none found in the rules we checked": the app never says a permit is not needed.
+
+## HS code suggestions
+
+`POST /v1/hs/suggest` ranks the tariff's 7,446 lines for each invoice line by meaning, using our fine-tuned model. It runs on the CPU, offline, in about 10 ms per short line. `app/hs/data/MODEL.md` says how the model was trained and chosen, what it scores, and its licences.
+
+```json
+{ "lines": [{ "lineNo": 1, "description": "Wireless earbuds bluetooth" }], "limit": 3 }
+```
+
+The search has two steps. It finds the 10 closest 6-digit subheadings, then ranks the 8-digit lines inside them. Each candidate has its rank and score from our model, and its rank in plain keyword search. Each also has the words the invoice shares with the tariff text, the code's wording, its rates and total tax, and a sentence that puts this together. A code whose duty is not a plain percentage has no rates; its `manualReason` says why.
+
+- **Ranking:** keyword search does not change the order. On the rulings' dev split, any weight given to it moved the right code down (`app/hs/suggest.py`).
+- **Scores:** model scores order the codes. They are not probabilities, and the response says so.
+- **Measured:** only the 6-digit step. Our test rulings are American and stop at 6 digits, so the choice between a subheading's own 8-digit lines is untested. For "WIFI ROUTER AX3000", the model puts the Wi-Fi LAN card and access point line (8517.62.50) above the router line (8517.62.30), and both are shown. An agent confirms every code.
+
+```bash
+uv run python -m tools.build_hs_index                    # after changing the model or the tariff wording
+uv run python -m tools.score_hs_rulings --split dev      # needs ml/data/ from `python -m hsmodel.prepare`
+```
+
+The app will not start if the model or its tokenizer is missing, or if the vectors were built from another model, tokenizer, wording file or encoder setting. It also stops if the vectors, the wording and the tariff list different codes.
 
 ## Measuring HS-code search
 

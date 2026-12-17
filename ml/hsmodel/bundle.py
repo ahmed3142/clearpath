@@ -4,6 +4,7 @@
     kaggle datasets create -p build/kaggle/dataset        # first time; private by default
     kaggle datasets version -p build/kaggle/dataset -m "<what changed>"   # later
     kaggle kernels push -p build/kaggle/kernel
+    kaggle kernels push -p build/kaggle/export          # after training: ONNX for the backend
 
 Only the files listed in DATA_FILES are packed, so nothing else in data/ can leak.
 """
@@ -19,9 +20,11 @@ from hsmodel.fetch import ML
 DATA_FILES = ("corpus.jsonl", "train.jsonl", "dev.jsonl", "test.jsonl", "manifest.json")
 DATASET_SLUG = "clearpath-hs-training"
 KERNEL_SLUG = "clearpath-hs-train"
+EXPORT_SLUG = "clearpath-hs-export"
 KAGGLE_USER = re.compile(r"^[a-z0-9][a-z0-9_-]{0,49}$")
 METRICS = Path(__file__).with_name("metrics.py")
 TRAIN_SCRIPT = ML / "kaggle" / "train.py"
+EXPORT_SCRIPT = ML / "kaggle" / "export.py"
 OUT = ML / "build" / "kaggle"
 
 
@@ -29,17 +32,33 @@ def _write_json(path: Path, content: dict) -> None:
     path.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8")
 
 
-def build_bundle(data: Path, out: Path, user: str) -> tuple[Path, Path]:
-    """Folders ready for `kaggle datasets create` and `kaggle kernels push`."""
+def _kernel(folder: Path, script: Path, metadata: dict) -> None:
+    folder.mkdir()
+    shutil.copy2(script, folder / script.name)
+    _write_json(
+        folder / "kernel-metadata.json",
+        {
+            "code_file": script.name,
+            "language": "python",
+            "kernel_type": "script",
+            "is_private": True,
+            "enable_internet": True,
+            "competition_sources": [],
+            **metadata,
+        },
+    )
+
+
+def build_bundle(data: Path, out: Path, user: str) -> tuple[Path, Path, Path]:
+    """Folders for `kaggle datasets create` and for the training and export notebooks."""
     if not KAGGLE_USER.match(user):
         raise SystemExit(f"Not a Kaggle user name: {user!r}")
     missing = [name for name in DATA_FILES if not (data / name).is_file()]
     if missing:
         raise SystemExit(f"Missing from {data}: {', '.join(missing)}. Run hsmodel.prepare first")
     shutil.rmtree(out, ignore_errors=True)
-    dataset, kernel = out / "dataset", out / "kernel"
+    dataset, kernel, export = out / "dataset", out / "kernel", out / "export"
     dataset.mkdir(parents=True)
-    kernel.mkdir()
     for name in DATA_FILES:
         shutil.copy2(data / name, dataset / name)
     shutil.copy2(METRICS, dataset / "hs_metrics.py")  # flat: train.py imports it by this name
@@ -51,24 +70,30 @@ def build_bundle(data: Path, out: Path, user: str) -> tuple[Path, Path]:
             "licenses": [{"name": "apache-2.0"}],
         },
     )
-    shutil.copy2(TRAIN_SCRIPT, kernel / "train.py")
-    _write_json(
-        kernel / "kernel-metadata.json",
+    datasets = [f"{user}/{DATASET_SLUG}"]
+    _kernel(
+        kernel,
+        TRAIN_SCRIPT,
         {
             "id": f"{user}/{KERNEL_SLUG}",
             "title": "ClearPath HS train",
-            "code_file": "train.py",
-            "language": "python",
-            "kernel_type": "script",
-            "is_private": True,
             "enable_gpu": True,
-            "enable_internet": True,
-            "dataset_sources": [f"{user}/{DATASET_SLUG}"],
-            "competition_sources": [],
+            "dataset_sources": datasets,
             "kernel_sources": [],
         },
     )
-    return dataset, kernel
+    _kernel(
+        export,
+        EXPORT_SCRIPT,
+        {
+            "id": f"{user}/{EXPORT_SLUG}",
+            "title": "ClearPath HS export",
+            "enable_gpu": False,
+            "dataset_sources": datasets,
+            "kernel_sources": [f"{user}/{KERNEL_SLUG}"],
+        },
+    )
+    return dataset, kernel, export
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -77,9 +102,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--data", type=Path, default=ML / "data")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args(argv)
-    dataset, kernel = build_bundle(args.data, args.out, args.user)
+    dataset, kernel, export = build_bundle(args.data, args.out, args.user)
     print(f"dataset {args.user}/{DATASET_SLUG}: {dataset}")
     print(f"kernel  {args.user}/{KERNEL_SLUG}: {kernel}")
+    print(f"export  {args.user}/{EXPORT_SLUG}: {export}")
 
 
 if __name__ == "__main__":
