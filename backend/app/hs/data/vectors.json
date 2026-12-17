@@ -1,0 +1,15 @@
+{
+  "builtAt": "2026-12-16T23:49:12+00:00",
+  "codes": 7446,
+  "subheadings": 5612,
+  "dimension": 384,
+  "sha256": {
+    "model": "8759f559fcaaeb7a04c2af3e76afffffe8333856cc047a39165309203ddcb134",
+    "tokenizer": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "wording": "0cc69bdea50bed255e710dd09db64e84adce6251a1730748fc66569a4898a4e7"
+  },
+  "settings": {
+    "queryPrefix": "Represent this sentence for searching relevant passages: ",
+    "maxTokens": 256
+  }
+}
