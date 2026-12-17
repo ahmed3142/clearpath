@@ -18,6 +18,7 @@ def tariff() -> TariffStore:
 
 def test_holds_the_full_tariff(tariff):
     assert len(tariff) > 7_400
+    assert "8517.62.30" in tariff and "9999.99.99" not in tariff
     assert {code[:2] for code in tariff.codes} == {
         f"{n:02d}"
         for n in range(1, 98)

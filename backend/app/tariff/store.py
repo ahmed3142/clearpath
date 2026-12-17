@@ -37,6 +37,9 @@ class TariffStore:
     def __len__(self) -> int:
         return len(self._by_code)
 
+    def __contains__(self, code: object) -> bool:
+        return code in self._by_code
+
     @property
     def codes(self) -> list[str]:
         return list(self._by_code)
