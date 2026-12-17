@@ -18,6 +18,7 @@ uv run ruff check . && uv run ruff format --check .
 | `POST /v1/permits/check` | The agency permits a consignment needs, line by line. Send each line's HS code and invoice text; list in `onFile` the rule ids whose document the importer already holds |
 | `GET /v1/permits/rules` | Every permit rule, with its codes and sources, for review |
 | `POST /v1/hs/suggest` | The likeliest HS codes for each invoice line (up to 100 lines), ranked by our own model. Each code comes with its tariff wording, rates, total tax and a plain reason |
+| `POST /v1/boe/draft` | The Bill of Entry for a consignment, box by box as on NBR's SAD form, with its taxes, its permits and the checks to clear before filing |
 
 Every response has the same shape: `{ "success": bool, "data": ..., "error": string | null }`.
 
@@ -82,6 +83,17 @@ uv run python -m tools.score_hs_rulings --split dev      # needs ml/data/ from `
 ```
 
 The app will not start if the model or its tokenizer is missing, or if the vectors were built from another model, tokenizer, wording file or encoder setting. It also stops if the vectors, the wording and the tariff list different codes.
+
+## Bill of Entry
+
+`POST /v1/boe/draft` takes the consignment as read from its documents: parties, transport, invoice, L/C, exchange rate, the invoice lines with their HS codes, and the permit documents on file. `tests/fixtures/sample_consignment.json` is a full example. It returns:
+
+- **`draft`**: every box of NBR's SAD form, with the form's own labels. Each box says whether a primary source confirms how to fill it; if not, its note says what it rests on.
+- **`checks`**: invoice sum, mass and packages, HS codes in the tariff and confirmed, permits, L/C cover, exchange rate, freight cap, and VAT wording on known lines. Each is `fail`, `confirm`, `warn` or `pass`, with a sentence the agent can act on. The ones that block filing come first.
+- **`permits`**: the permit report, as `POST /v1/permits/check` gives it.
+- **`totalTaxBdt`**, **`provisional`** and **`readyToFile`**: `readyToFile` is true only when no check fails or waits for the agent.
+
+Taxes come from the duty engine and permits from the permit engine, so each number is worked out in one place. A code the agent has not confirmed is taxed but left out of box 33, and the total is marked provisional. A line with no code, a code outside the tariff or a duty that is not a plain percentage gets no tax, and its item says why. The exchange rate is the agent's: until it is marked as the customs rate, and dated no earlier than the invoice, box 23 is unverified and a check asks for it to be replaced. A line whose duty must be worked out by hand also blocks filing, since the total leaves it out. On the sample consignment the six lines total ৳40,95,437, as in the Round 1 mockup.
 
 ## Measuring HS-code search
 

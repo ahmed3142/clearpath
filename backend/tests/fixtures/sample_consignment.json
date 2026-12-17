@@ -1,0 +1,141 @@
+{
+  "reference": "2026 AHC-1187",
+  "officeCode": "301",
+  "declarationType": "IM 4",
+  "cpc": "4000 000",
+  "importer": {
+    "name": "Dhanshiri Digital Ltd. (sample)",
+    "address": "Tejgaon Industrial Area, Dhaka 1208",
+    "bin": "0012345670101"
+  },
+  "exporter": {
+    "name": "Shenzhen Qianhai Brightlink Electronics Co., Ltd. (sample)",
+    "address": "Bao'an District, Shenzhen, Guangdong, China",
+    "country": "CN"
+  },
+  "agent": {
+    "name": "Agrabad Harbour Clearing Agency (sample)",
+    "address": "Agrabad C/A, Chattogram",
+    "ain": "301189731"
+  },
+  "transport": {
+    "mode": "sea",
+    "inlandMode": "road",
+    "vessel": "MV BAY LANTERN (sample) 2611W",
+    "flag": "SG",
+    "portOfEntry": "BDCGP",
+    "blNumber": "BYLN2611SZX0479",
+    "manifest": "2026/3187",
+    "manifestLine": 47,
+    "containers": ["SMPU 418273 3"],
+    "packages": 260,
+    "packageCode": "CT",
+    "packageKind": "cartons",
+    "grossKg": 2199.0
+  },
+  "invoice": {
+    "number": "QHB-2611-0387",
+    "date": "2026-11-12",
+    "incoterm": "CIF",
+    "namedPlace": "Chittagong",
+    "freightUsd": 1640.0,
+    "insuranceUsd": 84.0,
+    "fobTotalUsd": 68960.0,
+    "cifTotalUsd": 70684.0
+  },
+  "lc": {
+    "number": "108826010457",
+    "date": "2026-10-20",
+    "amountUsd": 71000.0,
+    "bankName": "Sample Commercial Bank PLC (fictional)",
+    "branch": "Gulshan, Dhaka"
+  },
+  "exchangeRate": {
+    "usdBdt": 124.75,
+    "asOf": "2026-12-02",
+    "source": "Bangladesh Bank's weighted average",
+    "isCustomsRate": false
+  },
+  "paymentMode": "CASH",
+  "onFile": ["ccie-irc", "bank-lc-lca"],
+  "lines": [
+    {
+      "lineNo": 1,
+      "description": "Wi-Fi 6 dual-band wireless router (AX3000)",
+      "hsCode": "8517.62.30",
+      "hsConfirmed": true,
+      "quantity": 600,
+      "fobUsd": 17100.0,
+      "netKg": 270.0,
+      "grossKg": 468.0,
+      "packages": 60,
+      "marks": "DDL/CTG C/NO. 1-60",
+      "origin": "CN"
+    },
+    {
+      "lineNo": 2,
+      "description": "Bluetooth true-wireless earbuds with charging case",
+      "hsCode": "8518.30.00",
+      "hsConfirmed": true,
+      "quantity": 2000,
+      "fobUsd": 13600.0,
+      "netKg": 100.0,
+      "grossKg": 190.0,
+      "packages": 20,
+      "marks": "DDL/CTG C/NO. 61-80",
+      "origin": "CN"
+    },
+    {
+      "lineNo": 3,
+      "description": "LED bulb 12W E27 A60 6500K",
+      "hsCode": "8539.52.00",
+      "hsConfirmed": true,
+      "quantity": 10000,
+      "fobUsd": 6200.0,
+      "netKg": 600.0,
+      "grossKg": 780.0,
+      "packages": 100,
+      "marks": "DDL/CTG C/NO. 81-180",
+      "origin": "CN"
+    },
+    {
+      "lineNo": 4,
+      "description": "Power bank 10000mAh, lithium-polymer",
+      "hsCode": "8507.80.10",
+      "hsConfirmed": true,
+      "quantity": 1500,
+      "fobUsd": 11850.0,
+      "netKg": 330.0,
+      "grossKg": 435.0,
+      "packages": 30,
+      "marks": "DDL/CTG C/NO. 181-210",
+      "origin": "CN"
+    },
+    {
+      "lineNo": 5,
+      "description": "USB-C PD 20W wall charger",
+      "hsCode": "8504.40.90",
+      "hsConfirmed": true,
+      "quantity": 3000,
+      "fobUsd": 8850.0,
+      "netKg": 135.0,
+      "grossKg": 216.0,
+      "packages": 30,
+      "marks": "DDL/CTG C/NO. 211-240",
+      "origin": "CN"
+    },
+    {
+      "lineNo": 6,
+      "description": "Smartwatch with Bluetooth calling",
+      "hsCode": "8517.62.70",
+      "hsConfirmed": true,
+      "quantity": 800,
+      "fobUsd": 11360.0,
+      "netKg": 40.0,
+      "grossKg": 110.0,
+      "packages": 20,
+      "marks": "DDL/CTG C/NO. 241-260",
+      "origin": "CN"
+    }
+  ]
+}

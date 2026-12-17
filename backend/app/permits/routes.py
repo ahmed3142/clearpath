@@ -8,8 +8,8 @@ from pydantic import Field, StringConstraints, model_validator
 
 from app.contracts import Contract, HsCode
 from app.errors import InputError
-from app.permits.engine import InvoiceLine, PermitCheck, base_id, check_permits
-from app.permits.rules import Rule, get_rules
+from app.permits.engine import InvoiceLine, PermitCheck, PermitReport, base_id, check_permits
+from app.permits.rules import Rule, RuleBook, get_rules
 from app.responses import ApiResponse, ok
 from app.tariff.store import get_tariff
 
@@ -85,6 +85,14 @@ class PermitReportOut(Contract):
     rules_checked: int
     agencies_covered: list[str]
 
+    @classmethod
+    def of(cls, report: PermitReport) -> "PermitReportOut":
+        return cls(
+            checks=[PermitCheckOut.of(item) for item in report.checks],
+            rules_checked=report.rules_checked,
+            agencies_covered=list(report.agencies_covered),
+        )
+
 
 class RuleOut(Contract):
     id: str
@@ -117,6 +125,13 @@ class RuleOut(Contract):
         )
 
 
+def refuse_unknown_ids(on_file: list[str], book: RuleBook) -> None:
+    """A typo in a document id would leave the permit flagged as missing, so refuse it."""
+    unknown = sorted(item for item in set(on_file) if base_id(item) not in book.ids)
+    if unknown:
+        raise InputError(f"No permit rule has the id {', '.join(unknown)}")
+
+
 def dotted(prefix: str) -> str:
     """85176230 -> 8517.62.30, 851762 -> 8517.62, 8517 -> 8517, 85 -> 85."""
     parts = [prefix[:4], prefix[4:6], prefix[6:8]]
@@ -129,21 +144,13 @@ def check(request: PermitRequest) -> ApiResponse[PermitReportOut]:
     for line in request.lines:
         tariff.get(line.hs_code)  # a code that is not in the tariff is refused by name
     book = get_rules()
-    unknown = sorted(item for item in set(request.on_file) if base_id(item) not in book.ids)
-    if unknown:
-        raise InputError(f"No permit rule has the id {', '.join(unknown)}")
+    refuse_unknown_ids(request.on_file, book)
     report = check_permits(
         [InvoiceLine(line.line_no, line.hs_code, line.description) for line in request.lines],
         book,
         on_file=request.on_file,
     )
-    return ok(
-        PermitReportOut(
-            checks=[PermitCheckOut.of(item) for item in report.checks],
-            rules_checked=report.rules_checked,
-            agencies_covered=list(report.agencies_covered),
-        )
-    )
+    return ok(PermitReportOut.of(report))
 
 
 @router.get("/rules")
