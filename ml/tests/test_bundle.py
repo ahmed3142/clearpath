@@ -16,7 +16,7 @@ def data(tmp_path):
 
 
 def test_the_dataset_holds_only_the_prepared_files_and_the_package(data, tmp_path):
-    dataset, _ = build_bundle(data, tmp_path / "bundle", user="someone")
+    dataset, _, _ = build_bundle(data, tmp_path / "bundle", user="someone")
 
     names = {path.name for path in dataset.iterdir()}
     assert names == {*DATA_FILES, "hs_metrics.py", "dataset-metadata.json"}
@@ -26,7 +26,7 @@ def test_the_dataset_holds_only_the_prepared_files_and_the_package(data, tmp_pat
 
 
 def test_the_kernel_is_private_and_runs_on_a_gpu_with_the_dataset(data, tmp_path):
-    _, kernel = build_bundle(data, tmp_path / "bundle", user="someone")
+    _, kernel, _ = build_bundle(data, tmp_path / "bundle", user="someone")
 
     metadata = json.loads((kernel / "kernel-metadata.json").read_text())
     assert metadata["id"] == "someone/clearpath-hs-train"
@@ -35,6 +35,18 @@ def test_the_kernel_is_private_and_runs_on_a_gpu_with_the_dataset(data, tmp_path
     assert metadata["enable_internet"] is True
     assert metadata["dataset_sources"] == ["someone/clearpath-hs-training"]
     assert (kernel / metadata["code_file"]).exists()
+
+
+def test_the_export_notebook_reads_the_training_output_and_needs_no_gpu(data, tmp_path):
+    _, _, export = build_bundle(data, tmp_path / "bundle", user="someone")
+
+    metadata = json.loads((export / "kernel-metadata.json").read_text())
+    assert metadata["id"] == "someone/clearpath-hs-export"
+    assert metadata["is_private"] is True
+    assert metadata["enable_gpu"] is False
+    assert metadata["kernel_sources"] == ["someone/clearpath-hs-train"]
+    assert metadata["dataset_sources"] == ["someone/clearpath-hs-training"]
+    assert (export / metadata["code_file"]).exists()
 
 
 def test_refuses_a_missing_data_file_or_an_odd_user_name(data, tmp_path):
@@ -50,7 +62,7 @@ def test_rebuilding_replaces_the_old_bundle(data, tmp_path):
     build_bundle(data, out, user="someone")
     (out / "dataset" / "stale.txt").write_text("old")
 
-    dataset, _ = build_bundle(data, out, user="someone")
+    dataset, _, _ = build_bundle(data, out, user="someone")
 
     assert not (dataset / "stale.txt").exists()
 

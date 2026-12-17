@@ -35,9 +35,14 @@ kaggle datasets version -p build/kaggle/dataset -m "<what changed>"   # later
 kaggle kernels push -p build/kaggle/kernel         # private notebook with a GPU
 kaggle kernels status <kaggle-user>/clearpath-hs-train
 kaggle kernels output <kaggle-user>/clearpath-hs-train -p build/output
+
+kaggle kernels push -p build/kaggle/export         # CPU notebook; reads the training notebook's output
+kaggle kernels output <kaggle-user>/clearpath-hs-export -p build/export-output
 ```
 
 `kaggle/train.py` runs on Kaggle's GPU. It writes `metrics.json` (base vs tuned model on dev and test, dev after every epoch, settings, versions, timings) and the tuned model.
+
+`kaggle/export.py` turns the tuned model into ONNX for the backend, which then needs neither PyTorch nor a GPU. It writes three versions (full precision; matrix multiplications in int8; every weight in int8) and `export.json`, with each version's closeness to the trained model and its scores. The backend's version is chosen on dev, through the backend itself: see `backend/app/hs/data/MODEL.md`.
 
 ## Results (v1)
 
