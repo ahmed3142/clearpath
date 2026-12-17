@@ -226,6 +226,8 @@ export interface SadItem {
   /** Box 47 "Calculation of taxes". The template prints no rows; these rows are our layout. */
   taxes: SadTaxRow[];
   taxTotal: Money;
+  /** Why the line has no taxes worked out (no code, outside the tariff, duty set by hand). */
+  noTaxReason?: string;
 }
 
 export interface SadDraft {
@@ -239,7 +241,8 @@ export interface SadDraft {
   notes: string[];
 }
 
-export type CheckResult = "pass" | "warn" | "fail";
+/** "confirm": the check waits for the agent (an unconfirmed HS code, a tax worked out by hand). */
+export type CheckResult = "pass" | "warn" | "fail" | "confirm";
 
 export interface ValidationCheck {
   id: string;
@@ -411,6 +414,8 @@ export const consignment = {
       "USD to cents and BDT to whole taka, half up. Each tax is rounded before the next base is built. ASYCUDA's own rounding rules are unverified.",
   },
   packages: { count: 260, kind: "cartons", code: "CT" },
+  /** Shipping marks as the invoice and packing list print them, before the carton numbers. */
+  shippingMarks: "DDL/CTG",
   grossKg: 2199.0,
   netKg: 1475.0,
   volumeCbm: 15.6,
