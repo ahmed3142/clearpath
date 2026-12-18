@@ -42,12 +42,15 @@ Use the team's own Railway account. Check which account is signed in before you 
    - Deploy → Replica Limits: 1 vCPU and 1 GB or more.
    - Deploy → Healthcheck Path: `/health`.
    - Deploy → Enable Serverless: **off**.
-4. In **Variables**, add the two below. Leave `PORT` alone; Railway sets it.
+4. In **Variables**, add the three below. Leave `PORT` alone; Railway sets it.
 
    ```
    CLEARPATH_ALLOWED_ORIGINS=https://clearpath-bd.vercel.app
    CLEARPATH_CLIENT_IP_HEADER=X-Real-IP
+   CLEARPATH_READER=claude
    ```
+
+   For the AI reader, also add the key of the provider you chose: `ANTHROPIC_API_KEY` for Claude, or `OPENAI_API_KEY` with `CLEARPATH_READER=openai`. Type it into the host's page yourself and [seal it](https://docs.railway.com/variables#sealed-variables). Never put it in git, a chat or a screenshot, and set a spending limit at the provider. Without a key, use `CLEARPATH_READER=local`: the offline reader, which is much weaker on scans and photos.
 
 5. Deploy, then Settings → Networking → **Generate Domain**. That address is `https://<your-host>` below.
 
@@ -57,6 +60,11 @@ Use the team's own Railway account. Check which account is signed in before you 
 |---|---|---|
 | `CLEARPATH_ALLOWED_ORIGINS` | `http://localhost:3000` | Sites whose pages may call the API, with commas between them |
 | `CLEARPATH_CLIENT_IP_HEADER` | none | The header that holds the visitor's address |
+| `CLEARPATH_READER` | `auto` | Who reads uploaded invoices: `claude`, `openai`, `local` (on the server, no key needed) or `auto`, which takes the provider whose key is set, Claude first, else `local` |
+| `ANTHROPIC_API_KEY` | none | Claude's key. Secret. No `CLEARPATH_` in front |
+| `OPENAI_API_KEY` | none | OpenAI's key. Secret. No `CLEARPATH_` in front |
+| `CLEARPATH_CLAUDE_MODEL`, `CLEARPATH_OPENAI_MODEL` | `claude-sonnet-5-5`, `gpt-6.2-sol` | The model each reader asks for |
+| `CLEARPATH_READER_TIMEOUT` | `60` | Seconds to wait for the AI reader |
 | `CLEARPATH_REQUESTS_PER_MINUTE` | `120` | For each address, all requests except the next row and `/health` |
 | `CLEARPATH_EXTRACTS_PER_MINUTE` | `10` | For each address, documents read (`POST /v1/extract`) |
 | `CLEARPATH_MAX_UPLOAD_MB` | `12` | Largest `/v1/extract` request, so a 10 MB file fits with its form data |
@@ -70,6 +78,8 @@ Use the team's own Railway account. Check which account is signed in before you 
 | Fly.io | `Fly-Client-IP` | [Documented](https://docs.fly.io/networking/request-headers) as the client's address as their proxy sees it |
 | Render | `CF-Connecting-IP`, unconfirmed | Render's docs don't say. Run the check in step 3 first |
 | Your own single nginx or Caddy | `X-Forwarded-For` | The API reads only the last address in the list, the one your proxy added |
+
+**About the reader.** With an AI reader, the pages of every uploaded invoice are sent to that provider. When it fails, has no key or runs out of time, the offline reader takes over and the answer says so in its `issues`.
 
 People on one Wi-Fi often share an address, and so an allowance. If a full room will use the site on Demo Day, raise `CLEARPATH_REQUESTS_PER_MINUTE` before it.
 
@@ -107,6 +117,11 @@ SITE=https://clearpath-bd.vercel.app
   ```
 - [ ] Visitors are counted apart. While that command runs on your laptop, open `$API/v1/tariff/8517.62.30` on a phone with Wi-Fi off. It should answer. "Too many requests" there means everyone shares one allowance: fix `CLEARPATH_CLIENT_IP_HEADER`.
 - [ ] `$SITE/app/declaration/bill-of-entry/` says "Worked out by the ClearPath API" under the title.
+- [ ] The reader you chose is the one that answers. From `backend/`, this prints its name and any warnings. `local` with a `backup-reader` warning means the key is missing or was refused. With an AI reader it costs one document:
+  ```bash
+  curl -s -F file=@eval/documents/clean-01-router-earbuds.pdf $API/v1/extract \
+    | python3 -c 'import json, sys; d = json.load(sys.stdin)["data"]; print(d["reader"], d["issues"])'
+  ```
 - [ ] It doesn't sleep. Leave it alone for 30 minutes, then `curl -s -o /dev/null -w '%{time_total}\n' $API/health` answers in about a second or less.
 - [ ] The host's memory graph stays well under 1 GB after a full run through the site.
 
