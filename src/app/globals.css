@@ -36,6 +36,16 @@
   --ease-form: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-box-in: box-in 320ms var(--ease-form) both;
+  --animate-reading: reading 1600ms var(--ease-form) infinite alternate;
+
+  @keyframes reading {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(200%);
+    }
+  }
 
   @keyframes box-in {
     from {

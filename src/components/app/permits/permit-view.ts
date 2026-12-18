@@ -2,8 +2,9 @@
 // or the sample's) and the demo store's permitAction; invents nothing (no document numbers
 // the data lacks).
 
-import { classificationFor, lineByNo, permitActionFor, resolveHs } from "@/lib/declaration";
-import { consignment, lineItems, type PermitCheck } from "@/lib/sample-data";
+import { lineName, type CurrentDeclaration } from "@/lib/current-declaration";
+import { permitActionFor, resolveHs } from "@/lib/declaration";
+import { consignment, type PermitCheck } from "@/lib/sample-data";
 import type { PermitAction } from "@/lib/demo-store";
 
 /**
@@ -46,7 +47,7 @@ export function sortedPermits(list: readonly PermitCheck[], permitAction: Record
 }
 
 /**
- * The reference for a permit that is on file, where the sample data has one. The data
+ * The reference for a permit the sample importer has on file, where the sample data has one. The data
  * holds numbers only for the IRC and the L/C; the BTRC enlistment and the BSTI
  * certificate are on file without a number, so they show what is held instead.
  */
@@ -65,14 +66,25 @@ export function onFileReference(p: PermitCheck): string | undefined {
   }
 }
 
-/** "Wi-Fi 6 router", "Bluetooth earbuds and smartwatch": the lines a check covers, for a sentence. */
-export function lineNamesForSentence(p: PermitCheck): string {
+/**
+ * "the Wi-Fi 6 router", "the Bluetooth earbuds and smartwatch": the lines a check covers, for a
+ * sentence. An uploaded invoice can have long names and hundreds of lines, so there only one or
+ * two are named and more are counted: "lines 1, 3 and 4", "all 12 lines".
+ */
+export function goodsOf(declaration: CurrentDeclaration, p: PermitCheck): string {
+  if (declaration.kind === "upload") {
+    // The importer's own documents, before any line has a code.
+    if (p.lines.length === 0) return "this consignment";
+    if (p.lines.length === declaration.lines.length && p.lines.length > 1) return `all ${p.lines.length} lines`;
+    if (p.lines.length > 6) return `${p.lines.length} of the lines`;
+    if (p.lines.length > 2) return `lines ${andList(p.lines.map(String))}`;
+  }
   const names = p.lines.map((n, i) => {
-    const name = lineByNo(n)?.shortName ?? `line ${n}`;
+    const name = lineName(declaration, n);
     // Mid-sentence, a common noun drops its capital ("Smartwatch" → "smartwatch"); "Bluetooth", "LED", "USB-C" keep theirs.
     return i > 0 && /^[A-Z][a-z]/.test(name) && !/^Bluetooth/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
   });
-  return andList(names);
+  return `the ${andList(names)}`;
 }
 
 /** ["a", "b", "c"] → "a, b and c" */
@@ -82,13 +94,17 @@ export function andList(names: string[]): string {
 
 export type TriggerLine = { lineNo: number; name: string; hs?: string };
 
-/** The invoice lines that trigger a check, with each line's HS code once it is confirmed. */
-export function triggerLines(p: PermitCheck, hsPick: Record<string, string>): TriggerLine[] | "all" {
-  if (p.lines.length === lineItems.length) return "all";
+/** The invoice lines that trigger a check, with each line's HS code once it is confirmed. None: the consignment itself. */
+export function triggerLines(
+  declaration: CurrentDeclaration,
+  p: PermitCheck,
+  hsPick: Record<string, string>,
+): TriggerLine[] | "all" {
+  if (p.lines.length === 0 || p.lines.length === declaration.lines.length) return "all";
   return p.lines.map((n) => {
-    const cls = classificationFor(n);
+    const cls = declaration.classifications.find((c) => c.lineNo === n);
     const hs = cls ? resolveHs(cls, hsPick) : undefined;
-    return { lineNo: n, name: lineByNo(n)?.shortName ?? `Line ${n}`, hs: hs?.confirmed ? hs.code : undefined };
+    return { lineNo: n, name: lineName(declaration, n), hs: hs?.confirmed ? hs.code : undefined };
   });
 }
 

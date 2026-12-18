@@ -2,7 +2,9 @@
 // response turned into the types the screens already render (src/lib/sample-data.ts).
 
 import { ApiError, postJson } from "@/lib/api/client";
-import { API_PERMIT_ID, classificationFor, resolveHs, topCandidate } from "@/lib/declaration";
+import { API_PERMIT_ID, classificationFor, lineKey, resolveHs, topCandidate } from "@/lib/declaration";
+import { binDigits, containersOf, hasLc, PACKAGES, type DetailKey } from "@/lib/shipment-details";
+import { num, parseNumber, problemsOf, text, unitCode, type Uploaded } from "@/lib/uploaded";
 import type { PermitAction } from "@/lib/demo-store";
 import {
   consignment,
@@ -43,30 +45,47 @@ export type BoeLineRequest = {
 
 export type BoeRequest = Record<string, unknown> & { lines: BoeLineRequest[]; onFile: string[] };
 
-/** The code a line goes to the API with: the agent's pick, else the top suggestion as unconfirmed. */
-function lineCode(lineNo: number, hsPick: Record<string, string>): { hsCode: string | null; hsConfirmed: boolean } {
+/** lineKey → the top code the API suggested for the line, if any. */
+export type SuggestedCodes = Readonly<Record<string, string | undefined>>;
+
+/**
+ * The code a line goes to the API with: the agent's pick, else the top suggestion as
+ * unconfirmed. The suggestion is the API's when it gave any, else the sample's.
+ */
+function lineCode(
+  lineNo: number,
+  hsPick: Record<string, string>,
+  suggested?: SuggestedCodes,
+): { hsCode: string | null; hsConfirmed: boolean } {
   const cls = classificationFor(lineNo);
-  if (!cls) return { hsCode: null, hsConfirmed: false };
-  const res = resolveHs(cls, hsPick);
-  return res.confirmed ? { hsCode: res.code, hsConfirmed: true } : { hsCode: topCandidate(cls).code, hsConfirmed: false };
+  const hs = resolveHs(cls ?? { lineNo }, hsPick);
+  if (hs.confirmed) return { hsCode: hs.code, hsConfirmed: true };
+  const top = suggested ? suggested[lineKey(lineNo)] : cls && topCandidate(cls).code;
+  return { hsCode: top ?? null, hsConfirmed: false };
 }
 
 /**
- * Documents on file: the importer's own, plus each permit the agent marked as received.
- * Only ids the API knows are sent, since it refuses an unknown one rather than guess.
+ * Documents on file: those the importer is known to hold, plus each permit the agent marked as
+ * received. Only ids the API knows are sent, since it refuses an unknown one rather than guess.
  */
-export function onFileIds(permitAction: Record<string, PermitAction>, knownRuleIds: ReadonlySet<string>): string[] {
+export function onFileIds(
+  permitAction: Record<string, PermitAction>,
+  knownRuleIds: ReadonlySet<string>,
+  held: readonly string[],
+): string[] {
   const received = Object.entries(permitAction)
     .filter(([, action]) => action === "applied")
     .map(([id]) => API_PERMIT_ID[id] ?? id)
     .filter((id) => knownRuleIds.has(id));
-  return Array.from(new Set<string>([...HELD_DOCUMENTS, ...received])).sort();
+  return Array.from(new Set<string>([...held, ...received])).sort();
 }
 
+/** The request for the sample consignment. */
 export function boeRequest(
   hsPick: Record<string, string>,
   permitAction: Record<string, PermitAction>,
   knownRuleIds: ReadonlySet<string>,
+  suggested?: SuggestedCodes,
 ): BoeRequest {
   const c = consignment;
   return {
@@ -116,11 +135,11 @@ export function boeRequest(
       isCustomsRate: c.exchangeRate.isCustomsRate,
     },
     paymentMode: "CASH",
-    onFile: onFileIds(permitAction, knownRuleIds),
+    onFile: onFileIds(permitAction, knownRuleIds, HELD_DOCUMENTS),
     lines: lineItems.map((line) => ({
       lineNo: line.lineNo,
       description: line.rawText,
-      ...lineCode(line.lineNo, hsPick),
+      ...lineCode(line.lineNo, hsPick, suggested),
       quantity: line.quantity,
       unit: line.unit,
       fobUsd: line.lineValueUsd,
@@ -130,6 +149,104 @@ export function boeRequest(
       marks: `${c.shippingMarks} C/NO. ${line.cartonNos}`,
       origin: line.countryOfOrigin,
     })),
+  };
+}
+
+/**
+ * The request for an uploaded invoice: what was read, what the agent corrected, and the
+ * shipment details the agent typed. undefined while anything the API needs is missing. Nothing
+ * is assumed: no document is on file until the agent marks it, and a box nobody filled stays
+ * out, so the API leaves it blank.
+ */
+export function uploadedRequest(
+  u: Uploaded,
+  hsPick: Record<string, string>,
+  permitAction: Record<string, PermitAction>,
+  knownRuleIds: ReadonlySet<string>,
+  suggested?: SuggestedCodes,
+): BoeRequest | undefined {
+  if (problemsOf(u).length > 0) return undefined;
+  const detail = (key: DetailKey) => u.details[key].trim();
+  const optional = (key: DetailKey) => detail(key) || null;
+  const amount = (key: DetailKey) => parseNumber(detail(key)) ?? null;
+  const country = (key: DetailKey) => optional(key)?.toUpperCase() ?? null;
+  const cpc = detail("cpc").replace(/ /g, "");
+  return {
+    reference: detail("agentReference"),
+    officeCode: detail("officeCode"),
+    declarationType: "IM 4",
+    cpc: cpc ? `${cpc.slice(0, 4)} ${cpc.slice(4)}` : null,
+    importer: {
+      name: detail("importerName"),
+      address: detail("importerAddress"),
+      bin: binDigits(detail("importerBin")),
+    },
+    exporter: {
+      name: detail("exporterName"),
+      address: detail("exporterAddress"),
+      country: country("exporterCountry"),
+    },
+    agent: { name: detail("agentName"), address: detail("agentAddress"), ain: detail("agentAin") },
+    transport: {
+      mode: detail("transportMode"),
+      inlandMode: optional("inlandMode"),
+      vessel: detail("vessel"),
+      flag: country("flag"),
+      portOfEntry: detail("portOfEntry"),
+      blNumber: detail("blNumber"),
+      manifest: detail("manifest"),
+      manifestLine: amount("manifestLine"),
+      containers: containersOf(detail("containers")),
+      packages: amount("packages"),
+      packageCode: detail("packageCode"),
+      packageKind: PACKAGES.find((p) => p.value === detail("packageCode"))?.kind,
+      grossKg: amount("grossKg"),
+    },
+    invoice: {
+      number: text(u.header.number),
+      date: text(u.header.date),
+      incoterm: text(u.header.incoterm).toUpperCase(),
+      namedPlace: text(u.header.namedPlace),
+      freightUsd: num(u.header.freightUsd),
+      insuranceUsd: num(u.header.insuranceUsd),
+      fobTotalUsd: num(u.header.fobTotalUsd) ?? null,
+      cifTotalUsd: num(u.header.cifTotalUsd) ?? null,
+    },
+    lc: hasLc(u.details)
+      ? {
+          number: detail("lcNumber"),
+          date: optional("lcDate"),
+          amountUsd: amount("lcAmount"),
+          bankName: detail("lcBank"),
+          branch: detail("lcBranch"),
+        }
+      : null,
+    exchangeRate: {
+      usdBdt: amount("exchangeRate"),
+      asOf: detail("exchangeRateDate"),
+      source: detail("exchangeRateSource"),
+      isCustomsRate: detail("rateIsCustoms") === "yes",
+    },
+    paymentMode: detail("paymentMode"),
+    onFile: onFileIds(permitAction, knownRuleIds, []),
+    lines: u.lines.map(({ lineNo, cells }) => {
+      const pick = resolveHs({ lineNo }, hsPick);
+      return {
+        lineNo,
+        description: text(cells.rawText),
+        hsCode: pick.code ?? suggested?.[lineKey(lineNo)] ?? null,
+        hsConfirmed: pick.confirmed,
+        // problemsOf found each of these present and valid.
+        quantity: Number(cells.quantity.value),
+        unit: unitCode(text(cells.unit)),
+        fobUsd: Number(cells.lineValueUsd.value),
+        netKg: Number(cells.netKg.value),
+        grossKg: Number(cells.grossKg.value),
+        packages: Number(cells.cartons.value),
+        marks: [detail("shippingMarks"), text(cells.cartonNos) && `C/NO. ${text(cells.cartonNos)}`].filter(Boolean).join(" "),
+        origin: text(cells.countryOfOrigin).toUpperCase(),
+      };
+    }),
   };
 }
 
@@ -200,9 +317,12 @@ export type BoeResponse = {
   readyToFile: boolean;
 };
 
+/** hsCode: the code the line was taxed at. Box 33 stays blank until the agent confirms it. */
+export type LiveItem = SadItem & { hsCode: string | null };
+
 /** A Bill of Entry as the screens render it, from the API. */
 export type LiveBoe = {
-  draft: SadDraft;
+  draft: SadDraft & { items: LiveItem[] };
   checks: ValidationCheck[];
   permits: PermitCheck[];
   rulesChecked: number;
@@ -222,14 +342,21 @@ function field(b: BoxOut): SadField {
   };
 }
 
-function item(i: ItemOut): SadItem {
+/** The amount a box holds, "17,527.50" as 17527.5; NaN when it holds none. */
+export function boxNumber(boxes: readonly { box: string; value: string }[], box: string): number {
+  const value = boxes.find((b) => b.box === box)?.value;
+  return value ? Number(value.replace(/,/g, "")) : NaN;
+}
+
+function item(i: ItemOut): LiveItem {
   return {
     itemNo: i.itemNo,
     lineNo: i.lineNo,
+    hsCode: i.hsCode,
     boxes: i.boxes.map(field),
     taxes: i.taxes,
     taxTotal: i.taxTotal ?? 0,
-    ...(i.noTaxReason ? { noTaxReason: i.noTaxReason } : {}),
+    ...(i.taxTotal === null ? { noTaxReason: i.noTaxReason || "The ClearPath API gave no reason" } : {}),
   };
 }
 
@@ -272,7 +399,25 @@ export function toLiveBoe(r: BoeResponse): LiveBoe {
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const allObjects = (v: unknown): boolean => Array.isArray(v) && v.every(isObject);
+const allObjects = (v: unknown): v is Record<string, unknown>[] => Array.isArray(v) && v.every(isObject);
+
+const TAX_TYPES: readonly SadTaxType[] = ["CD", "RD", "SD", "VAT", "AT", "AIT"];
+
+/** Box 47 as the screens read it: no tax at all, or all six taxes, their total and the line's value. */
+function isItem(i: Record<string, unknown>): boolean {
+  const { boxes, taxes } = i;
+  if (!allObjects(boxes) || !allObjects(taxes)) return false;
+  if (i.taxTotal === null) return taxes.length === 0;
+  return (
+    typeof i.taxTotal === "number" &&
+    typeof i.hsCode === "string" &&
+    TAX_TYPES.every((type) => {
+      const t = taxes.find((x) => x.type === type);
+      return t !== undefined && [t.taxBase, t.ratePct, t.amount].every((n) => typeof n === "number");
+    }) &&
+    Number.isFinite(boxNumber(boxes as BoxOut[], "42"))
+  );
+}
 
 /** Enough of the answer's shape to map it; a newer or broken API fails here, not mid-render. */
 export function isBoeResponse(v: unknown): v is BoeResponse {
@@ -280,8 +425,10 @@ export function isBoeResponse(v: unknown): v is BoeResponse {
   const { draft, permits } = v;
   return (
     ["header", "general", "accounting"].every((k) => allObjects(draft[k])) &&
+    Number.isFinite(boxNumber(draft.general as BoxOut[], "23")) &&
     allObjects(draft.items) &&
-    (draft.items as Record<string, unknown>[]).every((i) => allObjects(i.boxes) && allObjects(i.taxes)) &&
+    draft.items.length > 0 &&
+    draft.items.every(isItem) &&
     Array.isArray(draft.notes) &&
     allObjects(v.checks) &&
     allObjects(permits.checks) &&

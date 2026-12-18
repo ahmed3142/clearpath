@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CircleCheck, CircleHelp, CircleX, TriangleAlert, type LucideIcon } from "lucide-react";
 import { cx } from "@/lib/cx";
-import { lineByNo } from "@/lib/declaration";
-import { lineItems } from "@/lib/sample-data";
+import { lineName } from "@/lib/current-declaration";
+import { useDemo } from "@/lib/demo-store";
 import { sourceLabel } from "@/components/app/permits/source-label";
 import { boxAnchor, type CheckKind, type CheckView } from "./boe-model";
 
@@ -18,11 +18,8 @@ export const KIND: Record<CheckKind, { label: string; Icon: LucideIcon; icon: st
   pass: { label: "Pass", Icon: CircleCheck, icon: "text-ink-3", text: "text-ink-3" },
 };
 
-function lineNames(lines: number[]): string {
-  return lines.map((n) => lineByNo(n)?.shortName ?? `line ${n}`).join(", ");
-}
-
 function CheckRow({ c }: { c: CheckView }) {
+  const { declaration } = useDemo();
   const k = KIND[c.kind];
   const anchorLine = c.lines.length > 0 ? c.lines[0] : undefined;
   return (
@@ -48,7 +45,9 @@ function CheckRow({ c }: { c: CheckView }) {
               Box {b}
             </a>
           ))}
-          {c.lines.length > 0 && c.lines.length < lineItems.length ? <span>{lineNames(c.lines)}</span> : null}
+          {c.lines.length > 0 && c.lines.length < declaration.lines.length ? (
+            <span>{c.lines.map((n) => lineName(declaration, n)).join(", ")}</span>
+          ) : null}
           {c.source ? (
             <a
               href={c.source}

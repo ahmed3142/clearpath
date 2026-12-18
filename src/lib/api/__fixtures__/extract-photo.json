@@ -1,0 +1,117 @@
+{
+ "success": true,
+ "data": {
+  "reader": "local",
+  "pages": [
+   {
+    "page": 1,
+    "width": 1456,
+    "height": 2000,
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+   }
+  ],
+  "header": {
+   "number": {
+    "value": "PCD261120-7",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 4,
+     "bbox": {
+      "x": 65.16,
+      "y": 19.37,
+      "w": 9.09,
+      "h": 1.12
+     }
+    }
+   },
+   "date": {
+    "value": "2026-11-20",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 5,
+     "bbox": {
+      "x": 65.16,
+      "y": 21.01,
+      "w": 8.99,
+      "h": 1.19
+     }
+    }
+   },
+   "incoterm": {
+    "value": "FOB",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 6,
+     "bbox": {
+      "x": 65.21,
+      "y": 22.65,
+      "w": 3.15,
+      "h": 1.12
+     }
+    }
+   },
+   "namedPlace": {
+    "value": "Xiamen",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 6,
+     "bbox": {
+      "x": 68.43,
+      "y": 22.69,
+      "w": 5.02,
+      "h": 1.08
+     }
+    }
+   },
+   "currency": {
+    "value": null,
+    "source": null
+   },
+   "fobTotalUsd": {
+    "value": null,
+    "source": null
+   },
+   "freightUsd": {
+    "value": null,
+    "source": null
+   },
+   "insuranceUsd": {
+    "value": null,
+    "source": null
+   },
+   "cifTotalUsd": {
+    "value": null,
+    "source": null
+   }
+  },
+  "lines": [],
+  "issues": [
+   {
+    "code": "missing-field",
+    "severity": "error",
+    "message": "The currency was not read. Check the document.",
+    "lineNo": null,
+    "field": "currency"
+   },
+   {
+    "code": "missing-field",
+    "severity": "error",
+    "message": "The FOB total was not read. Check the document.",
+    "lineNo": null,
+    "field": "fobTotalUsd"
+   },
+   {
+    "code": "no-lines",
+    "severity": "error",
+    "message": "No line items were read from this document.",
+    "lineNo": null,
+    "field": null
+   }
+  ]
+ },
+ "error": null
+}

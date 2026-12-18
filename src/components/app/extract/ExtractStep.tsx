@@ -11,6 +11,7 @@ import { stepBySlug } from "@/lib/steps";
 import { ExplainNote, StepTitle } from "@/components/app/queue/text";
 import { ExtractedLines } from "./ExtractedLines";
 import { InvoiceDocument, invoiceCaption } from "./InvoiceDocument";
+import { UploadedExtract } from "./UploadedExtract";
 
 const step = stepBySlug("extract");
 const classify = stepBySlug("classify");
@@ -48,7 +49,18 @@ function revealRegion(
   }
 }
 
+/** Step 2: the agent's own invoice if there is one, else the sample's four documents. */
 export function ExtractStep() {
+  const { declaration } = useDemo();
+  return declaration.kind === "upload" ? (
+    // Keyed by the invoice, so nothing typed for one is left over for the next.
+    <UploadedExtract key={declaration.key} declaration={declaration} />
+  ) : (
+    <SampleExtract />
+  );
+}
+
+function SampleExtract() {
   const router = useRouter();
   const { markDone, explain } = useDemo();
   const [selected, setSelected] = useState<number>(lineItems[0].lineNo);

@@ -2,16 +2,38 @@
 
 import { useRef } from "react";
 import { RotateCw } from "lucide-react";
+import { useDemo } from "@/lib/demo-store";
 import { useLiveDeclaration } from "@/lib/live-declaration";
+import type { LiveStatus as Status } from "@/lib/live-status";
+
+/** Where the Bill of Entry, its checks and the permits come from. */
+export function LiveStatus() {
+  return (
+    <StatusLine
+      live={useLiveDeclaration()}
+      working="Working it out with the ClearPath API…"
+      done="Worked out by the ClearPath API for the codes and permits you set."
+    />
+  );
+}
 
 /**
- * One line saying where a step's results come from: the ClearPath API, or the sample.
+ * One line saying where a step's results come from: the ClearPath API, or the sample. After a
+ * failure an uploaded invoice has no results, so the line says that instead.
  * Only a failure is announced; each step announces what the agent's own actions changed.
  */
-export function LiveStatus() {
-  const live = useLiveDeclaration();
+export function StatusLine({
+  live,
+  working,
+  done,
+}: {
+  live: { status: Status; error?: string; retry(): void };
+  working: string;
+  done: string;
+}) {
   const line = useRef<HTMLParagraphElement>(null);
-  if (live.status === "sample") return null;
+  const { declaration } = useDemo();
+  if (live.status === "sample" || live.status === "incomplete") return null;
   const failed = live.status === "error";
 
   function tryAgain() {
@@ -26,7 +48,8 @@ export function LiveStatus() {
       <span role="alert">
         {failed ? (
           <>
-            <span className="font-medium text-ink">{live.error}</span> Showing the sample results instead.
+            <span className="font-medium text-ink">{live.error}</span>{" "}
+            {declaration.kind === "sample" ? "Showing the sample results instead." : "Your declaration is kept in this tab."}
           </>
         ) : null}
       </span>
@@ -40,9 +63,9 @@ export function LiveStatus() {
           Try again
         </button>
       ) : live.status === "loading" ? (
-        "Working it out with the ClearPath API…"
+        working
       ) : (
-        "Worked out by the ClearPath API for the codes and permits you set."
+        done
       )}
     </p>
   );

@@ -51,12 +51,18 @@ function timeLimit(caller: AbortSignal | undefined, ms: number) {
 }
 
 /**
- * POST a JSON body and unwrap the API's {success, data, error} envelope. Throws ApiError
+ * Send a request and unwrap the API's {success, data, error} envelope. Throws ApiError
  * with a sentence a user can read: the API's own message, or what went wrong on the way.
  * A request the caller cancels rejects with the browser's own AbortError, never an ApiError.
  */
-export async function postJson<T>(base: string, path: string, body: unknown, signal?: AbortSignal): Promise<T> {
-  const limit = timeLimit(signal, TIMEOUT_MS);
+async function send<T>(
+  base: string,
+  path: string,
+  init: RequestInit,
+  signal?: AbortSignal,
+  timeoutMs: number = TIMEOUT_MS,
+): Promise<T> {
+  const limit = timeLimit(signal, timeoutMs);
   // Why the request stopped, whether in the fetch or while its body was read.
   const stopped = (error: unknown, otherwise: ApiError): never => {
     if (signal?.aborted) throw error;
@@ -65,9 +71,7 @@ export async function postJson<T>(base: string, path: string, body: unknown, sig
   };
   try {
     const response = await fetch(`${base}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      ...init,
       signal: limit.signal,
     }).catch((error: unknown) => stopped(error, new ApiError("Could not reach the ClearPath API.")));
     const status = response.status;
@@ -87,4 +91,26 @@ export async function postJson<T>(base: string, path: string, body: unknown, sig
   } finally {
     limit.clear();
   }
+}
+
+/** POST a JSON body. */
+export function postJson<T>(base: string, path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  const init = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  return send<T>(base, path, init, signal);
+}
+
+/** POST a form, such as a file. The browser sets its Content-Type, with the boundary. */
+export function postForm<T>(
+  base: string,
+  path: string,
+  body: FormData,
+  signal?: AbortSignal,
+  timeoutMs?: number,
+): Promise<T> {
+  return send<T>(base, path, { method: "POST", body }, signal, timeoutMs);
+}
+
+/** GET a path. */
+export function getJson<T>(base: string, path: string, signal?: AbortSignal): Promise<T> {
+  return send<T>(base, path, { method: "GET" }, signal);
 }
