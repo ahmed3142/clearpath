@@ -1,0 +1,462 @@
+{
+ "model": "hs-bge-small-v1",
+ "fiscalYear": "2026-27",
+ "note": "Codes are ranked, not certain: an agent confirms every code before filing. Model scores order the codes; they are not probabilities.",
+ "lines": [
+  {
+   "lineNo": 1,
+   "candidates": [
+    {
+     "rank": 1,
+     "code": "8517.62.50",
+     "description": "Wi-Fi/Wimax LAN card and access point; Firewall (security hardware)",
+     "context": "Telephone sets, including smartphones and other telephones for cellular networks or for other wireless networks; other apparatus for the transmission or reception of voice, images or other data, including apparatus for communication in a wired or wireless network (such as a local or wide area network), other than transmission or reception apparatus of heading 84.43, 85.25, 85.27 or 85.28 > Other apparatus for transmission or reception of voice, images or other data, including apparatus for communication in a wired or wireless network (such as a local or wide area network) > Machines for the reception, conversion and transmission or regeneration of voice, images or other data, including switching and routing apparatus",
+     "shortDescription": "WI-FI WIMAX LAN Card Access point,Security Dev",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 39.75,
+     "manualReason": null,
+     "modelRank": 1,
+     "modelScore": 0.5787,
+     "keywordRank": 5,
+     "matchedWords": [
+      "lan"
+     ],
+     "reason": "Our model ranks it #1 by meaning; the tariff text shares the words lan."
+    },
+    {
+     "rank": 2,
+     "code": "8517.62.30",
+     "description": "Modem; Ethernet interface card; network switch; hub; router",
+     "context": "Telephone sets, including smartphones and other telephones for cellular networks or for other wireless networks; other apparatus for the transmission or reception of voice, images or other data, including apparatus for communication in a wired or wireless network (such as a local or wide area network), other than transmission or reception apparatus of heading 84.43, 85.25, 85.27 or 85.28 > Other apparatus for transmission or reception of voice, images or other data, including apparatus for communication in a wired or wireless network (such as a local or wide area network) > Machines for the reception, conversion and transmission or regeneration of voice, images or other data, including switching and routing apparatus",
+     "shortDescription": "Modem; Ethernet interface card; computer network switch, hub and router",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 0.0,
+      "ait": 2.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 20.25,
+     "manualReason": null,
+     "modelRank": 2,
+     "modelScore": 0.5727,
+     "keywordRank": 4,
+     "matchedWords": [
+      "router"
+     ],
+     "reason": "Our model ranks it #2 by meaning; the tariff text shares the words router."
+    },
+    {
+     "rank": 3,
+     "code": "8517.62.60",
+     "description": "Antena for base station",
+     "context": "Telephone sets, including smartphones and other telephones for cellular networks or for other wireless networks; other apparatus for the transmission or reception of voice, images or other data, including apparatus for communication in a wired or wireless network (such as a local or wide area network), other than transmission or reception apparatus of heading 84.43, 85.25, 85.27 or 85.28 > Other apparatus for transmission or reception of voice, images or other data, including apparatus for communication in a wired or wireless network (such as a local or wide area network) > Machines for the reception, conversion and transmission or regeneration of voice, images or other data, including switching and routing apparatus",
+     "shortDescription": "ANTENA FOR BASE STATION",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 39.75,
+     "manualReason": null,
+     "modelRank": 3,
+     "modelScore": 0.5342,
+     "keywordRank": 16,
+     "matchedWords": [],
+     "reason": "Our model ranks it #3 by meaning; the tariff text shares no words with the invoice, so compare the wording."
+    }
+   ]
+  },
+  {
+   "lineNo": 2,
+   "candidates": [
+    {
+     "rank": 1,
+     "code": "8518.30.00",
+     "description": "Headphones and earphones, whether or not combined with a microphone, and sets consisting of a microphone and one or more loudspeakers",
+     "context": "Microphones and stands therefor; loudspeakers, whether or not mounted in their enclosures; headphones and earphones, whether or not combined with a microphone, and sets consisting of a microphone and one or more loudspeakers; audio-frequency electric amplifiers; electric sound amplifier sets",
+     "shortDescription": "Headphones, Earphones And Combined Microphone/Speaker Sets",
+     "rates": {
+      "cd": 25.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 5.0,
+      "at": 7.5
+     },
+     "ttiPct": 64.25,
+     "manualReason": null,
+     "modelRank": 1,
+     "modelScore": 0.6154,
+     "keywordRank": null,
+     "matchedWords": [],
+     "reason": "Our model ranks it #1 by meaning; the tariff text shares no words with the invoice, so compare the wording."
+    },
+    {
+     "rank": 2,
+     "code": "9021.40.00",
+     "description": "Hearing aids, excluding parts and accessories",
+     "context": "Orthopaedic appliances' including crutches, surgical belts and trusses; splints and other fracture appliances; artificial parts of the body; hearing aids and other appliances which are worn or carried, or implanted in the body, to compensate for a defect or disability",
+     "shortDescription": "Hearing Aids (Excl. Parts And Accessories)",
+     "rates": {
+      "cd": 0.0,
+      "sd": 0.0,
+      "vat": 0.0,
+      "ait": 1.0,
+      "rd": 0.0,
+      "at": 0.0
+     },
+     "ttiPct": 1.0,
+     "manualReason": null,
+     "modelRank": 2,
+     "modelScore": 0.4829,
+     "keywordRank": null,
+     "matchedWords": [],
+     "reason": "Our model ranks it #2 by meaning; the tariff text shares no words with the invoice, so compare the wording."
+    },
+    {
+     "rank": 3,
+     "code": "8541.29.00",
+     "description": "Other",
+     "context": "Semiconductor devices (for example, diodes, transistors, semiconductor based transducers); photosensitive semiconductor devices, including photovoltaic cells whether or not assembled in modules or made up into panels; light-emitting diodes (LED), whether or not assembled with other light-emitting diodes (LED); mounted piezo-electric crystals. (+) > Transistors, other than photosensitive transistors",
+     "shortDescription": "Transistors (Excl. Phototransistors), With A Dissipation Rate >=1w",
+     "rates": {
+      "cd": 5.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 1.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 29.63,
+     "manualReason": null,
+     "modelRank": 3,
+     "modelScore": 0.4333,
+     "keywordRank": null,
+     "matchedWords": [],
+     "reason": "Our model ranks it #3 by meaning; the tariff text shares no words with the invoice, so compare the wording."
+    }
+   ]
+  },
+  {
+   "lineNo": 3,
+   "candidates": [
+    {
+     "rank": 1,
+     "code": "8539.52.00",
+     "description": "Light-emitting diode (LED) lamps",
+     "context": "Electric filament or discharge lamps, including sealed beam lamp units and ultra-violet or infra-red lamps; arc-lamps; light-emitting diode (LED) light sources > Light-emitting diode (LED) light sources",
+     "shortDescription": "Light-emitting diode (LED) light sources :Light-emitting diode (LED) lamps",
+     "rates": {
+      "cd": 25.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 5.0,
+      "at": 7.5
+     },
+     "ttiPct": 64.25,
+     "manualReason": null,
+     "modelRank": 1,
+     "modelScore": 0.794,
+     "keywordRank": 1,
+     "matchedWords": [
+      "led",
+      "light",
+      "lamp"
+     ],
+     "reason": "Our model ranks it #1 by meaning; the tariff text shares the words led, light, lamp."
+    },
+    {
+     "rank": 2,
+     "code": "8539.51.00",
+     "description": "Light-emitting diode (LED) modules",
+     "context": "Electric filament or discharge lamps, including sealed beam lamp units and ultra-violet or infra-red lamps; arc-lamps; light-emitting diode (LED) light sources > Light-emitting diode (LED) light sources",
+     "shortDescription": "Light-emitting diode (LED) light sources :",
+     "rates": {
+      "cd": 25.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 5.0,
+      "at": 7.5
+     },
+     "ttiPct": 64.25,
+     "manualReason": null,
+     "modelRank": 2,
+     "modelScore": 0.679,
+     "keywordRank": 11,
+     "matchedWords": [
+      "led",
+      "light",
+      "lamp"
+     ],
+     "reason": "Our model ranks it #2 by meaning; the tariff text shares the words led, light, lamp."
+    },
+    {
+     "rank": 3,
+     "code": "9405.42.00",
+     "description": "Other, designed for use solely with light-emitting diode (LED) light sources",
+     "context": "Luminaires and lighting fittings including searchlights and spotlights and parts thereof, not elsewhere specified or included; illuminated signs, illuminated name-plates and the like, having a permanently fixed light source, and parts thereof not elsewhere specified or included > Other electric luminaires and lighting fittings",
+     "shortDescription": "Oth.elec.lum. &..Other, designed for use solely light-emitting diode (LED) light sour",
+     "rates": {
+      "cd": 25.0,
+      "sd": 45.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 5.0,
+      "at": 7.5
+     },
+     "ttiPct": 135.91,
+     "manualReason": null,
+     "modelRank": 3,
+     "modelScore": 0.6632,
+     "keywordRank": 10,
+     "matchedWords": [
+      "led",
+      "light",
+      "use"
+     ],
+     "reason": "Our model ranks it #3 by meaning; the tariff text shares the words led, light, use."
+    }
+   ]
+  },
+  {
+   "lineNo": 4,
+   "candidates": [
+    {
+     "rank": 1,
+     "code": "8507.80.10",
+     "description": "Power bank for charging mobile phone",
+     "context": "Electric accumulators, including separators therefor, whether or not rectangular (including square) > Other",
+     "shortDescription": "Electric Accumulators,Seperators(Excl.Lead-Acid,Nickel-Cadmium/Nickel-Iron",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 39.75,
+     "manualReason": null,
+     "modelRank": 1,
+     "modelScore": 0.7051,
+     "keywordRank": null,
+     "matchedWords": [
+      "power",
+      "bank"
+     ],
+     "reason": "Our model ranks it #1 by meaning; the tariff text shares the words power, bank."
+    },
+    {
+     "rank": 2,
+     "code": "8507.80.90",
+     "description": "Other",
+     "context": "Electric accumulators, including separators therefor, whether or not rectangular (including square) > Other",
+     "shortDescription": "Electric Accumulators,Seperators(Excl.Lead-Acid,Nickel-Cadmium/Nickel-Iron",
+     "rates": {
+      "cd": 25.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 5.0,
+      "at": 7.5
+     },
+     "ttiPct": 64.25,
+     "manualReason": null,
+     "modelRank": 2,
+     "modelScore": 0.6055,
+     "keywordRank": null,
+     "matchedWords": [],
+     "reason": "Our model ranks it #2 by meaning; the tariff text shares no words with the invoice, so compare the wording."
+    },
+    {
+     "rank": 3,
+     "code": "8506.50.00",
+     "description": "Lithium",
+     "context": "Primary cells and primary batteries",
+     "shortDescription": "Primary Cells And Primary Batteries Of Lithium",
+     "rates": {
+      "cd": 25.0,
+      "sd": 20.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 5.0,
+      "at": 7.5
+     },
+     "ttiPct": 96.1,
+     "manualReason": null,
+     "modelRank": 3,
+     "modelScore": 0.5941,
+     "keywordRank": null,
+     "matchedWords": [],
+     "reason": "Our model ranks it #3 by meaning; the tariff text shares no words with the invoice, so compare the wording."
+    }
+   ]
+  },
+  {
+   "lineNo": 5,
+   "candidates": [
+    {
+     "rank": 1,
+     "code": "8504.40.10",
+     "description": "Mobile and other battery charger (less than 10 VA)",
+     "context": "Electrical transformers, static converters (for example, rectifiers) and inductors > Static converters",
+     "shortDescription": "Mobile battery charger(less than 6V)",
+     "rates": {
+      "cd": 25.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 5.0,
+      "at": 7.5
+     },
+     "ttiPct": 64.25,
+     "manualReason": null,
+     "modelRank": 1,
+     "modelScore": 0.63,
+     "keywordRank": 8,
+     "matchedWords": [
+      "charger"
+     ],
+     "reason": "Our model ranks it #1 by meaning; the tariff text shares the words charger."
+    },
+    {
+     "rank": 2,
+     "code": "8504.40.50",
+     "description": "Electric Vehicle Charger or Charging station",
+     "context": "Electrical transformers, static converters (for example, rectifiers) and inductors > Static converters",
+     "shortDescription": "Electric Charger or Charging station",
+     "rates": {
+      "cd": 0.0,
+      "sd": 0.0,
+      "vat": 0.0,
+      "ait": 0.0,
+      "rd": 0.0,
+      "at": 0.0
+     },
+     "ttiPct": 0.0,
+     "manualReason": null,
+     "modelRank": 2,
+     "modelScore": 0.604,
+     "keywordRank": 3,
+     "matchedWords": [
+      "charger"
+     ],
+     "reason": "Our model ranks it #2 by meaning; the tariff text shares the words charger."
+    },
+    {
+     "rank": 3,
+     "code": "8507.80.10",
+     "description": "Power bank for charging mobile phone",
+     "context": "Electric accumulators, including separators therefor, whether or not rectangular (including square) > Other",
+     "shortDescription": "Electric Accumulators,Seperators(Excl.Lead-Acid,Nickel-Cadmium/Nickel-Iron",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 39.75,
+     "manualReason": null,
+     "modelRank": 3,
+     "modelScore": 0.5815,
+     "keywordRank": null,
+     "matchedWords": [],
+     "reason": "Our model ranks it #3 by meaning; the tariff text shares no words with the invoice, so compare the wording."
+    }
+   ]
+  },
+  {
+   "lineNo": 6,
+   "candidates": [
+    {
+     "rank": 1,
+     "code": "9102.19.90",
+     "description": "Other",
+     "context": "Wrist-watches, pocket-watches and other watches, including stop- watches, other than those of heading 91.01 > Wrist-watches, electrically operated, whether or not incorporating a stop-watch facility > Other",
+     "shortDescription": "Electronic Operated Wrist-Watches,Nes(Excl.Ckd Condition,Not Use For Blind",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 39.75,
+     "manualReason": null,
+     "modelRank": 1,
+     "modelScore": 0.7325,
+     "keywordRank": null,
+     "matchedWords": [
+      "watch"
+     ],
+     "reason": "Our model ranks it #1 by meaning; the tariff text shares the words watch."
+    },
+    {
+     "rank": 2,
+     "code": "9101.19.90",
+     "description": "Other",
+     "context": "Wrist-watches, pocket-watches and other watches, including stop- watches, with case of precious metal or of metal clad with precious metal > Wrist-watches, electrically operated whether or not incorporating a stop- watch facility > Other",
+     "shortDescription": "Other Wrist Watches (Excl.Ckd Condition & Not For The Use Of Blind)",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 39.75,
+     "manualReason": null,
+     "modelRank": 2,
+     "modelScore": 0.7316,
+     "keywordRank": 22,
+     "matchedWords": [
+      "watch"
+     ],
+     "reason": "Our model ranks it #2 by meaning; the tariff text shares the words watch."
+    },
+    {
+     "rank": 3,
+     "code": "9101.11.90",
+     "description": "Other",
+     "context": "Wrist-watches, pocket-watches and other watches, including stop- watches, with case of precious metal or of metal clad with precious metal > Wrist-watches, electrically operated whether or not incorporating a stop- watch facility > With mechanical display only",
+     "shortDescription": "Wrist Watches, Electrically Operated (Excl.Use For Blind/In Ckd Condition)",
+     "rates": {
+      "cd": 10.0,
+      "sd": 0.0,
+      "vat": 15.0,
+      "ait": 5.0,
+      "rd": 0.0,
+      "at": 7.5
+     },
+     "ttiPct": 39.75,
+     "manualReason": null,
+     "modelRank": 3,
+     "modelScore": 0.7291,
+     "keywordRank": null,
+     "matchedWords": [
+      "watch"
+     ],
+     "reason": "Our model ranks it #3 by meaning; the tariff text shares the words watch."
+    }
+   ]
+  }
+ ]
+}
