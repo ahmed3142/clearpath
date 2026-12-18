@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 
 from app.errors import InputError
-from app.extract import document
+from app.extract import document, ocr
 from app.extract.document import load
 from app.extract.words import Word
 from tests.extract_sample import A4, encoded, invoice, pdf, picture
@@ -128,13 +128,71 @@ def test_large_files_and_pictures_are_refused(monkeypatch):
     with pytest.raises(InputError, match="larger than 1 MB"):
         load(b"%PDF-" + b"0" * 1024**2)
 
-    monkeypatch.setattr(document, "MAX_PIXELS", 2_000_000)
+    # A PNG takes far more memory than a JPEG of the same size, so it may be less large.
+    monkeypatch.setattr(
+        document, "MAX_PIXELS", {"JPEG": 3_000_000, "PNG": 2_000_000, "see-through PNG": 1_000_000}
+    )
     with pytest.raises(InputError, match="larger than 2 megapixels"):
         load(encoded(Image.new("L", (2000, 1001)), "PNG"))
+    with pytest.raises(InputError, match="larger than 1 megapixels"):
+        load(encoded(Image.new("LA", (1000, 1001)), "PNG"))
+    with pytest.raises(InputError, match="larger than 3 megapixels"):
+        load(encoded(Image.new("L", (2000, 1501))))
 
     monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1000)
-    with pytest.raises(InputError, match="larger than 2 megapixels"):
+    with pytest.raises(InputError, match="larger than 3 megapixels"):
         load(encoded(Image.new("L", (100, 100)), "PNG"))
+
+
+def test_a_phone_photo_that_holds_two_pictures_is_read(no_ocr):
+    photo = Image.new("RGB", (600, 800), "white")
+    content = encoded(photo, "MPO", save_all=True, append_images=[photo])
+    assert load(content).pages[0].height == 800
+
+
+def test_a_see_through_picture_is_shrunk_before_it_is_put_on_white(no_ocr, monkeypatch):
+    sizes = []
+    real = Image.alpha_composite
+    monkeypatch.setattr(Image, "alpha_composite", lambda a, b: sizes.append(b.size) or real(a, b))
+    load(encoded(Image.new("RGBA", (5000, 4000), (0, 0, 0, 0)), "PNG"))
+    assert sizes == [(3500, 2800)]
+
+
+def test_a_square_page_gets_no_more_pixels_than_paper_would(no_ocr):
+    load(pdf([[]], size=(600, 600)))
+    load(pdf([[]]))
+    square, paper = (width * height for width, height in no_ocr)
+    assert square < 1.2 * paper
+
+
+def test_pages_are_read_one_after_the_other(monkeypatch):
+    """Ten large page pictures at once took over 1 GB."""
+    steps = []
+    real = document.pdfium.PdfPage.render
+    monkeypatch.setattr(
+        document.pdfium.PdfPage, "render", lambda *a, **k: steps.append("draw") or real(*a, **k)
+    )
+    monkeypatch.setattr(document, "read_words", lambda _: steps.append("read") or [])
+    load(pdf([[], []]))
+    assert steps == ["draw", "read"] * 2
+
+
+@pytest.mark.parametrize("size", [(3, 3), (20_000, 1), (1, 20_000), (300, 12)])
+def test_a_picture_with_no_room_for_words_is_refused(size):
+    with pytest.raises(InputError, match="too small or too narrow to read"):
+        load(encoded(Image.new("L", size, "white"), "PNG"))
+
+
+@pytest.mark.parametrize("size", [(40, 40), (3500, 41), (41, 3500)])
+def test_the_smallest_pictures_we_take_do_not_crash(size, monkeypatch):
+    monkeypatch.setattr(document, "read_words", lambda image: ocr.clean(image) and [])
+    assert load(encoded(Image.new("L", size, "white"), "PNG")).pages[0].words == ()
+
+
+def test_a_page_of_thousands_of_loose_letters_is_refused(monkeypatch):
+    monkeypatch.setattr(document, "MAX_WORDS_PER_PAGE", 10)
+    with pytest.raises(InputError, match="too much text"):
+        load(invoice())
 
 
 def test_a_page_packed_with_text_is_refused(monkeypatch):
