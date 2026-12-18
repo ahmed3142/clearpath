@@ -9,9 +9,10 @@ from pydantic.alias_generators import to_camel
 
 from app.contracts import Contract, JsonDecimal
 from app.extract.checks import Issue, Severity, check
-from app.extract.document import Document, Page, load
+from app.extract.document import Document, Page
 from app.extract.locate import Place, locate
 from app.extract.schema import DocumentReader, ReaderError, ReadResult, Usage
+from app.extract.worker import open_document
 
 logger = logging.getLogger(__name__)
 
@@ -106,12 +107,18 @@ def extract(
     reader: DocumentReader,
     backup: DocumentReader | None = None,
 ) -> Extraction:
-    """Reads and checks one document.
+    """Opens, reads and checks one document."""
+    return read_document(open_document(content, filename), reader, backup)
+
+
+def read_document(
+    document: Document, reader: DocumentReader, backup: DocumentReader | None = None
+) -> Extraction:
+    """Reads and checks a document that is already open.
 
     With a backup, a reader that fails is replaced by it, and an issue says so. Without one,
     its ReaderError is raised, so that a comparison of readers counts the failure.
     """
-    document = load(content, filename)
     notices: list[Issue] = []
     try:
         result = reader.read(document)

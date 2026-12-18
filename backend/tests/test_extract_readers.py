@@ -208,12 +208,12 @@ def test_a_failure_is_reported_at_once_and_not_retried(build, reply, failure, st
     [
         "not json",
         json.dumps({"header": HEADER}),
-        json.dumps({"header": {**HEADER, "fobTotalUsd": "about 20,000"}, "lines": []}),
-        json.dumps({"header": {**HEADER, "date": "12/11/2026"}, "lines": []}),
+        json.dumps({"header": {**HEADER, "fobTotalUsd": None}, "lines": []}),
+        json.dumps({"header": HEADER, "lines": "none"}),
     ],
 )
 def test_an_answer_in_the_wrong_shape_is_refused(build, reply, answer):
-    with pytest.raises(AnswerError, match=r"did not fit the form|in the wrong form"):
+    with pytest.raises(AnswerError, match="did not fit the form"):
         build(Provider(reply(answer))).read(DOCUMENT)
 
 
@@ -264,3 +264,40 @@ def test_line_numbers_that_are_not_numbers_are_counted():
     lines = [{**LINE, "lineNo": text} for text in ("", "A", "7.")]
     read = parse_answer(json.dumps({"header": HEADER, "lines": lines}))
     assert [line.line_no for line in read.lines] == [1, 2, 7]
+
+
+def test_a_line_number_of_any_length_is_counted_instead():
+    lines = [{**LINE, "lineNo": "9" * 5000}]
+    assert parse_answer(json.dumps({"header": HEADER, "lines": lines})).lines[0].line_no == 1
+
+
+@pytest.mark.parametrize(
+    ("field", "text"),
+    [
+        ("netKg", "N/A"),
+        ("cartons", "25,5"),
+        ("quantity", "500 PCS"),
+        ("lineValueUsd", "-120.00"),
+        ("quantity", "12345678901234567890"),
+    ],
+)
+def test_one_odd_cell_is_left_blank_and_the_rest_is_kept(field, text):
+    lines = [LINE, {**LINE, "lineNo": "2", field: text}]
+    read = parse_answer(json.dumps({"header": HEADER, "lines": lines}))
+
+    name = next(name for name, f in type(read.lines[0]).model_fields.items() if f.alias == field)
+    assert getattr(read.lines[1], name) is None
+    assert read.lines[1].unit_price_usd == Decimal("18.50")
+    assert read.lines[0].quantity == 500
+    assert [(odd.line_no, odd.field) for odd in read.unread] == [(2, name)]
+
+
+def test_an_odd_date_or_total_is_left_blank_too():
+    header = {**HEADER, "date": "12/11/2026", "fobTotalUsd": "about 20,000"}
+    read = parse_answer(json.dumps({"header": header, "lines": [LINE]}))
+    assert (read.header.date, read.header.fob_total_usd) == (None, None)
+    assert read.header.number == "NST-2026-0417"
+    assert [(odd.line_no, odd.field) for odd in read.unread] == [
+        (None, "date"),
+        (None, "fob_total_usd"),
+    ]

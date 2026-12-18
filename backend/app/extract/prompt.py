@@ -17,8 +17,9 @@ from app.extract.schema import (
     RawInvoice,
     RawLine,
     Strict,
+    Unread,
 )
-from app.extract.values import date, number
+from app.extract.values import date, line_number, number
 
 INSTRUCTIONS = """\
 You copy the fields of a commercial invoice into a fixed form for a customs declaration.
@@ -119,36 +120,37 @@ def text_of(page: Page) -> str:
 
 
 def parse_answer(answer: str) -> RawInvoice:
-    """The model's JSON as an invoice, or an AnswerError when it broke the form."""
+    """The model's JSON as an invoice, or an AnswerError when it broke the form.
+
+    One value that is not the number or date it should be is left blank and listed as unread.
+    """
     try:
         form = InvoiceAnswer.model_validate_json(answer)
-        header = RawHeader(**_values(form.header))
-        lines = []
-        for position, line in enumerate(form.lines, start=1):
-            values = _values(line)
-            printed_no = values.pop("line_no")
-            lines.append(RawLine(line_no=_line_no(printed_no, position), **values))
-        return RawInvoice(header=header, lines=tuple(lines))
     except ValidationError as error:
         # Its text would quote the document, so only the fact is passed on.
         raise AnswerError("The AI reader's answer did not fit the form.") from error
+    values, odd = _values(form.header)
+    header = RawHeader(**values)
+    unread = [Unread(field=field) for field in odd]
+    lines = []
+    for position, line in enumerate(form.lines, start=1):
+        values, odd = _values(line)
+        line_no = line_number((values.pop("line_no") or "").strip(".# "), position)
+        lines.append(RawLine(line_no=line_no, **values))
+        unread += [Unread(line_no=line_no, field=field) for field in odd]
+    return RawInvoice(header=header, lines=tuple(lines), unread=tuple(unread))
 
 
-def _line_no(printed: str | None, position: int) -> int:
-    digits = (printed or "").strip(".# ")
-    return int(digits) if digits.isascii() and digits.isdigit() else position
-
-
-def _values(form: Contract) -> dict[str, Any]:
-    return {field: _value(field, text.strip()) for field, text in form.model_dump().items()}
+def _values(form: Contract) -> tuple[dict[str, Any], list[str]]:
+    """The form's values, and the fields that hold something they should not."""
+    texts = {field: text.strip() for field, text in form.model_dump().items()}
+    values = {field: _value(field, text) if text else None for field, text in texts.items()}
+    return values, [field for field, text in texts.items() if text and values[field] is None]
 
 
 def _value(field: str, text: str) -> Any:
-    if not text:
-        return None
-    if field in NUMBERS or field == "date":
-        value = number(text) if field in NUMBERS else date(text)
-        if value is None:
-            raise AnswerError("The AI reader's answer had a number or date in the wrong form.")
-        return value
+    if field in NUMBERS:
+        return number(text)
+    if field == "date":
+        return date(text)
     return text.upper() if field in ("incoterm", "currency", "country_of_origin") else text
