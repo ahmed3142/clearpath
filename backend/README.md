@@ -59,6 +59,8 @@ words_mean = "wireless (Wi-Fi)"     # shown to the agent when the words are miss
 
 Each rule says how sure we are. `required` means the source says so. `check` means the agent must confirm: the source is unsure, or the tariff lines are our own reading of the goods it names. When a line's code matches but the words are missing, the line is also listed as `check`, with the reason.
 
+A condition with `only_with_words = true` covers the reverse case. It lists broad codes, such as a whole chapter, and fires only when the invoice uses the words. So a "WIFI ROUTER" filed under a code the BTRC rule does not name is still listed as `check`, and a wrong code cannot hide the permit. It needs `words` and `confidence = "check"`.
+
 Words are read from the invoice, so they show what the supplier wrote, not what the goods are. "No wifi", "non-wireless" and "w/o bluetooth" do not count. Only English text is matched.
 
 The app will not start if a rule has no source, a code that matches no tariff line, an unknown key or a repeated id. Lines that no rule covers are reported as "none found in the rules we checked": the app never says a permit is not needed.

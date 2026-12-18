@@ -23,6 +23,14 @@ hs = ["8517.62.30", "8517.62.50"]
 words = ["wifi", "wi fi", "wireless", "wlan", "wimax", "dual band", "access point"]
 words_mean = "wireless (Wi-Fi)"
 
+[[rules.when]]
+# The same goods under another code: a wrong code must not hide the permit.
+hs = ["84", "85", "90", "91", "94", "95"]
+words = ["wifi", "wi fi", "wlan", "wimax", "wireless router", "wireless access point"]
+words_mean = "wireless (Wi-Fi)"
+only_with_words = true
+confidence = "check"
+
 [[rules]]
 id = "btrc-noc-bluetooth"
 document = "NOC to import radio communication apparatus"
@@ -44,6 +52,13 @@ hs = ["8517.62.70"]  # smart watches
 hs = ["8518.30.00"]  # headphones and earphones: only the wireless ones
 words = ["bluetooth", "bt", "tws", "wireless"]
 words_mean = "wireless (Bluetooth)"
+
+[[rules.when]]
+hs = ["84", "85", "90", "91", "94", "95"]
+words = ["bluetooth", "bt", "tws", "smart watch", "smartwatch"]
+words_mean = "wireless (Bluetooth)"
+only_with_words = true
+confidence = "check"
 
 [[rules]]
 id = "btrc-enlistment"
@@ -69,4 +84,18 @@ confidence = "check"  # only if Bluetooth products need the NOC, which is not co
 hs = ["8518.30.00"]
 words = ["bluetooth", "bt", "tws", "wireless"]
 words_mean = "wireless (Bluetooth)"
+confidence = "check"
+
+[[rules.when]]
+hs = ["84", "85", "90", "91", "94", "95"]
+words = ["wifi", "wi fi", "wlan", "wimax", "wireless router", "wireless access point"]
+words_mean = "wireless (Wi-Fi)"
+only_with_words = true
+confidence = "check"
+
+[[rules.when]]
+hs = ["84", "85", "90", "91", "94", "95"]
+words = ["bluetooth", "bt", "tws", "smart watch", "smartwatch"]
+words_mean = "wireless (Bluetooth)"
+only_with_words = true
 confidence = "check"
