@@ -1,19 +1,69 @@
 """POST /v1/extract: an invoice PDF or photo in, its fields with their places on the page out."""
 
+import asyncio
+from collections.abc import AsyncIterator, Callable
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
+from functools import partial
 from typing import Annotated
 
 from fastapi import APIRouter, File, UploadFile
 
 from app.config import Settings, get_settings
+from app.errors import InputError
 from app.extract.claude import ClaudeReader
 from app.extract.document import MAX_BYTES
 from app.extract.local import LocalReader
 from app.extract.openai_reader import OpenAIReader
 from app.extract.schema import DocumentReader
-from app.extract.service import ExtractOut, extract
+from app.extract.service import ExtractOut, read_document
+from app.extract.worker import open_document
 from app.responses import ApiResponse, ok
 
 router = APIRouter(prefix="/v1", tags=["extract"])
+
+# How long an upload waits for its turn before it is told to try again.
+WAIT_SECONDS = 20.0
+# Documents in memory at once. Opening one takes the most memory, so that is one at a time; the
+# rest wait for an AI reader to answer.
+MAX_DOCUMENTS = 4
+
+
+class BusyError(InputError):
+    """Too many uploads at once."""
+
+    status_code = 503
+
+
+class Gates:
+    """Who may go on. The waiting is done without a thread, and the work in threads of its own,
+    so that uploads never take the threads the other endpoints run in."""
+
+    def __init__(self) -> None:
+        self.documents = asyncio.Semaphore(MAX_DOCUMENTS)
+        self.opening = asyncio.Semaphore(1)
+        self._threads = ThreadPoolExecutor(MAX_DOCUMENTS, thread_name_prefix="extract")
+
+    async def run[**P, T](self, work: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(self._threads, partial(work, *args, **kwargs))
+
+
+_gates = Gates()
+
+
+@asynccontextmanager
+async def _turn(gate: asyncio.Semaphore) -> AsyncIterator[None]:
+    try:
+        await asyncio.wait_for(gate.acquire(), WAIT_SECONDS)
+    except TimeoutError as error:
+        raise BusyError(
+            "The document reader is busy with other uploads. Please try again in a minute."
+        ) from error
+    try:
+        yield
+    finally:
+        gate.release()
 
 
 def choose_reader(settings: Settings) -> DocumentReader:
@@ -32,11 +82,14 @@ def choose_reader(settings: Settings) -> DocumentReader:
     return LocalReader()
 
 
-# A plain function, so FastAPI runs its slow work in a thread and not on the event loop.
 @router.post("/extract")
-def extract_invoice(
+async def extract_invoice(
     file: Annotated[UploadFile, File(description="One commercial invoice: PDF, PNG or JPEG")],
 ) -> ApiResponse[ExtractOut]:
-    content = file.file.read(MAX_BYTES + 1)  # enough to tell that it is too large
-    reader = choose_reader(get_settings())
-    return ok(extract(content, file.filename or "", reader, backup=LocalReader()))
+    gates, filename = _gates, file.filename or ""
+    async with _turn(gates.documents):
+        async with _turn(gates.opening):
+            content = await file.read(MAX_BYTES + 1)  # enough to tell that it is too large
+            document = await gates.run(open_document, content, filename)
+        reader = choose_reader(get_settings())
+        return ok(await gates.run(read_document, document, reader, backup=LocalReader()))
