@@ -1,0 +1,72 @@
+{
+  "kind": "clean",
+  "file": "clean-03-wrong-total.pdf",
+  "header": {
+    "number": "CGW2611-093",
+    "date": "2026-11-18",
+    "incoterm": "CIF",
+    "namedPlace": "Chattogram",
+    "currency": "USD",
+    "fobTotalUsd": 42355,
+    "freightUsd": 1180,
+    "insuranceUsd": 215,
+    "cifTotalUsd": 43750
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "Smartwatch 1.8 inch AMOLED, Bluetooth calling, heart rate and SpO2 sensor, IP67, silicone strap",
+      "quantity": 850,
+      "unit": "PCS",
+      "unitPriceUsd": 21.4,
+      "lineValueUsd": 18190,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 2,
+      "rawText": "Power bank 10000 mAh, 22.5W, with USB-C cable and LED level display",
+      "quantity": 1500,
+      "unit": "PCS",
+      "unitPriceUsd": 8.95,
+      "lineValueUsd": 13425,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 3,
+      "rawText": "School backpack, 20 L, padded laptop sleeve",
+      "quantity": 640,
+      "unit": "PCS",
+      "unitPriceUsd": 11.25,
+      "lineValueUsd": 7200,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 4,
+      "rawText": "Compact umbrella, manual, 8 ribs, assorted colours",
+      "quantity": 1200,
+      "unit": "PCS",
+      "unitPriceUsd": 3.1,
+      "lineValueUsd": 3720,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    }
+  ],
+  "expectedIssues": [
+    "fob-sum"
+  ]
+}

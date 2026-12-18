@@ -1,0 +1,70 @@
+{
+  "kind": "clean",
+  "file": "clean-01-router-earbuds.pdf",
+  "header": {
+    "number": "LQE-26-01187",
+    "date": "2026-11-05",
+    "incoterm": "CIF",
+    "namedPlace": "Chattogram",
+    "currency": "USD",
+    "fobTotalUsd": 44425,
+    "freightUsd": 1860,
+    "insuranceUsd": 231.5,
+    "cifTotalUsd": 46516.5
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "Wi-Fi 6 router AX1800 dual band, 4 antennas, gigabit ports",
+      "quantity": 1200,
+      "unit": "PCS",
+      "unitPriceUsd": 14.85,
+      "lineValueUsd": 17820,
+      "countryOfOrigin": "CN",
+      "netKg": 540,
+      "grossKg": 648,
+      "cartons": 60,
+      "cartonNos": "1-60"
+    },
+    {
+      "lineNo": 2,
+      "rawText": "Bluetooth 5.3 earbuds with charging case, black",
+      "quantity": 2400,
+      "unit": "PCS",
+      "unitPriceUsd": 6.2,
+      "lineValueUsd": 14880,
+      "countryOfOrigin": "CN",
+      "netKg": 144,
+      "grossKg": 192.5,
+      "cartons": 24,
+      "cartonNos": "61-84"
+    },
+    {
+      "lineNo": 3,
+      "rawText": "USB-C wall charger 20W PD, UK plug",
+      "quantity": 3000,
+      "unit": "PCS",
+      "unitPriceUsd": 3.45,
+      "lineValueUsd": 10350,
+      "countryOfOrigin": "CN",
+      "netKg": 210,
+      "grossKg": 262.5,
+      "cartons": 30,
+      "cartonNos": "85-114"
+    },
+    {
+      "lineNo": 4,
+      "rawText": "Desk cable organiser, silicone, 5 slots",
+      "quantity": 500,
+      "unit": "SET",
+      "unitPriceUsd": 2.75,
+      "lineValueUsd": 1375,
+      "countryOfOrigin": "CN",
+      "netKg": 45,
+      "grossKg": 52.8,
+      "cartons": 5,
+      "cartonNos": "115-119"
+    }
+  ],
+  "expectedIssues": []
+}

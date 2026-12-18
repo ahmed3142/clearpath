@@ -1,0 +1,72 @@
+{
+  "kind": "photo",
+  "file": "photo-02-wrong-total.jpg",
+  "header": {
+    "number": "0938/KBN/XI/2026",
+    "date": "2026-11-03",
+    "incoterm": "CFR",
+    "namedPlace": "Chattogram",
+    "currency": "USD",
+    "fobTotalUsd": 19960,
+    "freightUsd": 820,
+    "insuranceUsd": null,
+    "cifTotalUsd": null
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "Notebook A5, ruled, 160 pages",
+      "quantity": 3600,
+      "unit": "PCS",
+      "unitPriceUsd": 2.15,
+      "lineValueUsd": 7740,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": 72,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 2,
+      "rawText": "Pencil HB with eraser tip",
+      "quantity": 480,
+      "unit": "DOZ",
+      "unitPriceUsd": 7.5,
+      "lineValueUsd": 3600,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": 8,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 3,
+      "rawText": "Jigsaw puzzle, 500 pieces",
+      "quantity": 1250,
+      "unit": "SET",
+      "unitPriceUsd": 4.08,
+      "lineValueUsd": 5100,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": 50,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 4,
+      "rawText": "Gift wrap roll, 24 per carton",
+      "quantity": 200,
+      "unit": "CTN",
+      "unitPriceUsd": 16.25,
+      "lineValueUsd": 3250,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": 200,
+      "cartonNos": null
+    }
+  ],
+  "expectedIssues": [
+    "fob-sum"
+  ]
+}

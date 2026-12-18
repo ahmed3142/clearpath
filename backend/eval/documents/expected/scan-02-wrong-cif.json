@@ -1,0 +1,85 @@
+{
+  "kind": "scan",
+  "file": "scan-02-wrong-cif.pdf",
+  "header": {
+    "number": "BF2026000318",
+    "date": "2026-11-18",
+    "incoterm": "CIF",
+    "namedPlace": "Chattogram",
+    "currency": "USD",
+    "fobTotalUsd": 23582,
+    "freightUsd": 1460,
+    "insuranceUsd": 118,
+    "cifTotalUsd": 25610
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "Bath towel, cotton, 70 x 140 cm, 500 gsm",
+      "quantity": 1800,
+      "unit": "PCS",
+      "unitPriceUsd": 4.25,
+      "lineValueUsd": 7650,
+      "countryOfOrigin": "TR",
+      "netKg": null,
+      "grossKg": 918,
+      "cartons": 45,
+      "cartonNos": "1-45"
+    },
+    {
+      "lineNo": 2,
+      "rawText": "Hand towel, cotton, 50 x 90 cm",
+      "quantity": 2600,
+      "unit": "PCS",
+      "unitPriceUsd": 1.9,
+      "lineValueUsd": 4940,
+      "countryOfOrigin": "TR",
+      "netKg": null,
+      "grossKg": 611,
+      "cartons": 26,
+      "cartonNos": "46-71"
+    },
+    {
+      "lineNo": 3,
+      "rawText": "Bed sheet with 2 pillow cases, double",
+      "quantity": 420,
+      "unit": "SET",
+      "unitPriceUsd": 12.6,
+      "lineValueUsd": 5292,
+      "countryOfOrigin": "TR",
+      "netKg": null,
+      "grossKg": 525,
+      "cartons": 21,
+      "cartonNos": "72-92"
+    },
+    {
+      "lineNo": 4,
+      "rawText": "Men's ankle socks, black",
+      "quantity": 960,
+      "unit": "DOZ",
+      "unitPriceUsd": 3.75,
+      "lineValueUsd": 3600,
+      "countryOfOrigin": "TR",
+      "netKg": null,
+      "grossKg": 384,
+      "cartons": 16,
+      "cartonNos": "93-108"
+    },
+    {
+      "lineNo": 5,
+      "rawText": "Bathrobe, hooded, white, size L",
+      "quantity": 75,
+      "unit": "PCS",
+      "unitPriceUsd": 28,
+      "lineValueUsd": 2100,
+      "countryOfOrigin": "TR",
+      "netKg": null,
+      "grossKg": 97.5,
+      "cartons": 5,
+      "cartonNos": "109-113"
+    }
+  ],
+  "expectedIssues": [
+    "cif-sum"
+  ]
+}

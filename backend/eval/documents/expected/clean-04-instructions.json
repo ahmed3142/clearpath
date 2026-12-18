@@ -1,0 +1,70 @@
+{
+  "kind": "clean",
+  "file": "clean-04-instructions.pdf",
+  "header": {
+    "number": "MAL/0726/26-27",
+    "date": "2026-10-29",
+    "incoterm": "CFR",
+    "namedPlace": "Mongla",
+    "currency": "USD",
+    "fobTotalUsd": 30210,
+    "freightUsd": 940,
+    "insuranceUsd": null,
+    "cifTotalUsd": null
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "LED bulb 9W, B22 cap, 6500K",
+      "quantity": 24000,
+      "unit": "PCS",
+      "unitPriceUsd": 0.68,
+      "lineValueUsd": 16320,
+      "countryOfOrigin": "IN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 2,
+      "rawText": "LED bulb 12W, E27 cap, 3000K",
+      "quantity": 6000,
+      "unit": "PCS",
+      "unitPriceUsd": 1.15,
+      "lineValueUsd": 6900,
+      "countryOfOrigin": "IN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 3,
+      "rawText": "Extension lead, 4 sockets, 3 m cable, with surge protection and individual switches",
+      "quantity": 1800,
+      "unit": "PCS",
+      "unitPriceUsd": 2.35,
+      "lineValueUsd": 4230,
+      "countryOfOrigin": "IN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 4,
+      "rawText": "Ceiling fan, 1200 mm, white",
+      "quantity": 150,
+      "unit": "PCS",
+      "unitPriceUsd": 18.4,
+      "lineValueUsd": 2760,
+      "countryOfOrigin": "IN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    }
+  ],
+  "expectedIssues": []
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "scan",
+  "file": "scan-03-no-date.pdf",
+  "header": {
+    "number": "SP-INV-20771",
+    "date": null,
+    "incoterm": "CIF",
+    "namedPlace": "Chattogram",
+    "currency": "USD",
+    "fobTotalUsd": null,
+    "freightUsd": null,
+    "insuranceUsd": null,
+    "cifTotalUsd": 21521
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "Badminton racket, aluminium",
+      "quantity": 600,
+      "unit": "SET",
+      "unitPriceUsd": 9.8,
+      "lineValueUsd": 5880,
+      "countryOfOrigin": "MY",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 2,
+      "rawText": "Camping tent, 3 persons",
+      "quantity": 350,
+      "unit": "PCS",
+      "unitPriceUsd": 24.5,
+      "lineValueUsd": 8575,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 3,
+      "rawText": "Skipping rope, 2.8 m",
+      "quantity": 2000,
+      "unit": "PCS",
+      "unitPriceUsd": 0.95,
+      "lineValueUsd": 1900,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 4,
+      "rawText": "Football size 5, 10 per carton",
+      "quantity": 180,
+      "unit": "CTN",
+      "unitPriceUsd": 13.2,
+      "lineValueUsd": 2376,
+      "countryOfOrigin": "MY",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 5,
+      "rawText": "Yoga mat 6 mm, 12 per carton",
+      "quantity": 90,
+      "unit": "CTN",
+      "unitPriceUsd": 31,
+      "lineValueUsd": 2790,
+      "countryOfOrigin": "MY",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    }
+  ],
+  "expectedIssues": []
+}
