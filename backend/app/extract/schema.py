@@ -51,9 +51,17 @@ class RawLine(Strict):
     carton_nos: str | None = None
 
 
+class Unread(Strict):
+    """A field the reader did fill in, but not with a number or date: it is left blank."""
+
+    line_no: int | None = None  # None for a header field
+    field: str
+
+
 class RawInvoice(Strict):
     header: RawHeader
     lines: tuple[RawLine, ...] = ()
+    unread: tuple[Unread, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

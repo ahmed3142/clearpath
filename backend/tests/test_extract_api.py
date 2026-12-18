@@ -11,9 +11,9 @@ from PIL import Image
 from pydantic import SecretStr
 
 from app.config import Settings, get_settings
-from app.extract import document, routes
+from app.extract import routes
 from app.extract.claude import ClaudeReader
-from app.extract.document import load
+from app.extract.document import MAX_BYTES, load
 from app.extract.local import LocalReader
 from app.extract.openai_reader import OpenAIReader
 from app.extract.schema import RawHeader, RawInvoice, ReaderError, ReadResult, Usage
@@ -88,10 +88,8 @@ def test_a_file_that_is_not_an_invoice_document_is_refused():
     assert client.post("/v1/extract").status_code == 422
 
 
-def test_an_upload_over_the_limit_is_refused(monkeypatch):
-    monkeypatch.setattr(document, "MAX_BYTES", 1000)
-    monkeypatch.setattr(routes, "MAX_BYTES", 1000)
-    assert "larger than" in post(invoice()).json()["error"]
+def test_an_upload_over_the_limit_is_refused():
+    assert "larger than 10 MB" in post(b"%PDF-" + bytes(MAX_BYTES)).json()["error"]
 
 
 class Fails:

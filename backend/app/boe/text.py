@@ -1,7 +1,7 @@
 """Numbers and names as the Bill of Entry and its checks write them."""
 
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Context, Decimal
 
 # Countries ClearPath's importers most often buy from, and Bangladesh. Others show their code.
 COUNTRIES = {
@@ -34,7 +34,10 @@ def country(code: str) -> str:
 def amount(value: Decimal | int, decimals: int = 2) -> str:
     """Western grouping, as keyed into ASYCUDA World: 2208422 -> "2,208,422.00"."""
     step = Decimal(1).scaleb(-decimals)
-    return f"{Decimal(value).quantize(step, ROUND_HALF_UP):,}"
+    value = Decimal(value)
+    # Python's usual 28 digits are not enough for every product of two numbers on an invoice.
+    exact = Context(prec=max(28, value.adjusted() + decimals + 2))
+    return f"{value.quantize(step, ROUND_HALF_UP, exact):,}"
 
 
 def lakh(taka: int) -> str:

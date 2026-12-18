@@ -105,15 +105,17 @@ def invoice(lines=LINES, sums=TOTALS, info=INFO, extra: tuple[Text, ...] = ()) -
     return pdf([[*info, *marks, *totals(sums, end + 10), *extra]])
 
 
-def pdf(pages: list[list[Text]], turned: bool = False) -> bytes:
+def pdf(
+    pages: list[list[Text]], turned: bool = False, drawing: bytes = b"", size: tuple = A4
+) -> bytes:
     """A minimal PDF with Helvetica text. "Turned" is how many programs store a wide page: an
     upright sheet, its text drawn sideways, and a note to viewers to turn it by 90 degrees."""
-    size, rotate = A4, 90 if turned else 0
+    rotate = 90 if turned else 0
     objects = ["", "", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
     kids = []
     for marks in pages:
         drawn = "".join(f"BT /F1 9 Tf {_place(*mark, turned)} Tj ET\n" for mark in marks)
-        stream = zlib.compress(drawn.encode("latin-1")).decode("latin-1")
+        stream = zlib.compress(drawing + drawn.encode("latin-1")).decode("latin-1")
         objects.append(
             f"<< /Length {len(stream)} /Filter /FlateDecode >>\nstream\n{stream}\nendstream"
         )

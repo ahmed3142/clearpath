@@ -9,7 +9,7 @@ Nothing wider: a unit price printed with too few decimals is flagged too, and th
 """
 
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Container, Iterator
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal
@@ -39,7 +39,7 @@ LABELS = {
     "country_of_origin": "country of origin",
     "net_kg": "net weight",
     "gross_kg": "gross weight",
-    "cartons": "cartons",
+    "cartons": "carton count",
     "carton_nos": "carton numbers",
 }
 # Without these the tax or the Bill of Entry cannot be worked out.
@@ -56,6 +56,13 @@ NEEDED_IN_LINE = {
     "unit": "warning",
     "unit_price_usd": "warning",
     "line_value_usd": "error",
+}
+# Terms whose price includes the freight, and for the last two the insurance.
+PAID_BY_SELLER = {
+    "CFR": ("freight_usd",),
+    "CPT": ("freight_usd",),
+    "CIF": ("freight_usd", "insurance_usd"),
+    "CIP": ("freight_usd", "insurance_usd"),
 }
 # Not on every invoice. But when some lines have one, a line without it was likely misread.
 SHARED_BY_LINES = ("country_of_origin", "net_kg", "gross_kg", "cartons", "carton_nos")
@@ -76,8 +83,11 @@ def check(invoice: RawInvoice, places: Places) -> list[Issue]:
     """Every problem found, errors first, otherwise in the order of the document."""
     issues = [
         *_currency(invoice.header),
+        *_unread(invoice),
         *_missing(invoice),
         *_not_on_page(invoice, places),
+        *_wrong_column(invoice, places),
+        *_weights(invoice.lines),
         *_line_sums(invoice.lines),
         *_fob_sum(invoice),
         *_cif_sum(invoice.header),
@@ -96,44 +106,91 @@ def _currency(header: RawHeader) -> Iterator[Issue]:
         )
 
 
+def _unread(invoice: RawInvoice) -> Iterator[Issue]:
+    for odd in invoice.unread:
+        needed = NEEDED_IN_HEADER if odd.line_no is None else NEEDED_IN_LINE
+        kind = "a clear date" if odd.field == "date" else "a plain number"
+        message = (
+            f"{_the(odd.field, odd.line_no)} was read as something that is not {kind}, so it was "
+            "left blank. Fill it in from the document."
+        )
+        severity = needed.get(odd.field, "warning")
+        yield Issue("missing-field", severity, message, odd.line_no, odd.field)
+
+
 def _missing(invoice: RawInvoice) -> Iterator[Issue]:
     header = invoice.header
+    said = {(odd.line_no, odd.field) for odd in invoice.unread}
     for field, severity in NEEDED_IN_HEADER.items():
-        if getattr(header, field) is None:
+        if getattr(header, field) is None and (None, field) not in said:
             yield _missing_issue(field, severity)
-    # A CIF total can only be checked when what was added to FOB is printed too.
-    if header.cif_total_usd is not None:
-        for field in ("freight_usd", "insurance_usd"):
-            if getattr(header, field) is None:
-                yield _missing_issue(field, "warning", " The CIF total could not be checked.")
+    yield from _missing_costs(header, said)
     if not invoice.lines:
         yield Issue("no-lines", "error", "No line items were read from this document.")
     shared = [f for f in SHARED_BY_LINES if any(getattr(line, f) for line in invoice.lines)]
     needed = NEEDED_IN_LINE | dict.fromkeys(shared, "warning")
     for line in invoice.lines:
         for field, severity in needed.items():
-            if getattr(line, field) is None:
+            if getattr(line, field) is None and (line.line_no, field) not in said:
                 yield _missing_issue(field, severity, line=line)
+
+
+def _missing_costs(header: RawHeader, said: Container[tuple[None, str]]) -> Iterator[Issue]:
+    """Freight and insurance, where the invoice's total or its term says there are some."""
+    included = PAID_BY_SELLER.get(header.incoterm or "", ())
+    for field in ("freight_usd", "insurance_usd"):
+        if getattr(header, field) is not None or (None, field) in said:
+            continue
+        # A CIF total can only be checked when what was added to FOB is printed too.
+        if header.cif_total_usd is not None:
+            yield _missing_issue(field, "warning", " The CIF total could not be checked.")
+        elif field in included:
+            yield _missing_issue(field, "warning", f" A {header.incoterm} price includes it.")
 
 
 def _missing_issue(
     field: str, severity: Severity, more: str = "", line: RawLine | None = None
 ) -> Issue:
-    where = f"Line {line.line_no}: the" if line else "The"
-    message = f"{where} {LABELS[field]} was not read. Check the document.{more}"
-    return Issue("missing-field", severity, message, line.line_no if line else None, field)
+    line_no = line.line_no if line else None
+    message = f"{_the(field, line_no)} was not read. Check the document.{more}"
+    return Issue("missing-field", severity, message, line_no, field)
+
+
+def _the(field: str, line_no: int | None) -> str:
+    """ "The invoice date", or "Line 2: the quantity"."""
+    return f"The {LABELS[field]}" if line_no is None else f"Line {line_no}: the {LABELS[field]}"
 
 
 def _not_on_page(invoice: RawInvoice, places: Places) -> Iterator[Issue]:
     parts = [(invoice.header, places.header, None)]
     parts += [(line, p, line.line_no) for line, p in zip(invoice.lines, places.lines, strict=True)]
     for part, found, line_no in parts:
-        for field, label in LABELS.items():
+        for field in LABELS:
             if getattr(part, field, None) is None or field in found:
                 continue
-            where = f"Line {line_no}: the" if line_no is not None else "The"
-            message = f"{where} {label} was read but not found on the page. Check it by eye."
+            message = f"{_the(field, line_no)} was read but not found on the page. Check it by eye."
             yield Issue("value-not-on-page", "warning", message, line_no, field)
+
+
+def _wrong_column(invoice: RawInvoice, places: Places) -> Iterator[Issue]:
+    for line, found in zip(invoice.lines, places.lines, strict=True):
+        for field, place in found.items():
+            if not place.own:
+                message = (
+                    f"{_the(field, line.line_no)} was found on this line, but only where another "
+                    "value belongs. Check it by eye."
+                )
+                yield Issue("wrong-column", "warning", message, line.line_no, field)
+
+
+def _weights(lines: tuple[RawLine, ...]) -> Iterator[Issue]:
+    for line in lines:
+        if line.net_kg is not None and line.gross_kg is not None and line.net_kg > line.gross_kg:
+            message = (
+                f"Line {line.line_no}: the net weight {line.net_kg:f} kg is more than the gross "
+                f"weight {line.gross_kg:f} kg. Check they are not swapped."
+            )
+            yield Issue("net-over-gross", "warning", message, line.line_no, "net_kg")
 
 
 def _line_sums(lines: tuple[RawLine, ...]) -> Iterator[Issue]:

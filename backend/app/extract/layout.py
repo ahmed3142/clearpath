@@ -1,6 +1,7 @@
 """Finds rows, cells and the line-item table from word positions. Plain rules, no AI."""
 
 import re
+from bisect import bisect, insort
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
@@ -82,12 +83,18 @@ def rows_of(words: Iterable[Word]) -> list[Row]:
     page a little, as it does on a photo.
     """
     rows: list[Row] = []
+    ends: list[tuple[float, int]] = []  # how far down each row's last word is, in order
     for word in sorted(words, key=lambda word: word.x):
-        nearest = min(rows, key=lambda row: abs(row[-1].centre - word.centre), default=None)
-        if nearest is not None and _level(nearest[-1], word):
-            nearest.append(word)
+        at = bisect(ends, (word.centre, 0))
+        nearby = range(max(at - 1, 0), min(at + 1, len(ends)))
+        nearest = min(nearby, key=lambda i: abs(ends[i][0] - word.centre), default=None)
+        if nearest is not None and _level(rows[ends[nearest][1]][-1], word):
+            _, row = ends.pop(nearest)
+            rows[row].append(word)
         else:
+            row = len(rows)
             rows.append([word])
+        insort(ends, (word.centre, row))
     return sorted(rows, key=lambda row: around(row).centre)
 
 

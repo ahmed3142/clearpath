@@ -11,6 +11,11 @@ def test_amounts_use_western_grouping_with_fixed_decimals():
     assert amount(Decimal("0.005")) == "0.01"
 
 
+def test_an_amount_of_any_length_is_written_out():
+    assert amount(Decimal("12345678901234567890") * Decimal(10) ** 12).startswith("12,345,678,901,")
+    assert amount(Decimal("1" * 40 + ".005")).endswith(",111.01")
+
+
 def test_taka_uses_lakh_grouping():
     assert lakh(364390) == "৳3,64,390"
     assert lakh(4095437) == "৳40,95,437"

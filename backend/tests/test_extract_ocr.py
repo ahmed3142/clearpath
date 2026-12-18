@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 
 from app.extract import ocr
 from app.extract.document import load
-from app.extract.ocr import OcrError, clean, parse_tsv, read_words, straighten
+from app.extract.ocr import OcrError, _runs, clean, parse_tsv, read_words, straighten
 from app.extract.words import Word
 from tests.extract_sample import encoded, invoice, picture
 
@@ -89,3 +89,11 @@ def test_tesseract_reads_a_photo_of_an_invoice():
 
     words = {word.text for word in page.words}
     assert {"ROUTER", "9,250.00", "20,940.00", "22,152.82"} <= words
+
+
+@pytest.mark.parametrize("length", [1, 2, 5, 110])
+def test_only_runs_that_are_long_enough_are_kept(length):
+    row = [True] * (length - 1) + [False] + [True] * length + [False] + [True] * (length + 3)
+    ink = np.array([row])
+    kept = [False] * length + [True] * length + [False] + [True] * (length + 3)
+    assert _runs(ink, length).tolist() == [kept]

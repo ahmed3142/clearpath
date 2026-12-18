@@ -2,6 +2,7 @@
 
 import io
 import subprocess
+from collections.abc import Iterator
 
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
@@ -9,7 +10,7 @@ from PIL import Image, ImageFilter, ImageOps
 from app.errors import InputError
 from app.extract.words import Word
 
-TIMEOUT_SECONDS = 40
+TIMEOUT_SECONDS = 25
 # 11: find every word wherever it stands. The other modes expect paragraphs, and on a table they
 # mix up cells whose lines are not level. layout.py puts the rows together instead.
 COMMAND = ("tesseract", "stdin", "stdout", "-l", "eng", "--oem", "1", "--psm", "11", "tsv")
@@ -28,6 +29,7 @@ RULE_LENGTH = 110
 RULE_THICKNESS = 12
 # A pixel darker than this part of the paper around it counts as ink.
 INK = 0.8
+WHITE = 255
 # The paper's shade is measured on a page this many times smaller.
 PAPER_STEP = 8
 
@@ -108,11 +110,12 @@ def clean(image: Image.Image) -> Image.Image:
     """
     grey = ImageOps.grayscale(image)
     small = grey.reduce(PAPER_STEP).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.BoxBlur(2))
-    paper = np.asarray(small.resize(grey.size, Image.Resampling.BILINEAR), dtype=np.float32)
-    level = np.asarray(grey, dtype=np.float32) / np.maximum(paper, 1)
-    ink = level < INK
-    level[_thin_lines(ink) | _thin_lines(ink.T).T] = 1
-    return Image.fromarray((level.clip(0, 1) * 255).astype(np.uint8))
+    paper = np.asarray(small.resize(grey.size, Image.Resampling.BILINEAR))
+    level = np.asarray(grey, dtype=np.uint16) * WHITE // np.maximum(paper, 1)
+    level = np.minimum(level, WHITE).astype(np.uint8)
+    ink = level < INK * WHITE
+    level[_thin_lines(ink) | _thin_lines(ink.T).T] = WHITE
+    return Image.fromarray(level)
 
 
 def _thin_lines(ink: np.ndarray) -> np.ndarray:
@@ -126,12 +129,23 @@ def _thin_lines(ink: np.ndarray) -> np.ndarray:
 
 
 def _runs(ink: np.ndarray, length: int) -> np.ndarray:
-    """Pixels that are part of at least `length` ink pixels in a row."""
-    if ink.shape[1] < length:
-        return np.zeros_like(ink)
-    total = np.cumsum(np.pad(ink, ((0, 0), (1, 0))), axis=1, dtype=np.int32)
-    starts = total[:, length:] - total[:, :-length] == length
-    edges = np.zeros((ink.shape[0], ink.shape[1] + 1), dtype=np.int32)
-    edges[:, : starts.shape[1]] += starts
-    edges[:, length:] -= starts
-    return np.cumsum(edges, axis=1)[:, :-1] > 0
+    """Pixels that are part of at least `length` ink pixels in a row.
+
+    In doubling steps on plain yes/no arrays, which take an eighth of the memory of counting.
+    """
+    runs = ink.copy()
+    for step in _steps(length):  # first only the pixels where such a run starts
+        runs[:, :-step] &= runs[:, step:]
+        runs[:, -step:] = False
+    for step in _steps(length):  # then all of the run
+        runs[:, step:] |= runs[:, :-step]
+    return runs
+
+
+def _steps(length: int) -> Iterator[int]:
+    """1, 2, 4 and so on, which together reach from a run's first pixel to its last."""
+    reach = 1
+    while reach < length:
+        step = min(reach, length - reach)
+        yield step
+        reach += step
