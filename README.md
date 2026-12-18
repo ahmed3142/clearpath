@@ -4,7 +4,7 @@ An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and
 
 [Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](https://www.youtube.com/watch?v=Nkv7dcJVKDE) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk)
 
-> **Build phase, 11 to 20 Dec 2026.** The backend in [`backend/`](backend/README.md) works out HS codes, taxes, permits and the Bill of Entry. When the site is connected to it, the Bill of Entry and permits screens use it; the other screens still show the Round 1 sample. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
+> **Build phase, 11 to 20 Dec 2026.** The backend in [`backend/`](backend/README.md) reads an invoice, suggests HS codes, works out the taxes and permits, and drafts the Bill of Entry. When the site is built with the API's address, every step uses it, for the sample consignment or an invoice you upload. Until the backend is online and the live site is rebuilt with its address, the live site shows the Round 1 sample. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
 >
 > **Joining the build?** Start with [Set up the whole project](#set-up-the-whole-project), then [What's left, and how to do it](#whats-left-and-how-to-do-it).
 
@@ -25,9 +25,9 @@ Sources are listed under [Data sources](#data-sources).
 
 Six steps on one consignment:
 
-1. **Upload.** Drop in the commercial invoice and packing list, plus the bill of lading and L/C.
+1. **Upload.** Drop in the commercial invoice (PDF, PNG or JPEG). The packing list, bill of lading and L/C are not read yet; you type in the details they carry.
 2. **Extract.** Line items (description, quantity, unit price, value, country of origin) go into a table. Click a row to see its source text on the document.
-3. **Classify.** Each line gets the top 3 HS codes from the NBR tariff, each with a confidence score and a one-line reason. Low-confidence lines are flagged. The agent confirms every code.
+3. **Classify.** Each line gets the top 3 HS codes from the NBR tariff, each with its official wording, a one-line reason and the tax it would carry. You can also type a code. The agent confirms every code.
 4. **Duty.** CD, RD, SD, VAT, AT and AIT per line and in total (SAD Box 47 order), worked out from the assessable value, plus the landed cost.
 5. **BSW permits.** Which Single Window permits the goods need, which agency issues them, and why each one was flagged.
 6. **Bill of Entry.** A draft laid out in SAD boxes, with a validation checklist, ready to key into ASYCUDA World. Print it, or copy the box values as plain text.
@@ -38,14 +38,18 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 
 ### Built so far in the build phase
 
-- **Duty engine and API** (`backend/`, from 13 Dec 2026). Works out CD, RD, SD, VAT, AT and AIT for each line. It reproduces every figure the Round 1 mockup published, to the taka. The screens are not connected to it yet.
+- **Duty engine and API** (`backend/`, from 13 Dec 2026). Works out CD, RD, SD, VAT, AT and AIT for each line. It reproduces every figure the Round 1 mockup published, to the taka. The Duty step shows its figures when the site is connected to the API.
 - **Full tariff** (`backend/app/tariff/`). All 7,446 lines of the FY2026-27 Operative Tariff, fetched from Bangladesh Customs on 13 Dec 2026. The duty API needs only an HS code.
 - **Lines it refuses to calculate.** 33 lines are marked for manual duty, nearly all because they are taxed in taka, not as a percentage: BDT 4000 per tonne of sugar, BDT 25 per ml of vape liquid. The Operative Tariff shows these as bare numbers that can look like percentages, so we read them from NBR's First Schedule.
 - **Minimum customs values.** The API warns on 394 lines where customs may tax a value other than the invoice price, mostly from NBR's minimum value order (SRO 189-Ain/2026/44). It does not work out the minimum yet.
 - **Permit checker** (`backend/app/permits/`, from 16 Dec 2026). Flags the Single Window and agency documents a consignment needs, from 24 rules covering 12 agencies and the importer's bank. Each rule cites the official text it follows and the date we checked it. A rule marked "check" asks the agent to confirm, for example where the source is unsure or the tariff lines are our own reading. Lines no rule covers get "none found in the rules we checked", never "not needed". The BSW permits step shows its checks when the site is connected to the API (below).
-- **HS code model** (`backend/app/hs/`, from 17 Dec 2026). Our fine-tuned model ranks the tariff's lines for an invoice line, offline on the CPU (`POST /v1/hs/suggest`). Its scores put the codes in order; they are not probabilities. The Classify step does not use it yet.
+- **HS code model** (`backend/app/hs/`, from 17 Dec 2026). Our fine-tuned model ranks the tariff's lines for an invoice line, offline on the CPU (`POST /v1/hs/suggest`). Its scores put the codes in order; they are not probabilities, and the screens never show them. The Classify step shows its top 3 when the site is connected to the API.
 - **Bill of Entry builder** (`backend/app/boe/`, from 17 Dec 2026). Fills the boxes of NBR's SAD form, works out each line's taxes with the duty engine, and runs 9 checks before filing (`POST /v1/boe/draft`).
-- **Website connected to the API** (from 17 Dec 2026). When the site is built with `NEXT_PUBLIC_API_URL`, the Bill of Entry and BSW permits steps, the draft rail and the queue row are worked out by the API for the sample consignment, with the HS codes and permits you set. If the API cannot be reached, the screens say so and show the sample results.
+- **Reading invoices** (`backend/app/extract/`, from 19 Dec 2026). `POST /v1/extract` reads one invoice (PDF, PNG or JPEG; up to 10 MB and 10 pages) with Claude or OpenAI when the server has a key, and otherwise with an offline reader on the server. Every value carries its place on the page. Line sums and FOB + freight + insurance = CIF are checked; a mismatch is flagged, never corrected. Document text is treated as data, never as instructions. If the AI reader fails, the offline reader answers and the screen says so.
+- **Website connected to the API** (from 17 Dec 2026; Upload, Extract, Classify and Duty from 19 Dec). When the site is built with `NEXT_PUBLIC_API_URL`, every step is worked out by the API: you upload your own invoice or use the sample, correct what was read, and add the shipment details an invoice does not carry. Classify offers the top 3 codes or one you type, checked against the tariff, and no line starts confirmed. Duty, BSW permits, the Bill of Entry, the draft rail and the queue row follow your choices. If the API cannot be reached, the screens say so and show the sample results.
+- **Choosing Claude or OpenAI** (`backend/eval/documents/`, `backend/tools/compare_readers.py`). Ten made-up test invoices (4 clean PDFs, 3 simulated scans, 3 simulated photos) with hand-checked answers, and a tool that runs both readers on them. No paid run has been made yet, so neither is chosen.
+- **Limits.** 120 requests a minute per address, 10 of them uploads; bodies up to 512 KB, uploads up to 12 MB. PDFs are opened in a separate process with time and memory limits.
+- **One laptop, offline.** `docker-compose.yml` runs the API and the website together. [`docs/deploy.md`](docs/deploy.md) explains how to put both online.
 - **Checked against official sources.** Each check has its own limits:
   - Our total tax incidence (%) matches the Bangladesh Customs duty calculator on 300 of 300 random codes ([report](backend/reports/duty-verification.json)). This checks the six rates taken together, not each one.
   - Our customs duty column matches NBR's First Schedule on 7,426 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
@@ -53,11 +57,11 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 
 ### Not built yet
 
-- There is no OCR, LLM or database in this repo yet. The Upload, Extract, Classify and Duty steps still show the sample results. Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM. We are building those parts until 20 Dec 2026.
-- The upload step does not read your files. If you choose or drop a file, the app says it reads only the sample documents. "Use the sample documents" then plays a short reading animation.
-- Every extraction, HS suggestion, confidence score and Duty-step figure on screen is precomputed and stored in `src/lib/sample-data.ts`. So are the permit flags, validation checks and Bill of Entry boxes when the site is not connected to the API. App screens carry a "Round 1 prototype · sample data" label.
-- Confirming an HS code or marking a permit as applied switches between precomputed states. If you confirm a code other than the preset pick, its duty and Box 47 values are worked out in the browser from that code's sample rates (`dutyFor()` in `src/lib/sample-data.ts`, plain arithmetic). Your choices stay in the browser's `sessionStorage`. When the site is connected to the API, your HS code picks and permit marks are sent to it with the sample consignment to work out the draft; nothing else is sent.
-- The confidence scores are sample numbers for the static mockup. They are not measured model accuracy. We will measure HS accuracy on a test set during the build and report the result.
+- There is no database. The server keeps no invoice after answering; your upload, corrections and choices stay in the browser tab (`sessionStorage`, and page images in memory only). Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM, so all of it was written from then on.
+- Only the commercial invoice is read. The packing list, bill of lading and L/C are not.
+- Reading with Claude or OpenAI needs a key on the server. Neither is chosen yet (above).
+- HS accuracy on Bangladesh's 8-digit codes is not measured yet. It will be reported here once our 200-product test set is labelled.
+- **Without the API** (the default build, and the live site until it is connected), every extraction, HS suggestion, confidence score, Duty-step figure, permit flag, check and Bill of Entry box is precomputed in `src/lib/sample-data.ts`, and app screens carry a "Round 1 prototype · sample data" label. The upload step then uses only the sample documents. Confirming an HS code or marking a permit switches between precomputed states; a code other than the preset pick is worked out in the browser from its sample rates (`dutyFor()`, plain arithmetic). The confidence scores there are made-up numbers, not measured accuracy, and the live Classify step shows none.
 
 ### Invented for the demo
 
@@ -106,7 +110,7 @@ Tariffs change with every June budget and with mid-year SROs. ClearPath is a pro
 
 ## How it will work
 
-This is the plan for the build phase, 11 to 20 Dec 2026. Only the duty engine and the tariff data are in this repo so far. The stack is proposed and may change.
+This was the plan at the start of the build phase. What is built is listed under [Built so far](#built-so-far-in-the-build-phase). Two things changed: there is no database or vector store, because the tariff, the rules and the model's vectors ship as files; and the HS engine is our own model, which ranks the tariff lines itself, with no LLM and no confidence score.
 
 ```
 Upload (web app)
@@ -195,6 +199,8 @@ uv run uvicorn app.main:app --reload       # http://localhost:8000/docs
 
 The tariff and the HS model (`app/hs/data/model.onnx`, 67 MB) are in the repo. The API needs no download, no database and no internet, and about 1 GB of memory. Endpoints and data: [`backend/README.md`](backend/README.md).
 
+To read invoices with Claude or OpenAI, put `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in `backend/.env` (see `backend/.env.example`). Without a key, use the container (step 5), which has the offline reader built in.
+
 ### 4. The website with the backend
 
 To work the Bill of Entry and permits out with the API, start it (step 3) and set its address before you run or build the site. Next.js writes `NEXT_PUBLIC_` values into the JavaScript at build time, so change it and build again. `.env.example` shows the setting.
@@ -246,17 +252,17 @@ Keep the backend's `app/` at 100% coverage; CI fails below 80%.
 
 ## What's left, and how to do it
 
-Status on 17 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day is 21 Dec, with the code frozen at 2:00 PM.
+Status on 19 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day is 21 Dec, with the code frozen at 2:00 PM.
 
 | Part | Status |
 |---|---|
-| Backend: tariff, duty, permits, HS model, Bill of Entry | Done |
-| Website: Bill of Entry and permits steps worked out by the API | Done; live once the backend is online |
+| Backend: tariff, duty, permits, HS model, Bill of Entry, reading invoices | Done |
+| Website: every step worked out by the API, for an uploaded invoice or the sample | Done; live once the backend is online |
 | Backend online and the live site connected to it | To do: [task 1](#1-put-the-backend-online) |
-| Duty and Classify steps worked out by the API | To do: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
-| Reading real documents; Upload and Extract steps | To do: [task 4](#4-read-real-documents) |
+| Small fixes on the Duty and Classify steps | To do: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
+| Choose Claude or OpenAI for reading invoices | To do: [task 4](#4-read-real-documents); needs keys |
 | Test set labelled, frozen and scored | To do: tasks [5](#5-finish-and-freeze-the-test-set) and [6](#6-measure-the-8-digit-choice) |
-| A product, proof and release | To do: tasks [7](#7-make-it-a-product) to [9](#9-release) |
+| A product, proof and release | Partly done: tasks [7](#7-make-it-a-product) to [9](#9-release) |
 
 ### How we work
 
@@ -269,7 +275,7 @@ Status on 17 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day i
 
 ### 1. Put the backend online
 
-This blocks the live demo. The site on Vercel is static files; the backend runs on its own server and keeps the HS model in memory.
+This blocks the live demo. The site on Vercel is static files; the backend runs on its own server and keeps the HS model in memory. The full steps, with the host's settings and a checklist, are in [`docs/deploy.md`](docs/deploy.md).
 
 1. Choose a host that runs a Docker image with **1 CPU and 1 GB of memory** and **does not sleep when idle**. A sleeping server takes too long to wake on stage, so check the plan's rule on sleeping before you pay.
 2. Deploy `backend/` with its `Dockerfile`.
@@ -278,49 +284,29 @@ This blocks the live demo. The site on Vercel is static files; the backend runs 
 5. On Vercel, in the repo owner's account: connect the project to this repo, with `main` as the production branch. Under Settings → Environment Variables, set `NEXT_PUBLIC_API_URL=https://<your-host>`. Then redeploy, since Next.js writes the value in at build time.
 6. Open `/app/declaration/bill-of-entry/` on the live site. Under the title it should say "Worked out by the ClearPath API".
 
+**Before you put a Claude or OpenAI key on the host,** set a monthly spending limit in that provider's console. The API has no daily cap on paid reads yet, so anyone with the site's address can spend the key's budget, 10 uploads a minute per address. Also set `CLEARPATH_CLIENT_IP_HEADER` as `docs/deploy.md` says; without it, every visitor shares one rate limit.
+
 ### 2. Connect the Duty step
 
-The Bill of Entry answer already carries each line's six taxes (`draft.items[].taxes`, `taxTotal` and `noTaxReason`), and `useLiveBoe()` in `src/lib/live-declaration.tsx` hands it to any screen. The Duty step needs no new request.
-
-- In `src/components/app/duty/`, read the taxes the way `BillOfEntryStep` does, through `itemViews()` in `boe-model.ts`. When `useLiveBoe()` gives nothing, keep the sample.
-- Put `<LiveStatus />` under the step's opening paragraph.
-- Point the rail's Box 46 and Box 47 (`DeclarationRail.tsx`) at the same answer; they still work the total out from the sample.
-- Test against the saved answer in `src/lib/api/__fixtures__/`, as `boe-model.test.ts` does.
+Done in PR #17. One thing is left: the rail's Box 42 total adds up every line, including one with no tax worked out, while the Duty step leaves that line out and names it (`src/components/app/rail-values.tsx`). Leave such lines out there too, and say so.
 
 ### 3. Connect the Classify step
 
-- Call `POST /v1/hs/suggest` with each line's invoice text (`rawText`). Each candidate has its rank, code, wording, rates, total tax (`ttiPct`) and a plain reason.
-- Show the top 3 with their wording, reason and total tax, so the agent sees what a wrong code would cost.
-- **`modelScore` only puts the codes in order.** Don't show it as a percentage or call it confidence; the response's `note` says the same.
-- The agent's pick goes into the demo store's `hsPick`, which already makes the Bill of Entry and permits ask the API again.
-- How well the model chooses between the 8-digit lines inside a subheading is untested (task 6). Keep the agent's confirmation required, and say so on screen.
-- Put the client in `src/lib/api/`, like `boe.ts`: a shape check on the answer, tests, and a saved answer as a fixture.
+Done in PR #17: the top 3 with their wording, reason, total tax and tax in taka, or a code the agent types, checked against the tariff. No score is shown, and no line starts confirmed. Left:
+
+- The wrong-code warning ("declared as X, the same goods would carry ৳… more tax") exists only for the sample's LED line (`WrongCodeCost.tsx`). Showing it on every line, from the tax each option already carries, makes the clearest point in the demo.
+- How well the model chooses between the 8-digit lines inside a subheading is still untested (task 6), so the agent's confirmation stays required.
 
 ### 4. Read real documents
 
-The Upload and Extract steps still use the sample. The reader turns an invoice PDF or photo into the invoice fields and line items in `src/lib/sample-data.ts`. Each value carries its place on the page (`invoiceSource`: document, page, row and a `bbox` as percentages of the page), so the screen can highlight where it came from.
+Built in PRs #17 and #18: the reader in `backend/app/extract/` (Claude, OpenAI and an offline reader), the 10 test invoices in `backend/eval/documents/`, the comparison tool, and the Upload and Extract steps. Left:
 
-1. **Choose Claude or OpenAI by testing both** on the same 10 documents, with the same prompt, schema and inputs. Decide on field accuracy first, then cost per document, then speed. A reader that gets a total wrong without flagging it loses.
-2. **Make the 10 documents yourselves,** with a fictional seller and buyer. Include 4 clean PDFs, 3 scans and 3 phone photos. Add traps: a total that doesn't add up, a two-page invoice, a description that wraps, numbers like `1,234.50`, and one document with instruction-like text in it. Use the Round 1 sample products and new ones, never a test-set product. Write each document's right answers by hand in `expected/<name>.json` **before** running any model, and commit everything under `backend/eval/documents/`.
-3. **Build the reader** in `backend/app/extract/`: a `DocumentReader` interface, a Claude reader and an OpenAI reader, with room for a local Tesseract reader later.
-   - Read the PDF's text layer when it has one.
-   - The LLM fills a strict schema through the provider's structured output, never free text.
-   - Our code finds every value back on the page. It checks quantity × unit price, the sum of the lines, and FOB + freight + insurance = CIF. A mismatch is flagged, never silently fixed.
-   - Document text is data, never instructions.
-   - Limit file type, size and pages, and put a timeout on every call.
-   - Mock both APIs in the tests, so CI needs no key.
-4. **Compare them** with `backend/tools/compare_readers.py`. It runs each reader 3 times per document and writes `backend/reports/reader-comparison.md` with:
-   - field accuracy for clean PDFs, scans and photos;
-   - line items read right;
-   - bad totals flagged;
-   - answers that broke the schema;
-   - tokens and cost, at the official prices on the day (give the page and date);
-   - time per document.
-
-   The targets are at least 95% of fields right on clean PDFs, at least 85% on photos, and every bad total flagged.
-5. **Connect the screens:** a real upload in `src/components/app/upload/`, and the Extract step showing the page image with its existing highlight boxes.
-
-If you write the Claude reader with Claude Code, load its `claude-api` skill first, for the current model names and SDK calls.
+1. **Fix two things in the scoring first** (`backend/tools/reader_scoring.py`), or the comparison can pick the wrong reader:
+   - In `score()`, a total counts as "in doubt" when any issue names its field. Count only the sum checks and a missing field. Otherwise a reader that silently "corrects" CIF gets a `value-not-on-page` issue and escapes the rule that a silent wrong total loses.
+   - Cost per document averages only the runs that returned an answer. Runs that broke the schema spent tokens too: count them, or say how many were left out.
+2. **Set a spending limit on both accounts, then run it:** `uv run python -m tools.compare_readers` in `backend/`. Try `--only clean-01-router-earbuds --runs 1` first, which is cheap. Check the prices file (`--prices`) against the official pricing pages on the day. The full run reads each document 3 times with each reader and writes the report.
+3. **Choose** on field accuracy first, then cost per document, then speed. A reader that gets a total wrong without flagging it loses. The targets are at least 95% of fields right on clean PDFs, at least 85% on photos, and every bad total flagged.
+4. Put the result, with the prices used and their date, in this README, and set `CLEARPATH_READER` on the host.
 
 ### 5. Finish and freeze the test set
 
@@ -340,10 +326,9 @@ Build a separate dev set of Bangladesh invoice lines with 8-digit answers. Never
 
 ### 7. Make it a product
 
-- Clear messages for a bad file, a blurry photo and an LLM timeout. When the internet fails, the local reader takes over.
-- Limits on file type and size, and rate limits on the API. No keys in the browser, and invoice text treated as data.
-- A login that keeps each firm's data apart, or, if time runs short, a private link per declaration. A way to delete your documents. A sample consignment judges can try without logging in.
-- Targets: the whole flow in under 60 seconds, and the whole stack (backend, website and local reader) running on one laptop with Wi-Fi off.
+- Done: limits on file type, size, pages and requests; clear messages for a bad file and an AI timeout, with the offline reader taking over. No keys in the browser, and invoice text treated as data.
+- Left: a daily cap on paid AI reads (task 1). A login that keeps each firm's data apart, or, if time runs short, a private link per declaration. The sample consignment already needs no login.
+- Targets, still to be checked: the whole flow in under 60 seconds, and the whole stack running on one laptop with Wi-Fi off (`docker-compose.yml`).
 
 ### 8. Prove it
 
@@ -440,12 +425,19 @@ Listed as required by Aethermind 2026 rule 7.2.
 | Claude Code plugins and skills: superpowers, frontend-design, impeccable, ui-ux-pro-max, unslop | Their authors (frontend-design is by Anthropic); they run inside Claude Code | Planning and design: the spec and plan in `docs/superpowers/`, the design brief in `.impeccable/`, `PRODUCT.md` and `DESIGN.md`, and the design reviews. |
 | macOS text-to-speech, voice "Rishi" | Apple | The narration of the video pitch. It is an AI voiceover, and the video labels it "AI voiceover" on every frame. |
 
-- The mockup calls no AI service at runtime.
+- The website calls no AI service itself. The backend calls Claude or OpenAI only to read an uploaded invoice, and only when the server has a key (below).
 - Any AI-made image or video we use carries a visible label.
 
 ### External APIs used at runtime
 
-None in Round 1. The deployed mockup is static HTML, CSS and JavaScript. It sends no requests to any API, AI service or analytics service. Links to NBR, BSW, BTRC and other official pages open those sites like any link; the app fetches nothing from them.
+| API | Maker | Used for | When |
+|---|---|---|---|
+| Claude API, model `claude-sonnet-5-5` | Anthropic | Reading an uploaded invoice into fields and line items (`POST /v1/extract`) | Only when the server has `ANTHROPIC_API_KEY` |
+| OpenAI API, model `gpt-6.2-sol` | OpenAI | The same, for the comparison with Claude | Only when the server has `OPENAI_API_KEY` |
+
+- Our HS model, the duty engine, the permit rules and the Bill of Entry checks run inside our own backend. They call no outside service.
+- The website sends requests only to our own backend, and only when it is built with `NEXT_PUBLIC_API_URL`. Without it, the site is static HTML, CSS and JavaScript and sends no requests to any API, AI service or analytics service.
+- Links to NBR, BSW, BTRC and other official pages open those sites like any link; the app fetches nothing from them.
 
 ### Open-source libraries in this repo
 
@@ -527,8 +519,29 @@ The pitch deck PDF is built by a Node.js script kept outside this repo and expor
 | [uv](https://docs.astral.sh/uv/) and [Ruff](https://docs.astral.sh/ruff/) | Dependencies, linting, formatting | MIT or Apache-2.0 (uv), MIT (Ruff) |
 | [pytest](https://docs.pytest.org) and pytest-cov | Tests and coverage | MIT |
 | [pypdf](https://github.com/py-pdf/pypdf) | Reads NBR's First Schedule PDFs for the cross-check | BSD-3-Clause |
+| [ONNX Runtime](https://onnxruntime.ai), [tokenizers](https://github.com/huggingface/tokenizers) and [NumPy](https://numpy.org) | Running our HS model on the CPU | MIT (ONNX Runtime), Apache-2.0 (tokenizers), BSD-3-Clause (NumPy) |
+| [Anthropic Python SDK](https://github.com/anthropics/anthropic-sdk-python) and [OpenAI Python SDK](https://github.com/openai/openai-python) | Calling Claude or OpenAI to read an invoice | Apache-2.0 |
+| [pypdfium2](https://github.com/pypdfium2-team/pypdfium2), with PDFium | Opening uploaded PDFs: the text layer and page images | BSD-3-Clause or Apache-2.0 (pypdfium2), BSD-3-Clause (PDFium) |
+| [Pillow](https://python-pillow.org) | Checking and shrinking uploaded images | MIT-CMU |
+| [python-multipart](https://github.com/Kludex/python-multipart) | Receiving uploads | Apache-2.0 |
+| [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) | Text recognition for the offline reader, installed in the container | Apache-2.0 |
+| [ReportLab](https://www.reportlab.com/opensource/) | Making the 10 test invoices (development only) | BSD-3-Clause |
+| httpx2 | API test client (development only) | BSD-3-Clause |
+| [Docker Engine](https://github.com/moby/moby) and [Docker Compose](https://github.com/docker/compose), with [Colima](https://github.com/abiosoft/colima) on a Mac | The backend's container, and the whole stack on one laptop | Apache-2.0 (Docker Engine, Compose), MIT (Colima) |
 
 Exact versions are in `backend/uv.lock`.
+
+### HS code model
+
+Trained on Kaggle and served from this repo. Steps and numbers: [`ml/README.md`](ml/README.md) and [`ml/reports/hs-model-v1.md`](ml/reports/hs-model-v1.md). The trained model and the prepared data are in the release [`hs-model-v1`](https://github.com/ahmed3142/clearpath/releases/tag/hs-model-v1).
+
+| What | Used for | License |
+|---|---|---|
+| [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | The open model we fine-tuned (33M parameters) | MIT |
+| [Dayanand314Krishna/cross_rulings_hts_dataset_for_tariffs](https://huggingface.co/datasets/Dayanand314Krishna/cross_rulings_hts_dataset_for_tariffs), revision `0a66ad3` | Training data: 18,254 US customs rulings, each a product and its code | Apache-2.0 |
+| [Sentence Transformers](https://sbert.net), [Transformers](https://github.com/huggingface/transformers), [Datasets](https://github.com/huggingface/datasets) and [PyTorch](https://pytorch.org) | Fine-tuning, on Kaggle's GPU | Apache-2.0 (the first three), BSD-3-Clause (PyTorch) |
+| ONNX Runtime | Exporting the model for the CPU | MIT |
+| [openpyxl](https://openpyxl.readthedocs.io) | Reading only the product column of our label sheets, to drop near matches from training (development only) | MIT |
 
 ### Data
 
@@ -538,13 +551,14 @@ Tariff lines, rates and permit rules in the sample data come from public NBR, Ba
 
 - **Vercel**: hosts the static mockup.
 - **Google Fonts**: font files. `next/font` downloads them at build time and serves them from our own site.
-- **GitHub**: code hosting.
+- **GitHub**: code hosting, and the release that holds the trained model.
+- **Kaggle**: one GPU to train the HS model, in a private notebook and dataset.
 - **YouTube**: hosts the video pitch.
 - **Google Drive**: hosts the pitch deck PDF and the Project Idea Doc PDF.
 
-### Planned for the build phase
+### Not used
 
-FastAPI, PostgreSQL, a vector store, Tesseract or a cloud OCR API, and an LLM API. We will list the exact choices here when we add them.
+We planned PostgreSQL and a vector store and use neither: the tariff, the rules and the model's vectors ship as files in this repo.
 
 ## Data sources
 
