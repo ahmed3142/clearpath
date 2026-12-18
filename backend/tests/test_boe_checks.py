@@ -57,7 +57,7 @@ def test_the_sample_details_match_the_mockup_figures():
     assert checks["freight-cap"].detail.startswith("Freight USD 1,640.00 is 2.38% of FOB.")
     assert checks["exchange-rate-date"].detail.startswith(
         "124.7500 is Bangladesh Bank's weighted average on 2 Dec 2026, "
-        "not a published customs rate."
+        "not confirmed as the customs rate."
     )
 
 
@@ -144,6 +144,17 @@ def test_lines_without_codes_need_confirmation():
     assert checks["hs-in-tariff"].title == "No HS codes to check yet"
     assert "not checked: lines 1, 2, 3, 4, 5 and 6" in checks["permits"].detail
     assert checks["hs-confirmed"].detail.startswith("Lines 1, 2, 3, 4, 5 and 6 have no code yet.")
+
+
+def test_without_any_code_the_importers_own_documents_are_still_asked_for():
+    """A new invoice: no code suggested yet, and nothing marked as on file."""
+    body = sample_body()
+    body["lines"] = [{**line, "hsCode": None, "hsConfirmed": False} for line in body["lines"]]
+
+    permits = checks_for({**body, "onFile": []})["permits"]
+
+    assert permits.result == "fail" and permits.lines == ()
+    assert "Not on file: CCI&E Import Registration Certificate (IRC). Apply" in permits.detail
 
 
 def test_unconfirmed_and_missing_codes_are_named():
