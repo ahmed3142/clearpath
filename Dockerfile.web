@@ -1,0 +1,23 @@
+# The website as static files, for the offline laptop stack (docker-compose.yml).
+# The live site is built by Vercel, not from this file.
+FROM node:24-slim AS build
+WORKDIR /site
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# Written into the JavaScript here, so a new address needs a new build.
+ARG NEXT_PUBLIC_API_URL
+RUN NEXT_PUBLIC_API_URL="$NEXT_PUBLIC_API_URL" npm run build
+
+FROM nginx:1.28-alpine
+COPY --from=build /site/out /usr/share/nginx/html
+# Relative redirects: nginx does not know which port the laptop shows the site on.
+COPY <<'CONF' /etc/nginx/conf.d/default.conf
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    absolute_redirect off;
+    error_page 404 /404.html;
+}
+CONF
