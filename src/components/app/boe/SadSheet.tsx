@@ -5,6 +5,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { Stamp } from "@/components/sad/Stamp";
 import { cx } from "@/lib/cx";
 import { pct } from "@/lib/format";
+import type { CurrentDeclaration } from "@/lib/current-declaration";
 import { consignment, type SadDraft } from "@/lib/sample-data";
 import {
   boxAnchor,
@@ -20,6 +21,7 @@ import { FieldCell, FormCell } from "./FormCell";
 type SheetProps = {
   /** The boxes: the API's draft, or the sample one. */
   draft: SadDraft;
+  declaration: CurrentDeclaration;
   /** True when the draft and Box 47 come from the ClearPath API. */
   live: boolean;
   items: ItemView[];
@@ -113,7 +115,7 @@ function HsCell({ v, explain }: { v: ItemView; explain: boolean }) {
     return (
       <FormCell box="33" label="HS Code" id={id} className="col-span-4" note={explain ? f?.note : undefined}>
         <span className="block text-[15px] leading-5 font-semibold">{v.hs.code}</span>
-        <span className="block text-[11px] leading-4 font-normal text-ink-2">{v.hs.candidate.description}</span>
+        <span className="block text-[11px] leading-4 font-normal text-ink-2">{v.hs.info?.description}</span>
       </FormCell>
     );
   }
@@ -123,7 +125,9 @@ function HsCell({ v, explain }: { v: ItemView; explain: boolean }) {
         Needs your confirmation
       </span>
       <span className="mt-1 block text-[11px] leading-4 font-normal text-ink-2">
-        Top suggestion {v.hs.top.code}, {v.hs.top.confidence.toFixed(2)} confidence.{" "}
+        {v.hs.top
+          ? `Top suggestion ${v.hs.top.code}${v.hs.top.confidence === undefined ? "" : `, ${v.hs.top.confidence.toFixed(2)} confidence`}. `
+          : "No code suggested. "}
         <Link
           href="/app/declaration/classify/"
           className="text-ink underline decoration-rule-strong hover:decoration-ink print:hidden"
@@ -166,7 +170,7 @@ function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain:
               <TaxTable v={v} />
               {!v.hs.confirmed ? (
                 <p className="mt-1 text-[11px] leading-4 font-normal text-ink-2">
-                  Provisional: worked out at the top suggestion {v.hs.top.code} until the HS code is confirmed.
+                  Provisional: worked out at the top suggestion {v.hs.top?.code} until the HS code is confirmed.
                 </p>
               ) : null}
             </>
@@ -191,12 +195,14 @@ function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain:
 /**
  * The Bill of Entry draft laid out like NBR's printed SAD hardcopy: general segment in two
  * halves, one item block per invoice line, accounting box B at the end. Values are the
- * strings to key into ASYCUDA World, verbatim from the sample data.
+ * strings to key into ASYCUDA World, verbatim from the draft.
  */
-export function SadSheet({ draft, live, items, ready, explain, permitBlock }: SheetProps) {
+export function SadSheet({ draft, declaration, live, items, ready, explain, permitBlock }: SheetProps) {
   const total = declarationTotal(items);
   const provisional = items.some((i) => i.provisional);
   const untaxed = untaxedLines(items);
+  const sample = declaration.kind === "sample";
+  const office = sample ? consignment.customsOffice.code : declaration.upload.details.officeCode.trim();
 
   return (
     <DraftContext.Provider value={draft}>
@@ -211,7 +217,7 @@ export function SadSheet({ draft, live, items, ready, explain, permitBlock }: Sh
             <p className="text-base leading-6 font-semibold [font-stretch:112%]">Bill of Entry</p>
             <p className="text-[11px] leading-4 text-ink-2">{draft.form}</p>
             <p className="mt-0.5 text-[11px] leading-4 text-ink-2">
-              Draft for {consignment.id}, {consignment.customsOffice.name}. Not filed.
+              Draft for {declaration.id}, {sample ? consignment.customsOffice.name : `customs office ${office}`}. Not filed.
             </p>
           </div>
           {ready ? (
@@ -232,7 +238,8 @@ export function SadSheet({ draft, live, items, ready, explain, permitBlock }: Sh
             ))}
           </dl>
           <p className="col-span-3 border-r border-b border-form/30 px-2 py-1.5 text-[11px] leading-4 text-ink-2">
-            Office {consignment.customsOffice.code}: {consignment.customsOffice.name}
+            Office {office}
+            {sample ? `: ${consignment.customsOffice.name}` : null}
           </p>
         </div>
       </div>
@@ -354,7 +361,11 @@ export function SadSheet({ draft, live, items, ready, explain, permitBlock }: Sh
             . {draft.colourBand}
           </li>
           <li className="text-ink">
-            {live ? "Sample consignment · boxes and taxes worked out by the ClearPath API" : "Round 1 prototype · sample data"}
+            {!sample
+              ? "Boxes and taxes worked out by the ClearPath API from your invoice and the details you entered"
+              : live
+                ? "Sample consignment · boxes and taxes worked out by the ClearPath API"
+                : "Round 1 prototype · sample data"}
           </li>
         </ul>
       </div>

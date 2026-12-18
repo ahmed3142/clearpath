@@ -222,6 +222,8 @@ export interface SadTaxRow {
 export interface SadItem {
   itemNo: number;
   lineNo: number;
+  /** The code the API worked the line out at, confirmed or not; null if it had none. Absent in the sample. */
+  hsCode?: string | null;
   boxes: SadField[];
   /** Box 47 "Calculation of taxes". The template prints no rows; these rows are our layout. */
   taxes: SadTaxRow[];
@@ -901,7 +903,7 @@ export const confirmedPick = (lineNo: number): HsCandidate => {
  */
 export const dutyFor = (
   line: LineItem,
-  candidate: HsCandidate = confirmedPick(line.lineNo),
+  candidate: Pick<HsCandidate, "code" | "rates"> = confirmedPick(line.lineNo),
   usdBdt: number = consignment.exchangeRate.usdBdt,
 ): DutyResult => {
   const rates = candidate.rates;
@@ -1883,7 +1885,7 @@ export const validations: ValidationCheck[] = [
     title: "Exchange rate is not yet the customs rate for the filing date",
     result: "warn",
     detail:
-      "124.7500 is Bangladesh Bank's weighted average on 2 Dec 2026, not a published customs rate. Customs Act 2023 s.30 applies the rate in force on the registration date. Replace it before filing.",
+      "124.7500 is Bangladesh Bank's weighted average on 2 Dec 2026, not confirmed as the customs rate. Customs Act 2023 s.30 applies the rate in force on the registration date. Replace it before filing.",
     lines: [],
     sadBoxes: ["23"],
     source: "https://www.bb.org.bd/econdata/exchange_rate/exchange_rate_02_12_2026.pdf",

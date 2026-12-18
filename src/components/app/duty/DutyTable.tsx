@@ -2,7 +2,8 @@ import { useId } from "react";
 import { BoxTag } from "@/components/sad/BoxTag";
 import { count, pct } from "@/lib/format";
 import { cx } from "@/lib/cx";
-import { ROUTER_VAT_CODE, TAXES, type DutyRow, type DutySums } from "./duty-rows";
+import { sentence } from "@/components/app/boe/boe-model";
+import { countOf, TAXES, type DutyRow, type DutySums } from "./duty-rows";
 
 const num = "px-2 py-2 text-right align-top whitespace-nowrap tabular-nums";
 
@@ -13,18 +14,19 @@ const num = "px-2 py-2 text-right align-top whitespace-nowrap tabular-nums";
  */
 export function DutyTable({ rows, sums, selected }: { rows: DutyRow[]; sums: DutySums; selected?: number }) {
   const captionId = useId();
-  const provisional = rows.some((r) => !r.confirmed);
+  const { provisional, leftOut } = sums;
 
   return (
     <div
       role="region"
       aria-labelledby={captionId}
       tabIndex={0}
-      className="overflow-x-auto rounded-cell border border-rule"
+      className="relative overflow-x-auto rounded-cell border border-rule"
     >
       <table className="w-full min-w-[45rem] border-collapse text-[13px]">
         <caption id={captionId} className="sr-only">
           Duty per line in taka{provisional ? ", provisional until every HS code is confirmed" : ""}
+          {leftOut ? `, total leaves out ${leftOut}` : ""}
         </caption>
         <thead className="bg-paper text-xs text-ink-2">
           <tr>
@@ -90,29 +92,37 @@ export function DutyTable({ rows, sums, selected }: { rows: DutyRow[]; sums: Dut
                   <span className="block font-medium whitespace-nowrap text-ink">
                     <span className="font-normal text-ink-2">{row.line.lineNo}</span> {row.line.shortName}
                   </span>
-                  <span className="block text-xs whitespace-nowrap text-ink-2">{r.hsCode}</span>
+                  <span className="block text-xs whitespace-nowrap text-ink-2">{row.hsCode ?? "No HS code"}</span>
                   {!row.confirmed ? (
                     <span className="mt-1 inline-block rounded-[4px] bg-carbon-tint px-1.5 py-px text-xs leading-snug font-medium text-carbon-ink">
                       Needs your confirmation
                     </span>
                   ) : null}
                 </th>
-                <td className={num}>{count(r.avBdt)}</td>
-                {TAXES.map((t) => {
-                  const zero = r[t.key] === 0;
-                  const doubtful = t.key === "vat" && r.hsCode === ROUTER_VAT_CODE;
-                  return (
-                    <td key={t.key} className={num}>
-                      <span className={cx("block", zero ? "text-ink-2" : "text-ink")}>{count(r[t.key])}</span>
-                      <span className={cx("block text-xs", doubtful ? "font-medium text-carbon-ink" : "text-ink-2")}>
-                        {pct(r.rates[t.key])}
-                        {doubtful ? ", in doubt" : ""}
-                      </span>
-                    </td>
-                  );
-                })}
-                <td className={cx(num, "font-medium text-ink")}>{count(r.totalTax)}</td>
-                <td className={num}>{pct(r.ttiPct)}</td>
+                {r ? (
+                  <>
+                    <td className={num}>{count(r.avBdt)}</td>
+                    {TAXES.map((t) => {
+                      const zero = r[t.key] === 0;
+                      const doubtful = t.key === "vat" && row.vatInDoubt;
+                      return (
+                        <td key={t.key} className={num}>
+                          <span className={cx("block", zero ? "text-ink-2" : "text-ink")}>{count(r[t.key])}</span>
+                          <span className={cx("block text-xs", doubtful ? "font-medium text-carbon-ink" : "text-ink-2")}>
+                            {pct(r.rates[t.key])}
+                            {doubtful ? ", in doubt" : ""}
+                          </span>
+                        </td>
+                      );
+                    })}
+                    <td className={cx(num, "font-medium text-ink")}>{count(r.totalTax)}</td>
+                    <td className={num}>{pct(r.ttiPct)}</td>
+                  </>
+                ) : (
+                  <td colSpan={TAXES.length + 3} className="px-2 py-2 align-top text-ink">
+                    No tax worked out. {sentence(row.noTaxReason ?? "")}
+                  </td>
+                )}
               </tr>
             );
           })}
@@ -120,20 +130,29 @@ export function DutyTable({ rows, sums, selected }: { rows: DutyRow[]; sums: Dut
         <tfoot>
           <tr className="border-t border-rule-strong bg-paper font-medium text-ink">
             <th scope="row" className="sticky left-0 z-[1] bg-paper px-2 py-2.5 text-left whitespace-nowrap">
-              Total, {rows.length} lines
+              Total, {countOf(sums, rows, "lines")}
+              {leftOut ? <span className="block text-xs font-normal text-ink-2">Leaves out {leftOut}</span> : null}
               {provisional ? <span className="block text-xs font-normal text-ink-2">Provisional</span> : null}
             </th>
-            <td className={num}>{count(sums.avBdt)}</td>
-            {TAXES.map((t) => (
-              <td key={t.key} className={num}>
-                {count(sums[t.key])}
+            {sums.taxedLines > 0 ? (
+              <>
+                <td className={num}>{count(sums.avBdt)}</td>
+                {TAXES.map((t) => (
+                  <td key={t.key} className={num}>
+                    {count(sums[t.key])}
+                  </td>
+                ))}
+                <td className={num}>{count(sums.totalTax)}</td>
+                <td className={num}>
+                  {pct(sums.effectivePct)}
+                  <span className="block text-xs font-normal text-ink-2">of value</span>
+                </td>
+              </>
+            ) : (
+              <td colSpan={TAXES.length + 3} className="px-2 py-2.5 font-normal">
+                Not worked out
               </td>
-            ))}
-            <td className={num}>{count(sums.totalTax)}</td>
-            <td className={num}>
-              {pct(sums.effectivePct)}
-              <span className="block text-xs font-normal text-ink-2">of value</span>
-            </td>
+            )}
           </tr>
         </tfoot>
       </table>

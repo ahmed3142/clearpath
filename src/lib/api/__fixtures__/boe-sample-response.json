@@ -1468,7 +1468,7 @@
    "id": "exchange-rate-date",
    "title": "Exchange rate is not yet the customs rate for the filing date",
    "result": "warn",
-   "detail": "124.7500 is Bangladesh Bank's weighted average on 2 Dec 2026, not a published customs rate. Customs Act 2023 s.30 applies the rate in force on the registration date. Replace it before filing.",
+   "detail": "124.7500 is Bangladesh Bank's weighted average on 2 Dec 2026, not confirmed as the customs rate. Customs Act 2023 s.30 applies the rate in force on the registration date. Replace it before filing.",
    "lines": [],
    "sadBoxes": [
     "23"

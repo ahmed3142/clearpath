@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { Stamp } from "@/components/sad/Stamp";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
+import { useDemo } from "@/lib/demo-store";
 import type { PermitCheck } from "@/lib/sample-data";
 import { OpenBswLink } from "./OpenBswLink";
 import { onFileReference, triggerLines, type PermitTone } from "./permit-view";
@@ -17,6 +18,10 @@ type PermitRowProps = {
   /** Show the agency's full name (Explain terms). */
   explain: boolean;
   onApply: () => void;
+  /** Takes the mark back. Only on an uploaded declaration, which has no "Reset demo". */
+  onUndo?: () => void;
+  /** The first permit that blocks: the only one stamped in red, since one is enough to stall. */
+  first: boolean;
   /** Focus lands on the heading after "Mark NOC as received" removes the button. */
   headingRef?: Ref<HTMLHeadingElement>;
 };
@@ -39,14 +44,19 @@ function ConfirmChip() {
   );
 }
 
-function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
+function Status({ permit, tone, uploaded, first }: { permit: PermitCheck; tone: PermitTone; uploaded: boolean; first: boolean }) {
   switch (tone) {
     case "blocking":
-      return (
+      return first ? (
         <p className="flex flex-col items-start gap-2 sm:items-end">
           <Stamp tone="stamp" text="Missing" />
           <span className="sr-only">: </span>
           <span className="text-sm font-medium text-stamp">This shipment will stall at customs</span>
+        </p>
+      ) : (
+        <p className="flex flex-col items-start gap-1 sm:items-end">
+          <span className="text-sm font-medium text-ink">Missing</span>
+          <span className="text-sm text-ink-2">Needed before you file</span>
         </p>
       );
     case "confirm":
@@ -60,8 +70,8 @@ function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
       // Applying for a NOC is not holding one: the demo's action records that it arrived.
       return (
         <p className="flex flex-col items-start gap-2 sm:items-end">
-          <Stamp tone="form" size="sm" text={permit.document.startsWith("NOC") ? "NOC received" : "Received"} />
-          <span className="text-sm text-ink-2">Marked as received in this demo</span>
+          <Stamp tone="form" size="sm" text={permit.document.startsWith("NOC") ? "NOC received" : uploaded ? "On file" : "Received"} />
+          <span className="text-sm text-ink-2">{uploaded ? "Marked by you" : "Marked as received in this demo"}</span>
         </p>
       );
     case "checked":
@@ -71,7 +81,7 @@ function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
             <Check className="size-4 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
             Checked
           </span>
-          <span className="text-sm text-ink-2">You confirmed no permit is needed</span>
+          <span className="text-sm text-ink-2">You checked these lines yourself</span>
         </p>
       );
     case "on-file":
@@ -87,16 +97,19 @@ function Status({ permit, tone }: { permit: PermitCheck; tone: PermitTone }) {
 }
 
 /** One BSW / agency check: who issues it, what the document is, which lines trigger it, the rule and its sources. */
-export function PermitRow({ permit, tone, hsPick, explain, onApply, headingRef }: PermitRowProps) {
+export function PermitRow({ permit, tone, hsPick, explain, onApply, onUndo, first, headingRef }: PermitRowProps) {
   const headingId = useId();
-  const lines = triggerLines(permit, hsPick);
-  const ref = tone === "on-file" ? onFileReference(permit) : undefined;
+  const { declaration } = useDemo();
+  const uploaded = declaration.kind === "upload";
+  const lines = triggerLines(declaration, permit, hsPick);
+  // The sample importer's own document numbers: never shown on an uploaded declaration.
+  const ref = tone === "on-file" && !uploaded ? onFileReference(permit) : undefined;
   const canApply = tone === "blocking" || (tone === "confirm" && permit.status === "missing");
   // "No permit found" can't be applied for on BSW; the agent confirms the absence instead.
   const canCheck = tone === "confirm" && permit.status !== "missing";
 
   return (
-    <li className={cx("px-4 py-5 transition-[background-color] duration-150 ease-form sm:px-5", rowTone[tone])}>
+    <li className={cx("px-4 py-5 transition-[background-color] duration-150 ease-form sm:px-5", tone === "blocking" && !first ? "bg-card" : rowTone[tone])}>
       <article aria-labelledby={headingId} className="grid gap-x-6 gap-y-3 sm:grid-cols-[96px_minmax(0,1fr)]">
         <div className="flex flex-col-reverse gap-2 sm:col-start-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <h3
@@ -108,7 +121,7 @@ export function PermitRow({ permit, tone, hsPick, explain, onApply, headingRef }
             {permit.document}
           </h3>
           <div className="shrink-0 sm:max-w-[200px] sm:text-right">
-            <Status permit={permit} tone={tone} />
+            <Status permit={permit} tone={tone} uploaded={uploaded} first={first} />
           </div>
         </div>
 
@@ -126,7 +139,7 @@ export function PermitRow({ permit, tone, hsPick, explain, onApply, headingRef }
             <dt className="text-ink-2">{lines === "all" || permit.lines.length > 1 ? "Lines" : "Line"}</dt>
             <dd className="min-w-0 text-ink">
               {lines === "all" ? (
-                <>All {permit.lines.length} lines</>
+                <>{declaration.lines.length === 1 ? "The only line" : `All ${declaration.lines.length} lines`}</>
               ) : (
                 <ul className="flex flex-col gap-0.5">
                   {lines.map((l) => (
@@ -194,15 +207,27 @@ export function PermitRow({ permit, tone, hsPick, explain, onApply, headingRef }
 
           {canApply ? (
             <div className="flex flex-wrap items-center gap-3">
-              <OpenBswLink />
-              <Button variant={tone === "blocking" ? "primary" : "secondary"} onClick={onApply}>
-                {permit.document.startsWith("NOC") ? "Mark NOC as received" : "Mark permit as received"}
+              {/* Some documents, such as the IRC and the L/C, are not applied for on BSW. */}
+              {!uploaded || /single window|bsw/i.test(permit.whereToApply) ? <OpenBswLink /> : null}
+              <Button variant={tone === "blocking" && first ? "primary" : "secondary"} onClick={onApply}>
+                {permit.document.startsWith("NOC")
+                  ? "Mark NOC as received"
+                  : uploaded
+                    ? "Mark as on file"
+                    : "Mark permit as received"}
               </Button>
             </div>
           ) : canCheck ? (
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="secondary" onClick={onApply}>
                 Mark as checked
+              </Button>
+            </div>
+          ) : onUndo && (tone === "applied" || tone === "checked") ? (
+            <div>
+              <Button variant="quiet" onClick={onUndo}>
+                Undo
+                <span className="sr-only"> the mark on {permit.document}</span>
               </Button>
             </div>
           ) : null}

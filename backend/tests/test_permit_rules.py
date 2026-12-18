@@ -84,6 +84,8 @@ def test_every_real_rule_cites_an_official_https_source():
         (('words = ["wifi", "dual band"]', 'words = "wifi"'), "list of words"),
         (('words = ["wifi", "dual band"]', 'words = ["-"]'), "list of words"),
         (('confidence = "check"', 'confidence = "required"'), "only lower"),
+        (('confidence = "check"', 'confidence = "check"\nonly_with_words = 1'), "true or false"),
+        (('confidence = "check"', 'confidence = "check"\nonly_with_words = true'), "needs words"),
         (('checked = "2026-12-04"', 'checked = "2026-12-04"\nscope = "both"'), "scope"),
         (('clp_code = "3803"', 'clp_code = "3803"\nagencey = "x"'), "unknown key agencey"),
     ],

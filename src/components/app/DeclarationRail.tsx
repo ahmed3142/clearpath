@@ -4,25 +4,30 @@ import { useId, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SadCell, type SadCellState } from "@/components/sad/SadCell";
 import { Stamp } from "@/components/sad/Stamp";
-import { useDemo, type DemoState } from "@/lib/demo-store";
+import { doneSteps, lineName, permitsOf, type CurrentDeclaration } from "@/lib/current-declaration";
+import { useDemo, type DemoApi } from "@/lib/demo-store";
 import {
   allHsConfirmed,
   blockingPermits,
-  consignmentTax,
-  lineByNo,
   permitName,
   permitsToCheck,
   resolveHs,
-  unconfirmedLines,
 } from "@/lib/declaration";
 import { bdt, count, fx, usd } from "@/lib/format";
-import { useApiReadyToFile, useLiveBoe } from "@/lib/live-declaration";
-import { consignment, dutyTotals, hsCandidates, lineItems, sadBoxes } from "@/lib/sample-data";
+import { countOf, dutyRows, dutySums } from "@/components/app/duty/duty-rows";
+import { goodsOf } from "@/components/app/permits/permit-view";
+import type { LiveBoe } from "@/lib/api/boe";
+import { useApiReadyToFile, useLiveBoe, useLiveDeclaration } from "@/lib/live-declaration";
+import { consignment, lineItems, sadBoxes } from "@/lib/sample-data";
+import { uploadedValue } from "./rail-values";
 import { BOX_LABELS } from "@/lib/sad-labels";
 import { stepBySlug, type StepSlug } from "@/lib/steps";
 import { cx } from "@/lib/cx";
 
-type RailBox = {
+/** The API's answer, if there is one, and whether a newer one is on its way. */
+export type RailAnswer = { boe?: LiveBoe; working: boolean };
+
+export type RailBox = {
   box: number;
   label: string;
   labelBn: string;
@@ -30,8 +35,11 @@ type RailBox = {
   filledBy: StepSlug;
   /** plain-language note for importers (Explain terms) */
   explain: string;
-  value: (s: DemoState) => ReactNode;
-  state?: (s: DemoState) => SadCellState;
+  /** The same, where explain speaks of the sample. */
+  explainUploaded?: string;
+  /** The sample's value, or for boxes 33, 46 and 47 whichever declaration is on screen. */
+  value: (s: DemoApi, answer: RailAnswer) => ReactNode;
+  state?: (s: DemoApi) => SadCellState;
 };
 
 /** "2", "2 and 6", "1, 2 and 6" */
@@ -39,9 +47,14 @@ function andList(items: Array<string | number>): string {
   return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-function Sub({ children }: { children: ReactNode }) {
+export function Sub({ children }: { children: ReactNode }) {
   return <span className="block text-xs font-normal text-ink-2">{children}</span>;
 }
+
+/** An uploaded invoice may have hundreds of lines; the rail lists the first. */
+const CODES_SHOWN = 12;
+
+const WORKING = "Being worked out by the ClearPath API…";
 
 /** Box 42 per item is CIF in USD (FOB plus allocated freight and insurance); the rail shows their sum. */
 const totalItemPriceUsd = lineItems.reduce((n, l) => n + l.cifUsd, 0);
@@ -118,6 +131,7 @@ export const RAIL_BOXES: RailBox[] = [
     ...BOX_LABELS[23],
     filledBy: "upload",
     explain: "Taka per US dollar used to value the goods. Illustrative rate in this sample.",
+    explainUploaded: "Taka per US dollar used to value the goods: the rate you entered.",
     value: () => (
       <>
         {fx(consignment.exchangeRate.usdBdt)}
@@ -142,11 +156,11 @@ export const RAIL_BOXES: RailBox[] = [
     ...BOX_LABELS[33],
     filledBy: "classify",
     explain: "The 8-digit customs code for each item. It decides the duty rate and which permits apply.",
-    state: (s) => (allHsConfirmed(s.hsPick) ? "stamped" : "filled"),
+    state: (s) => (allHsConfirmed(s.hsPick, s.declaration.classifications) ? "stamped" : "filled"),
     value: (s) => (
       <ul className="mt-0.5 grid gap-0.5">
-        {hsCandidates.map((c) => {
-          const hs = resolveHs(c, s.hsPick);
+        {s.declaration.classifications.slice(0, CODES_SHOWN).map((c) => {
+          const hs = resolveHs(c, s.hsPick, s.hsInfo);
           return (
             <li key={c.lineNo} className="flex items-baseline gap-2 text-[13px]">
               <span className="w-4 shrink-0 text-xs text-ink-2">{c.lineNo}</span>
@@ -157,10 +171,13 @@ export const RAIL_BOXES: RailBox[] = [
                   Needs your confirmation
                 </span>
               )}
-              <span className="sr-only">{lineByNo(c.lineNo)?.shortName}</span>
+              <span className="sr-only">{lineName(s.declaration, c.lineNo)}</span>
             </li>
           );
         })}
+        {s.declaration.classifications.length > CODES_SHOWN ? (
+          <li className="text-xs text-ink-2">and {s.declaration.classifications.length - CODES_SHOWN} more lines</li>
+        ) : null}
       </ul>
     ),
   },
@@ -171,6 +188,7 @@ export const RAIL_BOXES: RailBox[] = [
     filledBy: "extract",
     explain:
       "Customs procedure code. 4000 000 is read as home use with no previous procedure and no national code; this sample has not verified that reading.",
+    explainUploaded: "Customs procedure code, as you entered it. ClearPath does not check it.",
     value: () => `${consignment.declaration.cpcA} ${consignment.declaration.cpcB}`,
   },
   {
@@ -190,40 +208,72 @@ export const RAIL_BOXES: RailBox[] = [
     ...BOX_LABELS[46],
     filledBy: "duty",
     explain: "The value customs taxes: cost, insurance and freight plus a 1% landing charge, in taka.",
-    value: () => (
-      <>
-        {bdt(dutyTotals.avBdt)}
-        <Sub>across {lineItems.length} items</Sub>
-      </>
-    ),
+    value: (s, { boe, working }) => {
+      const rows = dutyRows(s.declaration, s.hsPick, boe, s.hsInfo);
+      const sums = dutySums(rows);
+      if (sums.taxedLines === 0) return "Not worked out";
+      return (
+        <>
+          <span className={working ? "text-ink-2" : undefined}>{bdt(sums.avBdt)}</span>
+          <Sub>{working ? WORKING : `across ${countOf(sums, rows, "items")}`}</Sub>
+        </>
+      );
+    },
   },
   {
     box: 47,
     ...BOX_LABELS[47],
     filledBy: "duty",
     explain: "All import taxes together: CD, RD, SD, VAT, AT and AIT.",
-    value: (s) => {
-      const { totalTax, provisional } = consignmentTax(s.hsPick);
-      if (!provisional) {
-        return (
-          <>
-            {bdt(totalTax)}
-            <Sub>CD, RD, SD, VAT, AT, AIT</Sub>
-          </>
-        );
-      }
-      const pending = unconfirmedLines(s.hsPick)
-        .map((l) => l.shortName)
-        .join(", ");
+    value: (s, { boe, working }) => {
+      const rows = dutyRows(s.declaration, s.hsPick, boe, s.hsInfo);
+      const sums = dutySums(rows);
+      if (sums.taxedLines === 0) return "Not worked out";
+      const pending = rows.filter((r) => r.result && !r.confirmed).map((r) => r.line.shortName);
+      const settled = !working && !sums.provisional && !sums.leftOut;
       return (
         <>
-          <span className="text-ink-2">{bdt(totalTax)}</span>
-          <Sub>Provisional until you confirm the HS code for {pending}</Sub>
+          <span className={settled ? undefined : "text-ink-2"}>{bdt(sums.totalTax)}</span>
+          {working ? <Sub>{WORKING}</Sub> : null}
+          {settled ? <Sub>CD, RD, SD, VAT, AT, AIT</Sub> : null}
+          {!working && sums.leftOut ? <Sub>Leaves out {sums.leftOut}, with no tax worked out</Sub> : null}
+          {!working && sums.provisional ? (
+            <Sub>Provisional until you confirm the HS code for {pending.join(", ")}</Sub>
+          ) : null}
         </>
       );
     },
   },
 ];
+
+/**
+ * What a box holds now, or undefined while it is empty. The sample's boxes fill step by step;
+ * an uploaded declaration's hold whatever was read, entered or worked out so far.
+ */
+function boxValue(b: RailBox, demo: DemoApi, answer: RailAnswer): ReactNode | undefined {
+  if (demo.declaration.kind === "sample") return demo.done[b.filledBy] ? b.value(demo, answer) : undefined;
+  const { done } = demo;
+  const walked = doneSteps(demo.declaration, done);
+  if (b.box === 33) {
+    return done.extract || Object.keys(demo.hsPick).length > 0 ? b.value(demo, answer) : undefined;
+  }
+  if (b.box === 46 || b.box === 47) return walked.duty && answer.boe ? b.value(demo, answer) : undefined;
+  return uploadedValue(b.box, demo.declaration.upload, answer.boe);
+}
+
+/** How many of the rail's boxes hold a value. */
+export function useFilledBoxes(): number {
+  const demo = useDemo();
+  const boe = useLiveBoe();
+  return RAIL_BOXES.filter((b) => boxValue(b, demo, { boe, working: false }) !== undefined).length;
+}
+
+/** "CP-2611-0412 · Customs House, Chattogram"; nothing until there is a declaration. */
+function heading(declaration: CurrentDeclaration, started: boolean): string | undefined {
+  if (declaration.kind === "sample") return started ? `${declaration.id} · ${consignment.customsOffice.name}` : undefined;
+  const office = declaration.upload.details.officeCode.trim();
+  return office ? `${declaration.id} · Customs office ${office}` : declaration.id;
+}
 
 /**
  * Live Bill of Entry draft: boxes fill as each step completes. Rendered twice: in the aside
@@ -235,24 +285,31 @@ export function DeclarationRail({ className, placement = "aside" }: { className?
   // The rail renders twice (aside and drawer), so its ids must be unique per instance.
   const titleId = useId();
   const countId = useId();
-  const filled = RAIL_BOXES.filter((b) => demo.done[b.filledBy]).length;
-  const permits = useLiveBoe()?.permits;
+  const { declaration } = demo;
+  const uploaded = declaration.kind === "upload";
+  const done = doneSteps(declaration, demo.done);
+  const filled = useFilledBoxes();
+  const boe = useLiveBoe();
+  const working = useLiveDeclaration().status === "loading";
+  const permits = permitsOf(declaration, boe);
   const apiReady = useApiReadyToFile();
   const blocking = blockingPermits(demo.permitAction, permits);
   const toCheck = permitsToCheck(demo.permitAction, permits);
   // Only a complete draft is stamped: every box filled, no blocking permit, every code confirmed,
-  // and, when the API works the draft out, its checks agree.
+  // and, when the API works the draft out, its checks agree. An uploaded declaration may leave
+  // optional boxes empty; the API's checks decide.
   const ready =
-    filled === RAIL_BOXES.length &&
-    demo.done["bill-of-entry"] &&
+    (uploaded || filled === RAIL_BOXES.length) &&
+    done["bill-of-entry"] &&
     blocking.length === 0 &&
-    allHsConfirmed(demo.hsPick) &&
+    allHsConfirmed(demo.hsPick, declaration.classifications) &&
     apiReady !== false;
   // On the Bill of Entry step the sheet beside the aside carries the same stamp; print it once.
   const onBoe = pathname.replace(/\/+$/, "") === stepBySlug("bill-of-entry").href.replace(/\/+$/, "");
   const showReady = ready && !(placement === "aside" && onBoe);
   // The permit check runs on the step after Duty, so from then on the draft shows its verdict.
-  const showPermits = demo.done.duty || demo.done.permits;
+  const showPermits = (done.duty || done.permits) && (!uploaded || boe !== undefined);
+  const title = heading(declaration, demo.done.upload);
 
   return (
     <section aria-labelledby={titleId} aria-describedby={countId} className={cx("flex flex-col gap-3", className)}>
@@ -264,15 +321,13 @@ export function DeclarationRail({ className, placement = "aside" }: { className?
           {filled} of {RAIL_BOXES.length} boxes filled
         </p>
       </div>
-      <p className="-mt-2 text-xs text-ink-2">
-        {consignment.id} · {consignment.customsOffice.name}
-      </p>
+      {title ? <p className="-mt-2 text-xs break-words text-ink-2">{title}</p> : null}
 
       {/* One form-green hairline between cells, as on the hero excerpt and the SAD sheet */}
       <div className="grid gap-px bg-form/30 p-px">
         {RAIL_BOXES.map((b) => {
-          const isFilled = demo.done[b.filledBy];
-          const state: SadCellState = isFilled ? (b.state?.(demo) ?? "filled") : "empty";
+          const value = boxValue(b, demo, { boe, working });
+          const state: SadCellState = value === undefined ? "empty" : (b.state?.(demo) ?? "filled");
           return (
             <SadCell
               key={b.box}
@@ -280,10 +335,12 @@ export function DeclarationRail({ className, placement = "aside" }: { className?
               label={b.label}
               labelBn={b.labelBn}
               state={state}
-              value={isFilled ? b.value(demo) : undefined}
+              value={value}
               className="rounded-none! border-transparent!"
             >
-              {demo.explain ? <p className="text-xs text-ink-2">{b.explain}</p> : null}
+              {demo.explain ? (
+                <p className="text-xs text-ink-2">{(uploaded && b.explainUploaded) || b.explain}</p>
+              ) : null}
             </SadCell>
           );
         })}
@@ -312,10 +369,11 @@ export function DeclarationRail({ className, placement = "aside" }: { className?
                 .map(
                   (p) =>
                     // Item names as printed (no lowercasing: "Bluetooth", "LED", "Wi-Fi" are names).
-                    `${permitName(p)} for line${p.lines.length > 1 ? "s" : ""} ${andList(p.lines)} (${p.lines
-                      .map((n) => lineByNo(n)?.shortName)
-                      .filter(Boolean)
-                      .join(", ")})`,
+                    uploaded
+                      ? `${permitName(p)} for ${goodsOf(declaration, p)}`
+                      : `${permitName(p)} for line${p.lines.length > 1 ? "s" : ""} ${andList(p.lines)} (${p.lines
+                          .map((n) => lineName(declaration, n))
+                          .join(", ")})`,
                 )
                 .join("; ")}
             </p>

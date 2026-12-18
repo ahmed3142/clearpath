@@ -2,14 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { FileText, X } from "lucide-react";
-import { useDemo } from "@/lib/demo-store";
-import { DeclarationRail, RAIL_BOXES } from "./DeclarationRail";
+import { DeclarationRail, RAIL_BOXES, useFilledBoxes } from "./DeclarationRail";
 
 /** Below lg the rail lives in a bottom sheet, opened from a bar pinned to the viewport bottom. */
 export function RailDrawer() {
   const ref = useRef<HTMLDialogElement>(null);
-  const { done } = useDemo();
-  const filled = RAIL_BOXES.filter((b) => done[b.filledBy]).length;
+  const filled = useFilledBoxes();
 
   // The sheet sits in an lg:hidden wrapper. If the viewport grows past lg while it is
   // open (a tablet rotated to landscape), close it so the page does not stay inert.

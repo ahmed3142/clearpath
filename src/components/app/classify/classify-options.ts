@@ -1,0 +1,86 @@
+// The codes a line offers on the Classify step, from the API's suggestions or the sample's,
+// plus a code the agent typed or confirmed that is in neither list.
+
+import type { LiveBoe } from "@/lib/api/boe";
+import type { HsOption } from "@/lib/api/hs";
+import { lineByNo, type ClassifiedLine, type HsResolution } from "@/lib/declaration";
+import { dutyFor } from "@/lib/sample-data";
+
+export type CodeOption = HsOption & {
+  /** More about the code, shown while it is chosen. */
+  note?: string;
+  /** The sample's made-up confidence. A code from the API never has one. */
+  confidence?: number;
+};
+
+export function sampleOptions(cls: ClassifiedLine): CodeOption[] {
+  return (cls.candidates ?? []).map((c) => ({
+    code: c.code,
+    description: c.description,
+    ...(c.context ? { context: c.context } : {}),
+    rates: c.rates,
+    ttiPct: c.ttiPct,
+    reason: c.reason,
+    taxBdt: c.taxIfChosenBdt,
+    ...(c.note ? { note: c.note } : {}),
+    confidence: c.confidence,
+  }));
+}
+
+/** The suggestions, then the code the agent typed, then the confirmed code, each only once. */
+export function withOwnCodes(
+  suggested: readonly CodeOption[],
+  typed: CodeOption | undefined,
+  confirmed: CodeOption | undefined,
+): CodeOption[] {
+  const list = [...suggested];
+  for (const own of [typed, confirmed]) if (own && !list.some((o) => o.code === own.code)) list.push(own);
+  return list;
+}
+
+/**
+ * The line's confirmed code as an option, for when the suggestions do not include it. Its tax
+ * is the API's, from the Bill of Entry draft, or on the sample the code's own rates.
+ */
+export function confirmedOption(
+  hs: HsResolution,
+  lineNo: number,
+  live: boolean,
+  boe?: LiveBoe,
+): CodeOption | undefined {
+  if (!hs.confirmed || !hs.info) return undefined;
+  const { code, description, context, rates, ttiPct, manualReason } = hs.info;
+  const item = boe?.draft.items.find((i) => i.lineNo === lineNo && i.hsCode === code && !i.noTaxReason);
+  const line = live ? undefined : lineByNo(lineNo);
+  const taxBdt = live ? item?.taxTotal : line && rates ? dutyFor(line, { code, rates }).totalTax : undefined;
+  return {
+    code,
+    description,
+    ...(context ? { context } : {}),
+    rates,
+    ttiPct,
+    ...(manualReason ? { manualReason } : {}),
+    reason: "You confirmed this code. It is not one of the codes suggested here.",
+    ...(taxBdt === undefined ? {} : { taxBdt }),
+  };
+}
+
+/**
+ * The closest heading above a code that says what it is. "Lithium" means nothing without
+ * "Primary cells and primary batteries", and "Other" can sit under another "Other".
+ */
+export function nearestHeading(context: string | undefined): string | undefined {
+  const headings = (context ?? "").split(" > ").filter((h) => h !== "");
+  return headings.findLast((h) => !/^other[:;.]?$/i.test(h.trim())) ?? headings.at(-1);
+}
+
+export type TaxSpread = { low: CodeOption & { taxBdt: number }; high: CodeOption & { taxBdt: number } };
+
+/** The least and the most tax the line's codes would put on it, or undefined when they agree. */
+export function taxSpread(options: readonly CodeOption[]): TaxSpread | undefined {
+  const priced = options.filter((o): o is TaxSpread["low"] => o.taxBdt !== undefined);
+  if (priced.length < 2) return undefined;
+  const low = priced.reduce((a, b) => (b.taxBdt < a.taxBdt ? b : a));
+  const high = priced.reduce((a, b) => (b.taxBdt > a.taxBdt ? b : a));
+  return high.taxBdt > low.taxBdt ? { low, high } : undefined;
+}

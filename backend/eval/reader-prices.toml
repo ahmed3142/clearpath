@@ -1,0 +1,54 @@
+# What each model costs, for tools/compare_readers.py. Standard (not batch) prices in US dollars
+# per million tokens. Check each page again on the day you run the comparison, and change `checked`.
+# No cache prices are needed: Claude caches only when asked, and app/extract/openai_reader.py
+# switches OpenAI's caching off (it would bill cache writes at 1.25 times the input price).
+# A model missing from this file is still scored, but its cost is reported as unknown.
+#
+# `max_input_tokens`: above this, one request costs more. Our documents are far below it, so the
+# script does not price such a request; it reports the cost as unknown.
+
+[exchange]
+bdt_per_usd = "124.70"
+what = "Bangladesh Bank weighted average, USD/BDT, 17 Dec 2026"
+url = "https://www.bb.org.bd/en/index.php/econdata/exchangerate"
+checked = 2026-12-17
+
+[models.claude-sonnet-5-5]
+input = "2.00"
+output = "10.00"
+url = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = 2026-12-17
+
+[models.claude-haiku-5-5]
+input = "0.10"
+output = "0.50"
+max_input_tokens = 100_000
+url = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = 2026-12-17
+
+[models.claude-opus-5-5]
+input = "4.00"
+output = "20.00"
+url = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = 2026-12-17
+
+[models."gpt-6.2-sol"]
+input = "2.00"
+output = "10.00"
+max_input_tokens = 272_000
+url = "https://developers.openai.com/api/docs/pricing"
+checked = 2026-12-17
+
+[models."gpt-6.1-terra"]
+input = "1.00"
+output = "5.00"
+max_input_tokens = 272_000
+url = "https://developers.openai.com/api/docs/pricing"
+checked = 2026-12-17
+
+[models.gpt-6-luna]
+input = "0.10"
+output = "0.50"
+max_input_tokens = 272_000
+url = "https://developers.openai.com/api/docs/pricing"
+checked = 2026-12-17

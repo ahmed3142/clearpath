@@ -13,8 +13,10 @@ from app.boe.routes import router as boe_router
 from app.config import get_settings
 from app.duty.routes import router as duty_router
 from app.errors import InputError
+from app.extract.routes import router as extract_router
 from app.hs.routes import get_suggester
 from app.hs.routes import router as hs_router
+from app.limits import BodyLimitMiddleware, RateLimitMiddleware
 from app.permits.routes import router as permits_router
 from app.permits.rules import get_rules
 from app.responses import ApiResponse, fail, ok
@@ -42,11 +44,15 @@ def create_app() -> FastAPI:
     get_rules()  # the same for the permit rules
     get_suggester()  # and for the HS model, its vectors and the keyword index
     app = FastAPI(title="ClearPath API", version=settings.version)
+    # The last one added runs first: CORS goes around the limits, so the site can read a 429 or 413.
+    app.add_middleware(BodyLimitMiddleware, settings=settings)
+    app.add_middleware(RateLimitMiddleware, settings=settings)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.origins,
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["Retry-After"],
     )
 
     @app.exception_handler(RequestValidationError)
@@ -76,6 +82,7 @@ def create_app() -> FastAPI:
     app.include_router(permits_router)
     app.include_router(hs_router)
     app.include_router(boe_router)
+    app.include_router(extract_router)
 
     @app.get("/health")
     def health() -> ApiResponse[Health]:

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { cx } from "@/lib/cx";
 
 type Variant = "primary" | "secondary" | "quiet";
@@ -28,7 +28,7 @@ type CommonProps = {
 };
 
 type ButtonAsLink = CommonProps & { href: string; external?: boolean };
-type ButtonAsButton = CommonProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> & { href?: undefined };
+type ButtonAsButton = CommonProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> & { href?: undefined; ref?: Ref<HTMLButtonElement> };
 
 export type ButtonProps = ButtonAsLink | ButtonAsButton;
 

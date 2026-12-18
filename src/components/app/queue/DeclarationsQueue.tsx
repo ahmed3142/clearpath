@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { lineName, permitsOf, SAMPLE_DECLARATION } from "@/lib/current-declaration";
 import { useDemo, type DemoState } from "@/lib/demo-store";
-import { allHsConfirmed, blockingPermits, permitName } from "@/lib/declaration";
+import { allHsConfirmed, blockingPermits, permitName, unconfirmedLines } from "@/lib/declaration";
 import { count, usd } from "@/lib/format";
 import { useApiReadyToFile, useLiveBoe } from "@/lib/live-declaration";
 import { consignment, queue, queueNotes, type PermitCheck, type QueueItem, type QueueStatus } from "@/lib/sample-data";
 import { STEPS } from "@/lib/steps";
 import { cx } from "@/lib/cx";
+import { UploadedQueue } from "./UploadedQueue";
 import { ExplainNote, SampleName, shortDate, withoutSampleMark } from "./text";
 
 /** The one consignment that opens in this prototype. Every other row is a sample row. */
@@ -65,15 +67,17 @@ const scrollEdges = {
 function demoRow(
   item: QueueItem,
   s: Pick<DemoState, "done" | "hsPick" | "permitAction">,
-  permits?: readonly PermitCheck[],
+  permits: readonly PermitCheck[],
   apiReady?: boolean,
 ): QueueItem {
   const block = blockingPermits(s.permitAction, permits)[0];
   if (block) return { ...item, status: "Needs permit", flag: item.flag ?? `${permitName(block)} missing` };
-  if (s.done["bill-of-entry"] && allHsConfirmed(s.hsPick) && apiReady !== false) {
+  if (s.done["bill-of-entry"] && allHsConfirmed(s.hsPick, SAMPLE_DECLARATION.classifications) && apiReady !== false) {
     return { ...item, status: "Ready to file", flag: "Checked, ready to key into ASYCUDA World" };
   }
-  return { ...item, status: "Draft", flag: allHsConfirmed(s.hsPick) ? "BTRC NOC received" : "HS code for LED bulbs to confirm" };
+  const waiting = unconfirmedLines(s.hsPick, SAMPLE_DECLARATION.classifications);
+  const codes = waiting.length === 1 ? `HS code for ${lineName(SAMPLE_DECLARATION, waiting[0])}` : `${waiting.length} HS codes`;
+  return { ...item, status: "Draft", flag: waiting.length === 0 ? "BTRC NOC received" : `${codes} to confirm` };
 }
 
 /** Filed and assessed rows have left the agent's desk: their text steps down to ink-2. */
@@ -92,10 +96,16 @@ function FreeDays({ item }: { item: QueueItem }) {
   );
 }
 
+/** The declaration in this tab: the agent's own invoice alone, or the sample in its sample queue. */
 export function DeclarationsQueue() {
+  const { declaration } = useDemo();
+  return declaration.kind === "upload" ? <UploadedQueue declaration={declaration} /> : <SampleQueue />;
+}
+
+function SampleQueue() {
   const router = useRouter();
   const { done, hsPick, permitAction, explain } = useDemo();
-  const permits = useLiveBoe()?.permits;
+  const permits = permitsOf(SAMPLE_DECLARATION, useLiveBoe());
   const apiReady = useApiReadyToFile();
   const rows = queue.map((q) =>
     q.id === DEMO_ID ? demoRow(q, { done, hsPick, permitAction }, permits, apiReady) : q,
@@ -126,10 +136,15 @@ export function DeclarationsQueue() {
             {consignment.customsOffice.name} ({consignment.customsOffice.code})
           </p>
         </div>
-        <Button href={demoHref}>
-          Open the demo declaration
-          <ArrowRight aria-hidden="true" />
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button href={demoHref}>
+            Open the demo declaration
+            <ArrowRight aria-hidden="true" />
+          </Button>
+          <Button href={STEPS[0].href} variant="secondary">
+            Upload your own invoice
+          </Button>
+        </div>
       </div>
 
       <p className="text-sm text-ink-2">

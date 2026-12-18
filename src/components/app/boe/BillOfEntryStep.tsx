@@ -7,14 +7,16 @@ import { Stamp } from "@/components/sad/Stamp";
 import { Button } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
 import { useDemo } from "@/lib/demo-store";
+import { DraftPending, useDraftPending } from "@/components/app/DraftPending";
 import { LiveStatus } from "@/components/app/LiveStatus";
-import { lineNamesForSentence } from "@/components/app/permits/permit-view";
+import { goodsOf } from "@/components/app/permits/permit-view";
 import { blockingPermits, permitName } from "@/lib/declaration";
 import { useLiveBoe, useLiveDeclaration } from "@/lib/live-declaration";
-import { consignment, lineItems, sadBoxes } from "@/lib/sample-data";
+import { permitsOf } from "@/lib/current-declaration";
+import { consignment } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { bdt } from "@/lib/format";
-import { asycudaText, checkViews, declarationTotal, itemViews, sadAmount } from "./boe-model";
+import { asycudaText, checkViews, declarationTotal, draftOf, itemViews, sadAmount } from "./boe-model";
 import { SadSheet } from "./SadSheet";
 import { CHECKS_ANCHOR, CheckLine, checkTally, ValidationList } from "./ValidationList";
 
@@ -45,7 +47,11 @@ async function copyText(text: string): Promise<boolean> {
 
 /** Step 6: the SAD-format draft, the checks run on it, and the way out to ASYCUDA World. */
 export function BillOfEntryStep() {
-  const { hsPick, permitAction, explain, done, markDone } = useDemo();
+  return useDraftPending() ? <DraftPending slug="bill-of-entry" /> : <BillOfEntry />;
+}
+
+function BillOfEntry() {
+  const { declaration, hsPick, hsInfo, permitAction, explain, done, markDone } = useDemo();
   const checksTitleId = useId();
   const [copy, setCopy] = useState<CopyState>("idle");
   const resetTimer = useRef<number | undefined>(undefined);
@@ -54,14 +60,22 @@ export function BillOfEntryStep() {
   // While the API works out a new answer, the one on screen may be for earlier choices:
   // nothing is ready, copied or printed from it.
   const working = useLiveDeclaration().status === "loading";
-  const items = itemViews(hsPick, boe);
+  const items = itemViews(declaration, hsPick, boe, hsInfo);
+  const draft = draftOf(declaration, boe);
+  const office =
+    declaration.kind === "upload"
+      ? `customs office ${declaration.upload.details.officeCode.trim()}`
+      : `${consignment.customsOffice.name} (office ${consignment.customsOffice.code})`;
   const totalTax = declarationTotal(items);
-  const checks = checkViews(hsPick, permitAction, boe);
+  const checks = checkViews(declaration, hsPick, permitAction, boe, hsInfo);
   const blockers = checks.filter((c) => c.blocking);
   const ready = blockers.length === 0 && !working;
-  const permitBlock = blockingPermits(permitAction, boe?.permits)[0];
+  const missingPermits = blockingPermits(permitAction, permitsOf(declaration, boe));
+  const permitBlock = missingPermits[0];
   // The permit banner below stands for the check that reports it; every other blocker gets its own row.
   const otherBlockers = blockers.filter((b) => !(permitBlock && (b.id === "permits" || b.id === "btrc-noc-missing")));
+  // One check reports every missing permit; each is its own thing to fix.
+  const toFix = otherBlockers.length + Math.max(missingPermits.length, blockers.length - otherBlockers.length);
   // Non-blocking checks that still deserve a look; listed above the form so they are not five screens down.
   const notes = checks.filter((c) => !c.blocking && c.kind !== "pass");
   const step = stepBySlug("bill-of-entry");
@@ -78,7 +92,7 @@ export function BillOfEntryStep() {
     // Clear the status first so a repeat click changes the live region and is announced again.
     window.clearTimeout(resetTimer.current);
     setCopy("idle");
-    const ok = await copyText(asycudaText(hsPick, boe));
+    const ok = await copyText(asycudaText(declaration, hsPick, boe, hsInfo));
     window.requestAnimationFrame(() => setCopy(ok ? "copied" : "failed"));
     resetTimer.current = window.setTimeout(() => setCopy("idle"), 4000);
   }
@@ -94,9 +108,9 @@ export function BillOfEntryStep() {
             </span>
           </h1>
           <p className="max-w-[64ch] text-ink-2">
-            The draft in SAD format, {consignment.declaration.type} at {consignment.customsOffice.name} (office{" "}
-            {consignment.customsOffice.code}), with {lineItems.length} item blocks. Every value carries its box number,
-            ready to key into ASYCUDA World.
+            The draft in SAD format, {consignment.declaration.type} at {office}, with {items.length} item{" "}
+            {items.length === 1 ? "block" : "blocks"}. Every value carries its box number, ready to key into ASYCUDA
+            World.
           </p>
           <LiveStatus />
         </div>
@@ -147,7 +161,7 @@ export function BillOfEntryStep() {
           ) : (
             <>
               <p className="flex items-center gap-2 bg-card px-4 py-3 text-sm font-medium text-ink sm:px-5">
-                Not ready to file: {blockers.length} {blockers.length === 1 ? "thing" : "things"} to fix first
+                Not ready to file: {toFix} {toFix === 1 ? "thing" : "things"} to fix first
               </p>
               {permitBlock ? (
                 <div className="flex flex-col gap-3 border-t border-rule bg-stamp-tint px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -155,9 +169,16 @@ export function BillOfEntryStep() {
                     <Stamp tone="stamp" text="Missing" className="self-start sm:self-center" />
                     <p className="text-sm text-ink">
                       <span className="font-medium">
-                        {permitName(permitBlock)} for the {lineNamesForSentence(permitBlock)}.
+                        {permitName(permitBlock)} for {goodsOf(declaration, permitBlock)}.
                       </span>{" "}
-                      <span className="text-ink-2">Apply on BSW before filing, or the Bill of Entry will stall at customs.</span>
+                      <span className="text-ink-2">
+                        {permitBlock.id === "ccie-irc" || permitBlock.id === "btrc-enlistment"
+                          ? "It must be on file before filing, or the Bill of Entry will stall at customs."
+                          : "Apply on BSW before filing, or the Bill of Entry will stall at customs."}
+                        {missingPermits.length > 1
+                          ? ` ${missingPermits.length - 1} more ${missingPermits.length === 2 ? "document is" : "documents are"} missing.`
+                          : ""}
+                      </span>
                     </p>
                   </div>
                   <Button href={`${prev.href}`} variant="primary" className="self-start sm:self-center">
@@ -227,14 +248,17 @@ export function BillOfEntryStep() {
             working && "opacity-60",
           )}
         >
+          {draft ? (
           <SadSheet
-            draft={boe?.draft ?? sadBoxes}
+            draft={draft}
+            declaration={declaration}
             live={boe !== undefined}
             items={items}
             ready={ready}
             explain={explain}
             permitBlock={permitBlock ? permitName(permitBlock) : undefined}
           />
+          ) : null}
         </div>
       </section>
 

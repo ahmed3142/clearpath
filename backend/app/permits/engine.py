@@ -97,7 +97,16 @@ def _assess(rule: Rule, code: str, words: tuple[str, ...]) -> _Hit | None:
     for clause in rule.clauses:
         if not clause.matches_code(code):
             continue
-        if not clause.words or any(has_phrase(words, phrase) for phrase in clause.words):
+        said = any(has_phrase(words, phrase) for phrase in clause.words)
+        if clause.only_with_words:
+            if not said:
+                continue
+            hit = _Hit(
+                "check",
+                f"the invoice says the goods are {clause.words_mean}, but this permit's own "
+                "codes do not include this line's code. Check the code and the permit.",
+            )
+        elif said or not clause.words:
             hit = _Hit(clause.confidence or rule.confidence)
         else:
             hit = _Hit(

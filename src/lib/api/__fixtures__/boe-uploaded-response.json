@@ -1,0 +1,1361 @@
+{
+ "draft": {
+  "form": "Detailed Declaration - New [2014] - S.A.D., hardcopy (ASYCUDA World)",
+  "formSource": "https://bangladeshcustoms.gov.bd/download/Bill_of_Entry_SAD_form.pdf",
+  "colourBand": "Blue (import), NBR Order 120/2001 para 4(iv). Printed on A4, para 4(i).",
+  "header": [
+   {
+    "box": "Office Code",
+    "label": "Office Code",
+    "value": "301",
+    "parts": [],
+    "verified": true,
+    "note": "Customs House, Chattogram."
+   },
+   {
+    "box": "Registration",
+    "label": "Registration",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "Blank in the draft. ASYCUDA World assigns it on registration."
+   },
+   {
+    "box": "Manifest",
+    "label": "Manifest",
+    "value": "",
+    "parts": [],
+    "verified": false,
+    "note": "IGM rotation number. The format is our assumption."
+   }
+  ],
+  "general": [
+   {
+    "box": "1",
+    "label": "DECLARATION",
+    "value": "IM 4",
+    "parts": [],
+    "verified": true,
+    "note": "IM 4 = commercial import for home use (NBR e-payment brochure; NBR IM-4 statement)."
+   },
+   {
+    "box": "2",
+    "label": "Consignor/Exporter",
+    "value": "Test Exporter Co",
+    "parts": [
+     {
+      "label": "BIN:",
+      "value": ""
+     }
+    ],
+    "verified": true,
+    "note": "Exporter BIN left blank."
+   },
+   {
+    "box": "3",
+    "label": "Page",
+    "value": "1 / 1",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "4",
+    "label": "N/A",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "Not used."
+   },
+   {
+    "box": "5",
+    "label": "Items",
+    "value": "4",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "6",
+    "label": "Tot pack.",
+    "value": "119",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "7",
+    "label": "Agent Reference number",
+    "value": "TEST-REF-1",
+    "parts": [],
+    "verified": true,
+    "note": "The agent's own reference."
+   },
+   {
+    "box": "8",
+    "label": "Consignee/Importer",
+    "value": "Test Importer Ltd",
+    "parts": [
+     {
+      "label": "BIN:",
+      "value": "9998887770001"
+     }
+    ],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "9",
+    "label": "N/A",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "Not used."
+   },
+   {
+    "box": "11",
+    "label": "N/A",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "Not used."
+   },
+   {
+    "box": "13",
+    "label": "N/A",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "Not used."
+   },
+   {
+    "box": "14",
+    "label": "Declarant/Agent",
+    "value": "Test Clearing Agent",
+    "parts": [
+     {
+      "label": "AIN:",
+      "value": "999000111"
+     }
+    ],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "15",
+    "label": "Country of export",
+    "value": "China",
+    "parts": [
+     {
+      "label": "15 C. E. Code",
+      "value": "CN"
+     }
+    ],
+    "verified": false,
+    "note": "ISO alpha-2 codes per a secondary source (unverified)."
+   },
+   {
+    "box": "16",
+    "label": "Country of origin",
+    "value": "China",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "17",
+    "label": "Country of destination",
+    "value": "Bangladesh",
+    "parts": [
+     {
+      "label": "17 C. D. Code",
+      "value": "BD"
+     }
+    ],
+    "verified": false,
+    "note": "ISO alpha-2 code per a secondary source (unverified)."
+   },
+   {
+    "box": "18",
+    "label": "(no label printed)",
+    "value": "",
+    "parts": [],
+    "verified": false,
+    "note": "Vessel name and nationality per a secondary source (unverified)."
+   },
+   {
+    "box": "19",
+    "label": "CF",
+    "value": "0",
+    "parts": [],
+    "verified": false,
+    "note": "Container flag. 1 = containerised is our assumption."
+   },
+   {
+    "box": "20",
+    "label": "Delivery terms",
+    "value": "CIF CHATTOGRAM",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "21",
+    "label": "N/A",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "Not used."
+   },
+   {
+    "box": "22",
+    "label": "Cur. Total Invoice Value",
+    "value": "USD 46,516.50",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "23",
+    "label": "Exch. rate",
+    "value": "121.5000",
+    "parts": [],
+    "verified": false,
+    "note": "Rate typed for a test, 30 Nov 2026. Replace with the customs rate in force on the registration date."
+   },
+   {
+    "box": "24",
+    "label": "Nature of transac.",
+    "value": "",
+    "parts": [],
+    "verified": false,
+    "note": "No LC; other codes are unverified."
+   },
+   {
+    "box": "25",
+    "label": "MOT",
+    "value": "1",
+    "parts": [],
+    "verified": false,
+    "note": "1 = sea per a secondary source (unverified)."
+   },
+   {
+    "box": "26",
+    "label": "MOT Domestic",
+    "value": "",
+    "parts": [],
+    "verified": false,
+    "note": "Not given."
+   },
+   {
+    "box": "27",
+    "label": "(no label printed)",
+    "value": "",
+    "parts": [],
+    "verified": false,
+    "note": "Port of entry per a secondary source (unverified)."
+   },
+   {
+    "box": "28",
+    "label": "Financial and banking data",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "No LC entered."
+   },
+   {
+    "box": "29",
+    "label": "(no label printed)",
+    "value": "301",
+    "parts": [],
+    "verified": false,
+    "note": "Office of entry per a secondary source (unverified). 301 = Customs House, Chattogram."
+   },
+   {
+    "box": "30",
+    "label": "Location of goods",
+    "value": "",
+    "parts": [],
+    "verified": false,
+    "note": "Filled after discharge. The code format is unverified."
+   },
+   {
+    "box": "40",
+    "label": "BL/AWB/TR/RR No",
+    "value": "TESTBL0001",
+    "parts": [
+     {
+      "label": "S/L",
+      "value": ""
+     }
+    ],
+    "verified": true,
+    "note": "S/L as the IGM line number is our assumption."
+   },
+   {
+    "box": "44",
+    "label": "Add. info Documents Produced Certificates and authorization",
+    "value": "INV LQE-26-01187 / 05-11-2026",
+    "parts": [
+     {
+      "label": "CRF/EXP No",
+      "value": ""
+     },
+     {
+      "label": "UP/UD",
+      "value": ""
+     },
+     {
+      "label": "A.D.",
+      "value": ""
+     },
+     {
+      "label": "INV",
+      "value": "LQE-26-01187 / 05-11-2026"
+     }
+    ],
+    "verified": true,
+    "note": "Putting IRC or LCA in this box is unverified, so they are not entered."
+   },
+   {
+    "box": "48",
+    "label": "Account Current No",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "49",
+    "label": "Warehouse Number / Period",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": "Not warehoused."
+   }
+  ],
+  "items": [
+   {
+    "itemNo": 1,
+    "lineNo": 1,
+    "hsCode": "8517.62.30",
+    "provisional": false,
+    "boxes": [
+     {
+      "box": "31",
+      "label": "Packages and description of goods",
+      "value": "Wi-Fi 6 router AX1800 dual band, 4 antennas, gigabit ports",
+      "parts": [
+       {
+        "label": "Marks and numbers",
+        "value": "C/NO. 1-60"
+       },
+       {
+        "label": "Fine/Penalty",
+        "value": ""
+       },
+       {
+        "label": "Nber of Pkgs",
+        "value": "60"
+       },
+       {
+        "label": "Pkg Code",
+        "value": "CT"
+       },
+       {
+        "label": "Containers No(s)",
+        "value": ""
+       },
+       {
+        "label": "Description of Goods",
+        "value": "Wi-Fi 6 router AX1800 dual band, 4 antennas, gigabit ports"
+       }
+      ],
+      "verified": true,
+      "note": "Pkg Code CT (cartons) is our assumption; the BD package code list was not checked."
+     },
+     {
+      "box": "32",
+      "label": "Item No.",
+      "value": "1",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "33",
+      "label": "HS Code",
+      "value": "8517.62.30",
+      "parts": [],
+      "verified": true,
+      "note": "8-digit code 85176230 in the Operative Tariff. ASYCUDA input format not checked."
+     },
+     {
+      "box": "34",
+      "label": "C. O. Code",
+      "value": "CN",
+      "parts": [],
+      "verified": false,
+      "note": "ISO alpha-2 country codes per a secondary source (unverified)."
+     },
+     {
+      "box": "35",
+      "label": "Gross weight (kg)",
+      "value": "648.00",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "37",
+      "label": "CPC",
+      "value": "",
+      "parts": [
+       {
+        "label": "a",
+        "value": ""
+       },
+       {
+        "label": "b",
+        "value": ""
+       }
+      ],
+      "verified": false,
+      "note": "4000 = home use with no previous procedure; 000 = no national code. Both meanings unverified."
+     },
+     {
+      "box": "38",
+      "label": "Net weight (kg)",
+      "value": "540.00",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "41",
+      "label": "Quant./Units",
+      "value": "1,200 PCS",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "42",
+      "label": "(no label printed)",
+      "value": "18,658.95",
+      "parts": [],
+      "verified": false,
+      "note": "Item price in USD: FOB 17,820.00 plus allocated freight and insurance 838.95. Box meaning per a secondary source (unverified)."
+     },
+     {
+      "box": "46",
+      "label": "Item Assessable value",
+      "value": "2,289,733.00",
+      "parts": [],
+      "verified": true,
+      "note": "BDT. (CIF 18,658.95 + 1% landing 186.59) x 121.5000, rounded to whole taka."
+     }
+    ],
+    "taxes": [
+     {
+      "type": "CD",
+      "taxBase": 2289733,
+      "ratePct": 10,
+      "amount": 228973,
+      "mp": ""
+     },
+     {
+      "type": "RD",
+      "taxBase": 2289733,
+      "ratePct": 0,
+      "amount": 0,
+      "mp": ""
+     },
+     {
+      "type": "SD",
+      "taxBase": 2518706,
+      "ratePct": 0,
+      "amount": 0,
+      "mp": ""
+     },
+     {
+      "type": "VAT",
+      "taxBase": 2518706,
+      "ratePct": 0,
+      "amount": 0,
+      "mp": ""
+     },
+     {
+      "type": "AT",
+      "taxBase": 2518706,
+      "ratePct": 7.5,
+      "amount": 188903,
+      "mp": ""
+     },
+     {
+      "type": "AIT",
+      "taxBase": 2289733,
+      "ratePct": 2,
+      "amount": 45795,
+      "mp": ""
+     }
+    ],
+    "taxTotal": 463671,
+    "noTaxReason": null
+   },
+   {
+    "itemNo": 2,
+    "lineNo": 2,
+    "hsCode": "8518.30.00",
+    "provisional": false,
+    "boxes": [
+     {
+      "box": "31",
+      "label": "Packages and description of goods",
+      "value": "Bluetooth 5.3 earbuds with charging case, black",
+      "parts": [
+       {
+        "label": "Marks and numbers",
+        "value": "C/NO. 61-84"
+       },
+       {
+        "label": "Fine/Penalty",
+        "value": ""
+       },
+       {
+        "label": "Nber of Pkgs",
+        "value": "24"
+       },
+       {
+        "label": "Pkg Code",
+        "value": "CT"
+       },
+       {
+        "label": "Containers No(s)",
+        "value": ""
+       },
+       {
+        "label": "Description of Goods",
+        "value": "Bluetooth 5.3 earbuds with charging case, black"
+       }
+      ],
+      "verified": true,
+      "note": "Pkg Code CT (cartons) is our assumption; the BD package code list was not checked."
+     },
+     {
+      "box": "32",
+      "label": "Item No.",
+      "value": "2",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "33",
+      "label": "HS Code",
+      "value": "8518.30.00",
+      "parts": [],
+      "verified": true,
+      "note": "8-digit code 85183000 in the Operative Tariff. ASYCUDA input format not checked."
+     },
+     {
+      "box": "34",
+      "label": "C. O. Code",
+      "value": "CN",
+      "parts": [],
+      "verified": false,
+      "note": "ISO alpha-2 country codes per a secondary source (unverified)."
+     },
+     {
+      "box": "35",
+      "label": "Gross weight (kg)",
+      "value": "192.50",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "37",
+      "label": "CPC",
+      "value": "",
+      "parts": [
+       {
+        "label": "a",
+        "value": ""
+       },
+       {
+        "label": "b",
+        "value": ""
+       }
+      ],
+      "verified": false,
+      "note": "4000 = home use with no previous procedure; 000 = no national code. Both meanings unverified."
+     },
+     {
+      "box": "38",
+      "label": "Net weight (kg)",
+      "value": "144.00",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "41",
+      "label": "Quant./Units",
+      "value": "2,400 PCS",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "42",
+      "label": "(no label printed)",
+      "value": "15,580.54",
+      "parts": [],
+      "verified": false,
+      "note": "Item price in USD: FOB 14,880.00 plus allocated freight and insurance 700.54. Box meaning per a secondary source (unverified)."
+     },
+     {
+      "box": "46",
+      "label": "Item Assessable value",
+      "value": "1,911,967.00",
+      "parts": [],
+      "verified": true,
+      "note": "BDT. (CIF 15,580.54 + 1% landing 155.81) x 121.5000, rounded to whole taka."
+     }
+    ],
+    "taxes": [
+     {
+      "type": "CD",
+      "taxBase": 1911967,
+      "ratePct": 25,
+      "amount": 477992,
+      "mp": ""
+     },
+     {
+      "type": "RD",
+      "taxBase": 1911967,
+      "ratePct": 5,
+      "amount": 95598,
+      "mp": ""
+     },
+     {
+      "type": "SD",
+      "taxBase": 2485557,
+      "ratePct": 0,
+      "amount": 0,
+      "mp": ""
+     },
+     {
+      "type": "VAT",
+      "taxBase": 2485557,
+      "ratePct": 15,
+      "amount": 372834,
+      "mp": ""
+     },
+     {
+      "type": "AT",
+      "taxBase": 2485557,
+      "ratePct": 7.5,
+      "amount": 186417,
+      "mp": ""
+     },
+     {
+      "type": "AIT",
+      "taxBase": 1911967,
+      "ratePct": 5,
+      "amount": 95598,
+      "mp": ""
+     }
+    ],
+    "taxTotal": 1228439,
+    "noTaxReason": null
+   },
+   {
+    "itemNo": 3,
+    "lineNo": 3,
+    "hsCode": "8504.40.90",
+    "provisional": false,
+    "boxes": [
+     {
+      "box": "31",
+      "label": "Packages and description of goods",
+      "value": "USB-C wall charger 20W PD, UK plug",
+      "parts": [
+       {
+        "label": "Marks and numbers",
+        "value": "C/NO. 85-114"
+       },
+       {
+        "label": "Fine/Penalty",
+        "value": ""
+       },
+       {
+        "label": "Nber of Pkgs",
+        "value": "30"
+       },
+       {
+        "label": "Pkg Code",
+        "value": "CT"
+       },
+       {
+        "label": "Containers No(s)",
+        "value": ""
+       },
+       {
+        "label": "Description of Goods",
+        "value": "USB-C wall charger 20W PD, UK plug"
+       }
+      ],
+      "verified": true,
+      "note": "Pkg Code CT (cartons) is our assumption; the BD package code list was not checked."
+     },
+     {
+      "box": "32",
+      "label": "Item No.",
+      "value": "3",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "33",
+      "label": "HS Code",
+      "value": "8504.40.90",
+      "parts": [],
+      "verified": true,
+      "note": "8-digit code 85044090 in the Operative Tariff. ASYCUDA input format not checked."
+     },
+     {
+      "box": "34",
+      "label": "C. O. Code",
+      "value": "CN",
+      "parts": [],
+      "verified": false,
+      "note": "ISO alpha-2 country codes per a secondary source (unverified)."
+     },
+     {
+      "box": "35",
+      "label": "Gross weight (kg)",
+      "value": "262.50",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "37",
+      "label": "CPC",
+      "value": "",
+      "parts": [
+       {
+        "label": "a",
+        "value": ""
+       },
+       {
+        "label": "b",
+        "value": ""
+       }
+      ],
+      "verified": false,
+      "note": "4000 = home use with no previous procedure; 000 = no national code. Both meanings unverified."
+     },
+     {
+      "box": "38",
+      "label": "Net weight (kg)",
+      "value": "210.00",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "41",
+      "label": "Quant./Units",
+      "value": "3,000 PCS",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "42",
+      "label": "(no label printed)",
+      "value": "10,837.27",
+      "parts": [],
+      "verified": false,
+      "note": "Item price in USD: FOB 10,350.00 plus allocated freight and insurance 487.27. Box meaning per a secondary source (unverified)."
+     },
+     {
+      "box": "46",
+      "label": "Item Assessable value",
+      "value": "1,329,895.00",
+      "parts": [],
+      "verified": true,
+      "note": "BDT. (CIF 10,837.27 + 1% landing 108.37) x 121.5000, rounded to whole taka."
+     }
+    ],
+    "taxes": [
+     {
+      "type": "CD",
+      "taxBase": 1329895,
+      "ratePct": 10,
+      "amount": 132990,
+      "mp": ""
+     },
+     {
+      "type": "RD",
+      "taxBase": 1329895,
+      "ratePct": 0,
+      "amount": 0,
+      "mp": ""
+     },
+     {
+      "type": "SD",
+      "taxBase": 1462885,
+      "ratePct": 0,
+      "amount": 0,
+      "mp": ""
+     },
+     {
+      "type": "VAT",
+      "taxBase": 1462885,
+      "ratePct": 15,
+      "amount": 219433,
+      "mp": ""
+     },
+     {
+      "type": "AT",
+      "taxBase": 1462885,
+      "ratePct": 7.5,
+      "amount": 109716,
+      "mp": ""
+     },
+     {
+      "type": "AIT",
+      "taxBase": 1329895,
+      "ratePct": 5,
+      "amount": 66495,
+      "mp": ""
+     }
+    ],
+    "taxTotal": 528634,
+    "noTaxReason": null
+   },
+   {
+    "itemNo": 4,
+    "lineNo": 4,
+    "hsCode": "3924.90.90",
+    "provisional": false,
+    "boxes": [
+     {
+      "box": "31",
+      "label": "Packages and description of goods",
+      "value": "Desk cable organiser, silicone, 5 slots",
+      "parts": [
+       {
+        "label": "Marks and numbers",
+        "value": "C/NO. 115-119"
+       },
+       {
+        "label": "Fine/Penalty",
+        "value": ""
+       },
+       {
+        "label": "Nber of Pkgs",
+        "value": "5"
+       },
+       {
+        "label": "Pkg Code",
+        "value": "CT"
+       },
+       {
+        "label": "Containers No(s)",
+        "value": ""
+       },
+       {
+        "label": "Description of Goods",
+        "value": "Desk cable organiser, silicone, 5 slots"
+       }
+      ],
+      "verified": true,
+      "note": "Pkg Code CT (cartons) is our assumption; the BD package code list was not checked."
+     },
+     {
+      "box": "32",
+      "label": "Item No.",
+      "value": "4",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "33",
+      "label": "HS Code",
+      "value": "3924.90.90",
+      "parts": [],
+      "verified": true,
+      "note": "8-digit code 39249090 in the Operative Tariff. ASYCUDA input format not checked."
+     },
+     {
+      "box": "34",
+      "label": "C. O. Code",
+      "value": "CN",
+      "parts": [],
+      "verified": false,
+      "note": "ISO alpha-2 country codes per a secondary source (unverified)."
+     },
+     {
+      "box": "35",
+      "label": "Gross weight (kg)",
+      "value": "52.80",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "37",
+      "label": "CPC",
+      "value": "",
+      "parts": [
+       {
+        "label": "a",
+        "value": ""
+       },
+       {
+        "label": "b",
+        "value": ""
+       }
+      ],
+      "verified": false,
+      "note": "4000 = home use with no previous procedure; 000 = no national code. Both meanings unverified."
+     },
+     {
+      "box": "38",
+      "label": "Net weight (kg)",
+      "value": "45.00",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "41",
+      "label": "Quant./Units",
+      "value": "500 SET",
+      "parts": [],
+      "verified": true,
+      "note": null
+     },
+     {
+      "box": "42",
+      "label": "(no label printed)",
+      "value": "1,439.74",
+      "parts": [],
+      "verified": false,
+      "note": "Item price in USD: FOB 1,375.00 plus allocated freight and insurance 64.74. Box meaning per a secondary source (unverified)."
+     },
+     {
+      "box": "46",
+      "label": "Item Assessable value",
+      "value": "176,678.00",
+      "parts": [],
+      "verified": true,
+      "note": "BDT. (CIF 1,439.74 + 1% landing 14.40) x 121.5000, rounded to whole taka."
+     }
+    ],
+    "taxes": [
+     {
+      "type": "CD",
+      "taxBase": 176678,
+      "ratePct": 25,
+      "amount": 44170,
+      "mp": ""
+     },
+     {
+      "type": "RD",
+      "taxBase": 176678,
+      "ratePct": 5,
+      "amount": 8834,
+      "mp": ""
+     },
+     {
+      "type": "SD",
+      "taxBase": 229682,
+      "ratePct": 40,
+      "amount": 91873,
+      "mp": ""
+     },
+     {
+      "type": "VAT",
+      "taxBase": 321555,
+      "ratePct": 15,
+      "amount": 48233,
+      "mp": ""
+     },
+     {
+      "type": "AT",
+      "taxBase": 321555,
+      "ratePct": 7.5,
+      "amount": 24117,
+      "mp": ""
+     },
+     {
+      "type": "AIT",
+      "taxBase": 176678,
+      "ratePct": 5,
+      "amount": 8834,
+      "mp": ""
+     }
+    ],
+    "taxTotal": 226061,
+    "noTaxReason": null
+   }
+  ],
+  "accounting": [
+   {
+    "box": "B",
+    "label": "Mode of payment",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "B",
+    "label": "Assessment number / Date",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "B",
+    "label": "Receipt number / Date",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "B",
+    "label": "Guarantee / Date",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "B",
+    "label": "DF/CVAT/FP BDT",
+    "value": "",
+    "parts": [],
+    "verified": true,
+    "note": null
+   },
+   {
+    "box": "B",
+    "label": "Total declaration BDT",
+    "value": "2,446,805.00",
+    "parts": [],
+    "verified": true,
+    "note": "Sum of the box 47 totals. Excludes the 10% AIT on the C&F commission (ITA 2023 s.122). ASYCUDA World's own rounding is not published, so its total may differ by a few taka."
+   }
+  ],
+  "notes": [
+   "Box labels are copied from NBR's SAD hardcopy. Boxes 18, 27, 29, 42, 43 and 45 have no printed label; their meaning comes from a secondary source.",
+   "Box 47 on the template has only column headers (Type, Tax base, Rate, Amount, MP). The CD, RD, SD, VAT, AT, AIT rows are our layout; ASYCUDA tax-type codes are unverified.",
+   "Boxes 50 to 54 (principal and transit) are not used for IM 4.",
+   "ClearPath prepares this draft. The agent keys it into ASYCUDA World; ClearPath does not submit."
+  ]
+ },
+ "checks": [
+  {
+   "id": "permits",
+   "title": "Required permits are not on file",
+   "result": "fail",
+   "detail": "Not on file: BTRC NOC to import radio communication apparatus (line 1); BTRC Enlistment certificate as a radio equipment importer, valid 2 years (line 1); CCI&E Import Registration Certificate (IRC) (lines 1, 2, 3 and 4). Apply on BSW before filing, or the B/E will stall. Also confirm: BTRC NOC to import radio communication apparatus (line 2); BTRC Enlistment certificate as a radio equipment importer, valid 2 years (line 2); Bank L/C and LCA (where applicable) (lines 1, 2, 3 and 4). Checked against our 24 permit rules; none of those for goods covers lines 3 and 4.",
+   "lines": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "sadBoxes": [
+    "44"
+   ],
+   "source": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf"
+  },
+  {
+   "id": "vat-wording-1",
+   "title": "Router VAT exemption wording does not match the tariff",
+   "result": "warn",
+   "detail": "The Operative Tariff shows VAT 0% for 8517.62.30. SRO 127-Ain/2026/332-Mushak exempts it at import only as \"computer modem\"; \"router\" appears only in the trader-stage table. If 15% VAT is charged, tax on line 1 rises by ৳3,77,806 (TTI 36.75% instead of 20.25%).",
+   "lines": [
+    1
+   ],
+   "sadBoxes": [
+    "47"
+   ],
+   "source": "https://nbr.gov.bd/uploads/sros/VAT_SRO-127.pdf"
+  },
+  {
+   "id": "exchange-rate-date",
+   "title": "Exchange rate is not yet the customs rate for the filing date",
+   "result": "warn",
+   "detail": "121.5000 is Rate typed for a test on 30 Nov 2026, not confirmed as the customs rate. Customs Act 2023 s.30 applies the rate in force on the registration date. Replace it before filing.",
+   "lines": [],
+   "sadBoxes": [
+    "23"
+   ],
+   "source": null
+  },
+  {
+   "id": "invoice-sum",
+   "title": "Invoice total equals the sum of lines",
+   "result": "pass",
+   "detail": "Lines add up to FOB USD 44,425.00. Plus freight 1,860.00 and insurance 231.50 gives CIF USD 46,516.50, the invoice total.",
+   "lines": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "sadBoxes": [
+    "22",
+    "42"
+   ],
+   "source": null
+  },
+  {
+   "id": "mass-packages",
+   "title": "Gross mass is at least net mass, and packages match the B/L",
+   "result": "pass",
+   "detail": "Gross 1,155.8 kg against net 939.0 kg, and gross is at least net on every line. 119 cartons on the packing list and on the B/L.",
+   "lines": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "sadBoxes": [
+    "6",
+    "35",
+    "38"
+   ],
+   "source": null
+  },
+  {
+   "id": "hs-in-tariff",
+   "title": "Every HS code exists in the FY2026-27 tariff",
+   "result": "pass",
+   "detail": "All 4 codes are in the FY2026-27 Operative Tariff.",
+   "lines": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "sadBoxes": [
+    "33"
+   ],
+   "source": null
+  },
+  {
+   "id": "hs-confirmed",
+   "title": "Every HS code confirmed by the agent",
+   "result": "pass",
+   "detail": "The agent confirmed all 4 codes.",
+   "lines": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "sadBoxes": [
+    "33"
+   ],
+   "source": null
+  },
+  {
+   "id": "freight-cap",
+   "title": "Freight is within the valuation cap",
+   "result": "pass",
+   "detail": "Freight USD 1,860.00 is 4.19% of FOB. Valuation Rules 2000 rule 10(2) caps freight at 20% of FOB.",
+   "lines": [],
+   "sadBoxes": [
+    "46"
+   ],
+   "source": "https://bangladeshcustoms.gov.bd/sro/9._SRO57-Law-2000-1821-Cus_2000_CustomsValuation(DeterminationOfValueForImportedGoods)Rules-2000_.pdf"
+  }
+ ],
+ "permits": {
+  "checks": [
+   {
+    "id": "btrc-noc-radio",
+    "agencyShort": "BTRC",
+    "agencyFull": "Bangladesh Telecommunication Regulatory Commission",
+    "document": "NOC to import radio communication apparatus",
+    "clpCode": null,
+    "clpCodeNote": "Probably 3803, or 3805 (release certificate for radio apparatus) where a release certificate is needed. Which code BSW uses for routers is not confirmed.",
+    "lines": [
+     1
+    ],
+    "reason": "Wi-Fi equipment transmits in the 2.4 and 5 GHz ISM bands. BTRC's 2024 radio equipment guideline says importing any radio equipment needs BTRC's prior permission (§1, §8(ঝ), §12), and importing without it is prohibited (§9(গ)). Routers must also be dual-band, after BTRC reinstated its single-band ban on 4 August 2025, and support IPv6 (§9(ণ)).",
+    "status": "missing",
+    "confidence": "required",
+    "whereToApply": "Bangladesh Single Window, bswnbr.gov.bd (BTRC CLP)",
+    "sources": [
+     "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf",
+     "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/04/CLP-380138023803-38053811-3813-Submission-Manual.pdf",
+     "https://thefinancialexpress.com.bd/trade/btrc-reinstates-ban-on-single-band-router-import-production"
+    ],
+    "checkedOn": "2026-12-04",
+    "conditions": []
+   },
+   {
+    "id": "btrc-noc-bluetooth",
+    "agencyShort": "BTRC",
+    "agencyFull": "Bangladesh Telecommunication Regulatory Commission",
+    "document": "NOC to import radio communication apparatus",
+    "clpCode": null,
+    "clpCodeNote": "No code confirmed. 3803 is BTRC's NOC for radio apparatus; whether 3811 (mobile handset accessories) applies instead is not confirmed.",
+    "lines": [
+     2
+    ],
+    "reason": "Bluetooth uses the 2.4 GHz ISM band, which the guideline covers with no low-power exemption (§8(ঝ), §10.1.3). Whether customs asks for a BTRC NOC for earbuds and smartwatches at clearance is not confirmed. A smartwatch may also count as IoT under §8(জ), which adds a cybersecurity or ISO/IEC 30141 certificate.",
+    "status": "missing",
+    "confidence": "check",
+    "whereToApply": "Bangladesh Single Window, bswnbr.gov.bd (BTRC CLP)",
+    "sources": [
+     "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf",
+     "https://bswnbr.gov.bd/trade-server/wp-content/uploads/2026/04/CLP-380138023803-38053811-3813-Submission-Manual.pdf",
+     "https://www.nemko.com/blog/updates-on-regulations-for-telecom-equipment-in-bangladesh"
+    ],
+    "checkedOn": "2026-12-04",
+    "conditions": []
+   },
+   {
+    "id": "btrc-enlistment",
+    "agencyShort": "BTRC",
+    "agencyFull": "Bangladesh Telecommunication Regulatory Commission",
+    "document": "Enlistment certificate as a radio equipment importer, valid 2 years",
+    "clpCode": null,
+    "clpCodeNote": null,
+    "lines": [
+     1
+    ],
+    "reason": "The guideline requires importers of radio equipment to hold BTRC's enlistment certificate. It is valid for 2 years (§7).",
+    "status": "missing",
+    "confidence": "required",
+    "whereToApply": "BTRC. Held by the importer, not applied for per shipment.",
+    "sources": [
+     "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf"
+    ],
+    "checkedOn": "2026-12-04",
+    "conditions": []
+   },
+   {
+    "id": "btrc-enlistment-confirm",
+    "agencyShort": "BTRC",
+    "agencyFull": "Bangladesh Telecommunication Regulatory Commission",
+    "document": "Enlistment certificate as a radio equipment importer, valid 2 years",
+    "clpCode": null,
+    "clpCodeNote": null,
+    "lines": [
+     2
+    ],
+    "reason": "The guideline requires importers of radio equipment to hold BTRC's enlistment certificate. It is valid for 2 years (§7).",
+    "status": "missing",
+    "confidence": "check",
+    "whereToApply": "BTRC. Held by the importer, not applied for per shipment.",
+    "sources": [
+     "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-btrc/2026/7/7290ebc4-0992-4ddb-ac5c-38d9fe5c20c6.pdf"
+    ],
+    "checkedOn": "2026-12-04",
+    "conditions": []
+   },
+   {
+    "id": "none-found",
+    "agencyShort": "None found",
+    "agencyFull": "No agency permit found",
+    "document": "No permit found in the rules we checked",
+    "clpCode": null,
+    "clpCodeNote": null,
+    "lines": [
+     3,
+     4
+    ],
+    "reason": "None of our 22 permit rules for goods covers these codes. Our rules cover BAEC, BAERA, BSTI, BTRC, CAAB, DGDA, DLS, DoE, DoEX, DoF and PQW. An absence cannot be proven, so confirm before filing.",
+    "status": "not required",
+    "confidence": "check",
+    "whereToApply": "Nothing found to apply for",
+    "sources": [],
+    "checkedOn": null,
+    "conditions": []
+   },
+   {
+    "id": "bank-lc-lca",
+    "agencyShort": "Bank",
+    "agencyFull": "LC-opening bank",
+    "document": "L/C and LCA (where applicable)",
+    "clpCode": null,
+    "clpCodeNote": null,
+    "lines": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "reason": "NBR Order 120/2001, paragraph 5, lists the L/C and the LCA, where applicable, among the documents filed with the Bill of Entry. An import paid another way may not have them.",
+    "status": "missing",
+    "confidence": "check",
+    "whereToApply": "Importer's bank",
+    "sources": [
+     "https://bangladeshcustoms.gov.bd/download/11._ORDER120-2001-Cus_2001_PrescribedBillOfEntryAndBillOfExportOrder-2001_.pdf"
+    ],
+    "checkedOn": "2026-12-04",
+    "conditions": []
+   },
+   {
+    "id": "ccie-irc",
+    "agencyShort": "CCI&E",
+    "agencyFull": "Office of the Chief Controller of Imports & Exports",
+    "document": "Import Registration Certificate (IRC)",
+    "clpCode": null,
+    "clpCodeNote": "CCI&E's BSW CLP 2912 is an Import Permit for restricted or conditional goods, a different document.",
+    "lines": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "reason": "The importer's registration with CCI&E. A one-time registration, not a per-shipment permit.",
+    "status": "missing",
+    "confidence": "required",
+    "whereToApply": "CCI&E, ccie.portal.gov.bd",
+    "sources": [
+     "https://ccie.portal.gov.bd/site/page/a6e988ff-47a2-4e79-bc70-13a378d3d07a/-",
+     "https://customs.gov.bd/files/IRC.pdf"
+    ],
+    "checkedOn": "2026-12-04",
+    "conditions": []
+   }
+  ],
+  "rulesChecked": 24,
+  "agenciesCovered": [
+   "BAEC",
+   "BAERA",
+   "Bank",
+   "BSTI",
+   "BTRC",
+   "CAAB",
+   "CCI&E",
+   "DGDA",
+   "DLS",
+   "DoE",
+   "DoEX",
+   "DoF",
+   "PQW"
+  ]
+ },
+ "totalTaxBdt": 2446805,
+ "provisional": false,
+ "readyToFile": false
+}

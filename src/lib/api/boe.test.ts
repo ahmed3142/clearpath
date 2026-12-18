@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { DEFAULT_HS_PICK } from "@/lib/declaration";
 import { lineItems } from "@/lib/sample-data";
-import { boeRequest, isBoeResponse, onFileIds, toLiveBoe, type BoeResponse } from "./boe";
+import { boeRequest, HELD_DOCUMENTS, isBoeResponse, onFileIds, toLiveBoe, type BoeResponse } from "./boe";
 // The API's real answer to boeRequest(DEFAULT_HS_PICK, {}, …). Regenerate it from a running
 // backend when the response shape changes (see boe.contract.test.ts).
 import fixture from "./__fixtures__/boe-sample-response.json";
@@ -26,6 +26,20 @@ describe("boeRequest", () => {
     expect(body.lines[2]).toMatchObject({ hsCode: "9405.11.00", hsConfirmed: true });
   });
 
+  test("sends a picked code the sample does not have, confirmed", () => {
+    const body = boeRequest({ ...DEFAULT_HS_PICK, "1": "8517.62.60" }, {}, KNOWN);
+
+    expect(body.lines[0]).toMatchObject({ hsCode: "8517.62.60", hsConfirmed: true });
+  });
+
+  test("sends the API's own top suggestion for an unconfirmed line, and none where it had none", () => {
+    const codes = (suggested: Record<string, string | undefined>) =>
+      boeRequest({ ...DEFAULT_HS_PICK }, {}, KNOWN, suggested).lines[2];
+
+    expect(codes({ "3": "8539.51.00" })).toMatchObject({ hsCode: "8539.51.00", hsConfirmed: false });
+    expect(codes({})).toMatchObject({ hsCode: null, hsConfirmed: false });
+  });
+
   test("carries the consignment's own figures", () => {
     const body = boeRequest({}, {}, KNOWN) as Record<string, Record<string, unknown>>;
 
@@ -37,13 +51,13 @@ describe("boeRequest", () => {
 
 describe("onFileIds", () => {
   test("adds received permits to the importer's own documents, under the API's ids", () => {
-    const ids = onFileIds({ "btrc-noc-router": "applied", "bsti-led": "applied", "btrc-enlistment": undefined }, KNOWN);
+    const ids = onFileIds({ "btrc-noc-router": "applied", "bsti-led": "applied", "btrc-enlistment": undefined }, KNOWN, HELD_DOCUMENTS);
 
     expect(ids).toEqual(["bank-lc-lca", "bsti-led-lamp", "btrc-enlistment", "btrc-noc-radio", "ccie-irc"]);
   });
 
   test("leaves out ids the API does not know, such as a confirmed 'none found' note", () => {
-    expect(onFileIds({ "none-found": "applied", "none-battery-charger": "applied" }, KNOWN)).toEqual([
+    expect(onFileIds({ "none-found": "applied", "none-battery-charger": "applied" }, KNOWN, HELD_DOCUMENTS)).toEqual([
       "bank-lc-lca",
       "bsti-led-lamp",
       "btrc-enlistment",
@@ -87,6 +101,17 @@ describe("toLiveBoe", () => {
     expect(withGap.draft.items[4].noTaxReason).toBe("No HS code yet");
     expect(withGap.draft.items[3].noTaxReason).toBeUndefined();
   });
+
+  test("a line with no tax and no reason still reads as having no tax, not a tax of zero", () => {
+    const response = structuredClone(fixture) as BoeResponse;
+    response.draft.items[4] = { ...response.draft.items[4], taxes: [], taxTotal: null, noTaxReason: null };
+
+    expect(toLiveBoe(response).draft.items[4].noTaxReason).toBe("The ClearPath API gave no reason");
+  });
+
+  test("each line keeps the code it was taxed at, which Box 33 leaves blank until confirmed", () => {
+    expect(live.draft.items[2].hsCode).toBe("8539.52.00");
+  });
 });
 
 describe("isBoeResponse", () => {
@@ -94,8 +119,21 @@ describe("isBoeResponse", () => {
     expect(isBoeResponse(fixture)).toBe(true);
   });
 
+  test("accepts a line with no tax, and refuses one whose taxes are incomplete", () => {
+    const [first, ...rest] = fixture.draft.items;
+    const withFirst = (item: object) => ({ ...fixture, draft: { ...fixture.draft, items: [{ ...first, ...item }, ...rest] } });
+
+    expect(isBoeResponse(withFirst({ taxes: [], taxTotal: null, noTaxReason: "No HS code yet" }))).toBe(true);
+    expect(isBoeResponse(withFirst({ taxes: first.taxes.slice(1) }))).toBe(false);
+    expect(isBoeResponse(withFirst({ taxes: first.taxes.map((t) => ({ ...t, amount: "220842" })) }))).toBe(false);
+    expect(isBoeResponse(withFirst({ taxTotal: null }))).toBe(false);
+    expect(isBoeResponse(withFirst({ boxes: first.boxes.filter((b) => b.box !== "42") }))).toBe(false);
+  });
+
   test("refuses an answer missing what the screens read", () => {
     const broken = [
+      { ...fixture, draft: { ...fixture.draft, items: [] } },
+      { ...fixture, draft: { ...fixture.draft, general: fixture.draft.general.filter((b) => b.box !== "23") } },
       null,
       [],
       { ...fixture, draft: { ...fixture.draft, items: undefined } },

@@ -7,7 +7,9 @@ the app stops at start-up rather than silently checking fewer rules.
 
 A line rule fires when the invoice line's HS code starts with one of its codes. A
 condition can also ask for words in the invoice text ("wifi", "bluetooth"); when the
-code matches but the words are missing, the agent is asked to confirm instead.
+code matches but the words are missing, the agent is asked to confirm instead. A condition
+marked only_with_words works the other way: it lists broad codes, and fires only when the
+invoice says the words, so goods given the wrong code still raise the permit.
 """
 
 import re
@@ -44,7 +46,7 @@ RULE_KEYS = {
     "checked",
     "when",
 }
-CLAUSE_KEYS = {"hs", "words", "words_mean", "confidence"}
+CLAUSE_KEYS = {"hs", "words", "words_mean", "only_with_words", "confidence"}
 
 
 class RuleError(ValueError):
@@ -62,6 +64,7 @@ class Clause:
     words: tuple[tuple[str, ...], ...] = ()  # any one of these phrases, as tokens
     words_mean: str | None = None
     confidence: Confidence | None = None  # set only to lower the rule's own confidence
+    only_with_words: bool = False  # the codes are broad, so the code alone means nothing
 
     def matches_code(self, digits: str) -> bool:
         return digits.startswith(self.prefixes)
@@ -155,11 +158,17 @@ class _Reader:
         level = table.get("confidence")
         if level is not None and self.confidence(level) != "check":
             raise self.fail("a condition's confidence can only lower the rule's, to \"check\"")
+        only_with_words = table.get("only_with_words", False)
+        if not isinstance(only_with_words, bool):
+            raise self.fail("only_with_words must be true or false")
+        if only_with_words and (not words or level != "check"):
+            raise self.fail('only_with_words needs words, and confidence = "check"')
         return Clause(
             prefixes=tuple(self.prefix(code) for code in codes),
             words=tuple(tokens(word) for word in words),
             words_mean=mean,
             confidence=level,
+            only_with_words=only_with_words,
         )
 
     def sources(self, value: object) -> tuple[str, ...]:

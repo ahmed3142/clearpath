@@ -44,7 +44,13 @@ class OnnxEncoder:
                 )
         self._tokenizer = Tokenizer.from_file(str(tokenizer)).compile()
         self._truncation = Truncation(MAX_TOKENS)
-        self._session = ort.InferenceSession(str(model), providers=["CPUExecutionProvider"])
+        # One thread per text. Left alone, onnxruntime starts one for every core it can see, and
+        # in a container held to 1 CPU they fight over it: 100 long lines took 48 s, not 3 s.
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 1
+        self._session = ort.InferenceSession(
+            str(model), options, providers=["CPUExecutionProvider"]
+        )
         self.dimension = int(self._session.get_outputs()[0].shape[-1])
 
     def encode(self, texts: list[str]) -> np.ndarray:

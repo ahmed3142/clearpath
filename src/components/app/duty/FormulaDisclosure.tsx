@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { sentence } from "@/components/app/boe/boe-model";
 import { bdt, fx, pct, usd } from "@/lib/format";
 import { consignment, validations } from "@/lib/sample-data";
 import type { DutyRow } from "./duty-rows";
@@ -21,15 +22,17 @@ const TARIFF_URL = "https://bangladeshcustoms.gov.bd/trade_info/operating_center
 /** "How this is calculated": the formula, then the selected line worked through with its own figures. */
 export function FormulaDisclosure({ row }: { row: DutyRow }) {
   const r = row.result;
-  const steps: Array<[string, string, string]> = [
-    ["AV", `(${usd(r.cifUsd)} + ${usd(r.landingChargeUsd)}) × ${fx(r.exchangeRate)}`, bdt(r.avBdt)],
-    ["CD", `${pct(r.rates.cd)} of ${bdt(r.avBdt)}`, bdt(r.cd)],
-    ["RD", `${pct(r.rates.rd)} of ${bdt(r.avBdt)}`, bdt(r.rd)],
-    ["SD", `${pct(r.rates.sd)} of ${bdt(r.sdBase)}`, bdt(r.sd)],
-    ["VAT", `${pct(r.rates.vat)} of ${bdt(r.vatBase)}`, bdt(r.vat)],
-    ["AT", `${pct(r.rates.at)} of ${bdt(r.vatBase)}`, bdt(r.at)],
-    ["AIT", `${pct(r.rates.ait)} of ${bdt(r.avBdt)}`, bdt(r.ait)],
-  ];
+  const steps: Array<[string, string, string]> = r
+    ? [
+        ["AV", `(${usd(r.cifUsd)} + ${usd(r.landingChargeUsd)}) × ${fx(r.exchangeRate)}`, bdt(r.avBdt)],
+        ["CD", `${pct(r.rates.cd)} of ${bdt(r.avBdt)}`, bdt(r.cd)],
+        ["RD", `${pct(r.rates.rd)} of ${bdt(r.avBdt)}`, bdt(r.rd)],
+        ["SD", `${pct(r.rates.sd)} of ${bdt(r.sdBase)}`, bdt(r.sd)],
+        ["VAT", `${pct(r.rates.vat)} of ${bdt(r.vatBase)}`, bdt(r.vat)],
+        ["AT", `${pct(r.rates.at)} of ${bdt(r.vatBase)}`, bdt(r.at)],
+        ["AIT", `${pct(r.rates.ait)} of ${bdt(r.avBdt)}`, bdt(r.ait)],
+      ]
+    : [];
 
   return (
     <details className="group rounded-card border border-rule bg-card">
@@ -58,23 +61,30 @@ export function FormulaDisclosure({ row }: { row: DutyRow }) {
 
           <div>
             <h3 className="text-sm font-medium text-ink">
-              Worked through: line {row.line.lineNo}, {row.line.shortName}, {r.hsCode}
+              Worked through: line {row.line.lineNo}, {row.line.shortName}
+              {row.hsCode ? `, ${row.hsCode}` : ""}
             </h3>
-            {/* No column gap, so the total's top rule runs unbroken across the three cells. */}
-            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-1.5 text-sm tabular-nums">
-              {steps.map(([term, expr, value]) => (
-                <div key={term} className="contents">
-                  <dt className="pr-3 font-medium text-ink">{term}</dt>
-                  <dd className="min-w-0 pr-3 text-ink-2">{expr}</dd>
-                  <dd className="text-right text-ink">{value}</dd>
-                </div>
-              ))}
-              <div className="contents">
-                <dt className="border-t border-rule pt-1.5 pr-3 font-medium text-ink">Total</dt>
-                <dd className="border-t border-rule pt-1.5 pr-3 text-ink-2">{pct(r.effectivePct)} of AV</dd>
-                <dd className="border-t border-rule pt-1.5 text-right font-medium text-ink">{bdt(r.totalTax)}</dd>
-              </div>
-            </dl>
+            {r ? (
+              <>
+                {/* No column gap, so the total's top rule runs unbroken across the three cells. */}
+                <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-y-1.5 text-sm tabular-nums">
+                  {steps.map(([term, expr, value]) => (
+                    <div key={term} className="contents">
+                      <dt className="pr-3 font-medium text-ink">{term}</dt>
+                      <dd className="min-w-0 pr-3 text-ink-2">{expr}</dd>
+                      <dd className="text-right text-ink">{value}</dd>
+                    </div>
+                  ))}
+                  <div className="contents">
+                    <dt className="border-t border-rule pt-1.5 pr-3 font-medium text-ink">Total</dt>
+                    <dd className="border-t border-rule pt-1.5 pr-3 text-ink-2">{pct(r.effectivePct)} of AV</dd>
+                    <dd className="border-t border-rule pt-1.5 text-right font-medium text-ink">{bdt(r.totalTax)}</dd>
+                  </div>
+                </dl>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-ink-2">No tax worked out. {sentence(row.noTaxReason ?? "")}</p>
+            )}
           </div>
         </div>
 

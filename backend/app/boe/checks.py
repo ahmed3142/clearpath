@@ -241,7 +241,10 @@ def hs_confirmed(consignment: ConsignmentIn) -> Check:
 
 
 def _listed(checks: Sequence[PermitCheck]) -> str:
-    return "; ".join(f"{c.agency} {c.document} ({line_list(c.lines)})" for c in checks)
+    """A document rule (IRC, L/C) names no line while no line has a code."""
+    return "; ".join(
+        f"{c.agency} {c.document}" + (f" ({line_list(c.lines)})" if c.lines else "") for c in checks
+    )
 
 
 def permit_report(consignment: ConsignmentIn, tariff: TariffStore, book: RuleBook) -> PermitReport:
@@ -384,7 +387,7 @@ def exchange_rate(consignment: ConsignmentIn) -> Check:
         title="Exchange rate is not yet the customs rate for the filing date",
         result="warn",
         detail=(
-            f"{shown} is {rate.source} on {day(rate.as_of)}, not a published customs rate. "
+            f"{shown} is {rate.source} on {day(rate.as_of)}, not confirmed as the customs rate. "
             f"{RATE_LAW} Replace it before filing."
         ),
         sad_boxes=("23",),

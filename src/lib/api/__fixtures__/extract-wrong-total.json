@@ -1,0 +1,532 @@
+{
+ "success": true,
+ "data": {
+  "reader": "local",
+  "pages": [
+   {
+    "page": 1,
+    "width": 1415,
+    "height": 2000,
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+   }
+  ],
+  "header": {
+   "number": {
+    "value": null,
+    "source": null
+   },
+   "date": {
+    "value": "2026-11-18",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 4,
+     "bbox": {
+      "x": 57.94,
+      "y": 14.33,
+      "w": 9.41,
+      "h": 1.49
+     }
+    }
+   },
+   "incoterm": {
+    "value": null,
+    "source": null
+   },
+   "namedPlace": {
+    "value": null,
+    "source": null
+   },
+   "currency": {
+    "value": "USD",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 19,
+     "bbox": {
+      "x": 67.34,
+      "y": 46.72,
+      "w": 5.08,
+      "h": 1.63
+     }
+    }
+   },
+   "fobTotalUsd": {
+    "value": null,
+    "source": null
+   },
+   "freightUsd": {
+    "value": 1180.0,
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 17,
+     "bbox": {
+      "x": 83.9,
+      "y": 43.19,
+      "w": 7.15,
+      "h": 1.5
+     }
+    }
+   },
+   "insuranceUsd": {
+    "value": 215.0,
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 18,
+     "bbox": {
+      "x": 85.16,
+      "y": 44.95,
+      "w": 5.89,
+      "h": 1.49
+     }
+    }
+   },
+   "cifTotalUsd": {
+    "value": 43750.0,
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 19,
+     "bbox": {
+      "x": 82.22,
+      "y": 46.72,
+      "w": 8.83,
+      "h": 1.63
+     }
+    }
+   }
+  },
+  "lines": [
+   {
+    "lineNo": 1,
+    "row": 1,
+    "rawText": {
+     "value": "Smartwatch 1.8 inch AMOLED, Bluetooth calling, heart rate and SpO2 sensor, IP67, silicone strap",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 12.7,
+       "y": 22.75,
+       "w": 26.06,
+       "h": 4.27
+      }
+     }
+    },
+    "quantity": {
+     "value": 850.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 57.97,
+       "y": 22.75,
+       "w": 2.94,
+       "h": 1.49
+      }
+     }
+    },
+    "unit": {
+     "value": "PCS",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 60.91,
+       "y": 22.75,
+       "w": 3.53,
+       "h": 1.49
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": null,
+     "source": null
+    },
+    "lineValueUsd": {
+     "value": 18190.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 83.6,
+       "y": 22.75,
+       "w": 7.99,
+       "h": 1.49
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 42.23,
+       "y": 22.75,
+       "w": 4.37,
+       "h": 1.49
+      }
+     }
+    },
+    "netKg": {
+     "value": null,
+     "source": null
+    },
+    "grossKg": {
+     "value": null,
+     "source": null
+    },
+    "cartons": {
+     "value": null,
+     "source": null
+    },
+    "cartonNos": {
+     "value": null,
+     "source": null
+    }
+   },
+   {
+    "lineNo": 2,
+    "row": 2,
+    "rawText": {
+     "value": "Power bank 10000 mAh, 22.5W, with USB-C cable and LED level display",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 12.7,
+       "y": 27.99,
+       "w": 25.3,
+       "h": 2.88
+      }
+     }
+    },
+    "quantity": {
+     "value": 1500.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 56.7,
+       "y": 27.99,
+       "w": 4.21,
+       "h": 1.49
+      }
+     }
+    },
+    "unit": {
+     "value": "PCS",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 60.91,
+       "y": 27.99,
+       "w": 3.53,
+       "h": 1.49
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": null,
+     "source": null
+    },
+    "lineValueUsd": {
+     "value": 13425.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 83.6,
+       "y": 27.99,
+       "w": 7.99,
+       "h": 1.49
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 42.23,
+       "y": 27.99,
+       "w": 4.37,
+       "h": 1.49
+      }
+     }
+    },
+    "netKg": {
+     "value": null,
+     "source": null
+    },
+    "grossKg": {
+     "value": null,
+     "source": null
+    },
+    "cartons": {
+     "value": null,
+     "source": null
+    },
+    "cartonNos": {
+     "value": null,
+     "source": null
+    }
+   },
+   {
+    "lineNo": 3,
+    "row": 3,
+    "rawText": {
+     "value": "School backpack, 20 L, padded laptop sleeve",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 12.7,
+       "y": 31.84,
+       "w": 26.06,
+       "h": 2.88
+      }
+     }
+    },
+    "quantity": {
+     "value": 640.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 57.97,
+       "y": 31.84,
+       "w": 2.94,
+       "h": 1.49
+      }
+     }
+    },
+    "unit": {
+     "value": "PCS",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 60.91,
+       "y": 31.84,
+       "w": 3.53,
+       "h": 1.49
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": null,
+     "source": null
+    },
+    "lineValueUsd": {
+     "value": 7200.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 84.43,
+       "y": 31.84,
+       "w": 7.16,
+       "h": 1.49
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 42.23,
+       "y": 31.84,
+       "w": 4.37,
+       "h": 1.49
+      }
+     }
+    },
+    "netKg": {
+     "value": null,
+     "source": null
+    },
+    "grossKg": {
+     "value": null,
+     "source": null
+    },
+    "cartons": {
+     "value": null,
+     "source": null
+    },
+    "cartonNos": {
+     "value": null,
+     "source": null
+    }
+   },
+   {
+    "lineNo": 4,
+    "row": 4,
+    "rawText": {
+     "value": "Compact umbrella, manual, 8 ribs, assorted colours",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 12.7,
+       "y": 35.68,
+       "w": 23.45,
+       "h": 2.89
+      }
+     }
+    },
+    "quantity": {
+     "value": 1200.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 56.7,
+       "y": 35.68,
+       "w": 4.21,
+       "h": 1.5
+      }
+     }
+    },
+    "unit": {
+     "value": "PCS",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 60.91,
+       "y": 35.68,
+       "w": 3.53,
+       "h": 1.5
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": null,
+     "source": null
+    },
+    "lineValueUsd": {
+     "value": 3720.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 84.43,
+       "y": 35.68,
+       "w": 7.16,
+       "h": 1.5
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 42.23,
+       "y": 35.68,
+       "w": 4.37,
+       "h": 1.5
+      }
+     }
+    },
+    "netKg": {
+     "value": null,
+     "source": null
+    },
+    "grossKg": {
+     "value": null,
+     "source": null
+    },
+    "cartons": {
+     "value": null,
+     "source": null
+    },
+    "cartonNos": {
+     "value": null,
+     "source": null
+    }
+   }
+  ],
+  "issues": [
+   {
+    "code": "missing-field",
+    "severity": "error",
+    "message": "The FOB total was not read. Check the document.",
+    "lineNo": null,
+    "field": "fobTotalUsd"
+   },
+   {
+    "code": "missing-field",
+    "severity": "warning",
+    "message": "The invoice number was not read. Check the document.",
+    "lineNo": null,
+    "field": "number"
+   },
+   {
+    "code": "missing-field",
+    "severity": "warning",
+    "message": "The Incoterm was not read. Check the document.",
+    "lineNo": null,
+    "field": "incoterm"
+   },
+   {
+    "code": "missing-field",
+    "severity": "warning",
+    "message": "Line 1: the unit price was not read. Check the document.",
+    "lineNo": 1,
+    "field": "unitPriceUsd"
+   },
+   {
+    "code": "missing-field",
+    "severity": "warning",
+    "message": "Line 2: the unit price was not read. Check the document.",
+    "lineNo": 2,
+    "field": "unitPriceUsd"
+   },
+   {
+    "code": "missing-field",
+    "severity": "warning",
+    "message": "Line 3: the unit price was not read. Check the document.",
+    "lineNo": 3,
+    "field": "unitPriceUsd"
+   },
+   {
+    "code": "missing-field",
+    "severity": "warning",
+    "message": "Line 4: the unit price was not read. Check the document.",
+    "lineNo": 4,
+    "field": "unitPriceUsd"
+   }
+  ]
+ },
+ "error": null
+}

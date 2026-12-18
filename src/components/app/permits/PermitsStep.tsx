@@ -3,15 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { DraftPending, useDraftPending } from "@/components/app/DraftPending";
 import { LiveStatus } from "@/components/app/LiveStatus";
 import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
 import { blockingPermits, permitActionFor, permitName, permitsToCheck } from "@/lib/declaration";
+import { permitsOf, type CurrentDeclaration } from "@/lib/current-declaration";
 import { useLiveBoe } from "@/lib/live-declaration";
-import { bswFacts, lineItems, permits as samplePermits, type PermitCheck } from "@/lib/sample-data";
+import { bswFacts, type PermitCheck } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { PermitRow } from "./PermitRow";
-import { andList, lineNamesForSentence, longDate, permitTone, sortedPermits, type PermitTone } from "./permit-view";
+import { andList, goodsOf, longDate, permitTone, sortedPermits, type PermitTone } from "./permit-view";
 import { sourceLabel } from "./source-label";
 
 // Who the checks are against, in data order: "BTRC, BSTI, CCI&E and the L/C-opening bank".
@@ -31,17 +33,19 @@ function plural(n: number, one: string, many: string) {
 }
 
 /** "BTRC import NOC for the Bluetooth earbuds and smartwatch" */
-function permitFor(p: PermitCheck): string {
-  return `${permitName(p)} for the ${lineNamesForSentence(p)}`;
+function permitFor(declaration: CurrentDeclaration, p: PermitCheck): string {
+  return `${permitName(p)} for ${goodsOf(declaration, p)}`;
 }
 
 /** The lede's second sentence: what blocks, what is left to confirm, or nothing. */
-function ledeStatus(blocking: PermitCheck[], toCheck: PermitCheck[]): string {
+function ledeStatus(declaration: CurrentDeclaration, blocking: PermitCheck[], toCheck: PermitCheck[]): string {
+  const name = (p: PermitCheck) => permitFor(declaration, p);
   if (blocking.length > 0) {
-    return `${permitFor(blocking[0])} is missing, and the shipment will stall at customs without it.`;
+    const more = blocking.length > 1 ? ` ${blocking.length - 1} more below must be on file too.` : "";
+    return `${name(blocking[0])} is missing, and the shipment will stall at customs without it.${more}`;
   }
   if (toCheck.length > 0) {
-    return `No permit blocks the Bill of Entry. The ${andList(toCheck.map(permitFor))} still ${
+    return `No permit blocks the Bill of Entry. The ${andList(toCheck.map(name))} still ${
       toCheck.length === 1 ? "needs" : "need"
     } your confirmation.`;
   }
@@ -50,13 +54,18 @@ function ledeStatus(blocking: PermitCheck[], toCheck: PermitCheck[]): string {
 
 /** Step 5: which Bangladesh Single Window permits the goods need, and which one will stall the shipment. */
 export function PermitsStep() {
-  const { permitAction, hsPick, done, explain, markApplied, markDone } = useDemo();
+  return useDraftPending() ? <DraftPending slug="permits" /> : <Permits />;
+}
+
+function Permits() {
+  const { declaration, permitAction, hsPick, done, explain, markApplied, unmarkApplied, markDone } = useDemo();
+  const uploaded = declaration.kind === "upload";
   const [announcement, setAnnouncement] = useState("");
   const headings = useRef(new Map<string, HTMLHeadingElement>());
   const focusAfterApply = useRef<string | null>(null);
 
   const boe = useLiveBoe();
-  const permits = boe?.permits ?? samplePermits;
+  const permits = permitsOf(declaration, boe);
   const blocking = blockingPermits(permitAction, permits);
   const toCheck = permitsToCheck(permitAction, permits);
   const tones = permits.map((p) => permitTone(p, permitActionFor(permitAction, p.id)));
@@ -83,17 +92,23 @@ export function PermitsStep() {
     markApplied(id);
     if (p.status !== "missing") {
       // "No permit found" checks: the agent confirms the absence (the store records it as "applied").
-      setAnnouncement(`Marked as checked: no permit found for the ${lineNamesForSentence(p)} in the rules we checked.`);
+      setAnnouncement(`Marked as checked: no permit found for ${goodsOf(declaration, p)} in the rules we checked.`);
       return;
     }
     const stillBlocking = blockingPermits({ ...permitAction, [id]: "applied" }, permits).length > 0;
-    setAnnouncement(`${permitFor(p)} marked as received.${stillBlocking ? "" : " No permit blocks the Bill of Entry now."}`);
+    setAnnouncement(`${permitFor(declaration, p)} marked as ${uploaded ? "on file" : "received"}.${stillBlocking ? "" : " No permit blocks the Bill of Entry now."}`);
+  }
+
+  function undo(p: PermitCheck) {
+    focusAfterApply.current = p.id;
+    unmarkApplied(p.id);
+    setAnnouncement(`${permitName(p)} is no longer marked.`);
   }
 
   const summary = [
     tally("blocking") ? `${tally("blocking")} missing` : null,
     tally("confirm") ? `${tally("confirm")} to confirm` : null,
-    tally("applied") ? `${tally("applied")} received` : null,
+    tally("applied") ? `${tally("applied")} ${uploaded ? "marked by you" : "received"}` : null,
     tally("checked") ? `${tally("checked")} checked` : null,
     tally("on-file") ? `${tally("on-file")} on file` : null,
   ].filter(Boolean);
@@ -108,10 +123,15 @@ export function PermitsStep() {
           </span>
         </h1>
         <p className="max-w-[64ch] text-ink-2">
-          Bangladesh Single Window (BSW): {plural(permits.length, "check", "checks")} on the {lineItems.length} invoice
-          lines, across {andList(agenciesOf(permits))}. {ledeStatus(blocking, toCheck)}
+          Bangladesh Single Window (BSW): {plural(permits.length, "check", "checks")} on the{" "}
+          {plural(declaration.lines.length, "invoice line", "invoice lines")}, across {andList(agenciesOf(permits))}. {ledeStatus(declaration, blocking, toCheck)}
         </p>
         <LiveStatus />
+        {uploaded ? (
+          <p className="max-w-[64ch] text-sm text-ink-2">
+            ClearPath does not know which documents the importer already holds. Mark each one that is on file.
+          </p>
+        ) : null}
         <p className="max-w-[64ch] text-sm text-ink-2">
           Since {longDate(bswFacts.mandatoryFrom)}, permits from {bswFacts.organisations} organisations must be submitted
           through BSW for customs clearance. {bswFacts.registration}{" "}
@@ -143,6 +163,8 @@ export function PermitsStep() {
               hsPick={hsPick}
               explain={explain}
               onApply={() => apply(p.id)}
+              onUndo={uploaded ? () => undo(p) : undefined}
+              first={blocking[0]?.id === p.id}
               headingRef={(el) => {
                 if (el) headings.current.set(p.id, el);
                 else headings.current.delete(p.id);
@@ -162,7 +184,7 @@ export function PermitsStep() {
         </Button>
         <p className="max-w-[52ch] text-sm text-ink-2">
           {blocking.length > 0
-            ? `The Bill of Entry stays blocked until the ${permitName(blocking[0])} is on file`
+            ? `The Bill of Entry stays blocked until the ${permitName(blocking[0])} is on file${blocking.length > 1 ? `, and ${blocking.length - 1} more` : ""}`
             : "No permit blocks the Bill of Entry"}
         </p>
       </div>

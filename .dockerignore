@@ -1,0 +1,7 @@
+# The website's build (Dockerfile.web) gets only what it needs: never keys, test data or the API.
+*
+!next.config.ts
+!package.json
+!package-lock.json
+!src
+!tsconfig.json

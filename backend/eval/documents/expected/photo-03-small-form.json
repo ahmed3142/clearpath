@@ -1,0 +1,70 @@
+{
+  "kind": "photo",
+  "file": "photo-03-small-form.jpg",
+  "header": {
+    "number": "TW 2209",
+    "date": "2026-11-24",
+    "incoterm": "FOB",
+    "namedPlace": null,
+    "currency": "USD",
+    "fobTotalUsd": 4337,
+    "freightUsd": null,
+    "insuranceUsd": null,
+    "cifTotalUsd": null
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "Bicycle bell, chrome",
+      "quantity": 240,
+      "unit": "DOZ",
+      "unitPriceUsd": 4.8,
+      "lineValueUsd": 1152,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 2,
+      "rawText": "Torch, aluminium body, 3 light modes, with wrist strap (batteries not included)",
+      "quantity": 360,
+      "unit": "PCS",
+      "unitPriceUsd": 3.25,
+      "lineValueUsd": 1170,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 3,
+      "rawText": "Desk fan 6 inch, USB",
+      "quantity": 150,
+      "unit": "PCS",
+      "unitPriceUsd": 8.6,
+      "lineValueUsd": 1290,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 4,
+      "rawText": "Key ring, leather",
+      "quantity": 500,
+      "unit": "PCS",
+      "unitPriceUsd": 1.45,
+      "lineValueUsd": 725,
+      "countryOfOrigin": null,
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    }
+  ],
+  "expectedIssues": []
+}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
 import { STEPS } from "@/lib/steps";
+import { doneSteps } from "@/lib/current-declaration";
 import { allHsConfirmed } from "@/lib/declaration";
 import { useDemo } from "@/lib/demo-store";
 import { cx } from "@/lib/cx";
@@ -16,21 +17,24 @@ function norm(p: string) {
 /** The six steps. Horizontal strip on top below xl, a vertical list on the left from xl. */
 export function StepNav() {
   const pathname = norm(usePathname() ?? "");
-  const { done, hsPick, markDone } = useDemo();
+  const { done: walked, hsPick, declaration, markDone } = useDemo();
+  const done = doneSteps(declaration, walked);
   const listRef = useRef<HTMLOListElement>(null);
   const firstPath = useRef(pathname);
   const idx = STEPS.findIndex((s) => norm(s.href) === pathname);
-  const allConfirmed = allHsConfirmed(hsPick);
+  const allConfirmed = allHsConfirmed(hsPick, declaration.classifications);
+  // Without its missing details an uploaded invoice has no duty, so walking past is not enough.
+  const incomplete = declaration.kind === "upload" && declaration.problems.length > 0;
 
   // Jumping ahead (step nav, deep link) counts the steps before this one as walked, so the
   // draft's boxes fill as they would have. BSW permits marks itself once nothing blocks
   // (PermitsStep), so it is never faked here; Classify has its own rule below.
   useEffect(() => {
-    if (idx <= 0) return;
+    if (idx <= 0 || incomplete) return;
     for (const s of STEPS.slice(0, idx)) {
       if (s.slug !== "permits" && s.slug !== "classify") markDone(s.slug);
     }
-  }, [idx, markDone]);
+  }, [idx, incomplete, markDone]);
 
   // Classify counts as walked only once every code is confirmed. This also runs when the stored
   // picks arrive after a full page load, which first renders the server's empty picks. Reset

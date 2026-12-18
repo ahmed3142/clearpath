@@ -4,9 +4,10 @@
 // reads sadBoxes and validations from the sample data and adjusts only what the demo changes:
 //   - Box 33 follows the agent's confirmed pick (resolveHs), never the module's preset;
 //   - Box 47 follows that pick: verbatim from sadBoxes at the preset code, otherwise the
-//     module's own dutyFor() stack for the picked candidate;
+//     module's own dutyFor() stack at the picked code's rates;
 //   - the BTRC and LED checks follow permitAction and hsPick ("applied" in the store is the
 //     demo's "NOC received" action).
+// An uploaded invoice has no sample to read: without the API's draft it has no items at all.
 
 import {
   allHsConfirmed,
@@ -16,18 +17,21 @@ import {
   permitsToCheck,
   resolveHs,
   topCandidate,
+  type HsCodeInfo,
+  type HsInfo,
 } from "@/lib/declaration";
 import { andList } from "@/components/app/permits/permit-view";
+import { lineName, type CurrentDeclaration } from "@/lib/current-declaration";
 import type { LiveBoe } from "@/lib/api/boe";
 import type { PermitAction } from "@/lib/demo-store";
 import { bdt, pct } from "@/lib/format";
 import {
-  consignment,
   dutyFor,
   groupWestern,
+  hsCandidates,
+  permits,
   sadBoxes,
   validations,
-  type HsCandidate,
   type SadDraft,
   type SadField,
   type SadItem,
@@ -88,8 +92,10 @@ export function boxAnchor(box: string, lineNo?: number): string {
 // ---------- items ----------
 
 export type ItemHs =
-  | { confirmed: true; code: string; candidate: HsCandidate; byAgent: boolean }
-  | { confirmed: false; top: HsCandidate };
+  /** info: the code's wording and rates, absent only if the caller did not pass the store's hsInfo. */
+  | { confirmed: true; code: string; info?: HsCodeInfo; byAgent: boolean }
+  /** top: the suggestion the line is counted at. Only the sample gives it a confidence. */
+  | { confirmed: false; top?: { code: string; confidence?: number } };
 
 export type ItemView = {
   item: SadItem;
@@ -102,11 +108,18 @@ export type ItemView = {
   field(box: string): SadField | undefined;
 };
 
-function taxesFor(item: SadItem, candidate: HsCandidate): { taxes: SadTaxRow[]; taxTotal: number } {
+type Box47 = Pick<SadItem, "taxes" | "taxTotal" | "noTaxReason">;
+
+/** The sample's Box 47 for a line at a code: as printed, or reworked at the code's own rates. */
+function taxesFor(item: SadItem, code: string, info: HsCodeInfo | undefined): Box47 {
   const printed = item.boxes.find((b) => b.box === "33")?.value;
   const line = lineByNo(item.lineNo);
-  if (candidate.code === printed || !line) return { taxes: item.taxes, taxTotal: item.taxTotal };
-  const d = dutyFor(line, candidate);
+  if (code === printed || !line) return item;
+  if (!info?.rates) {
+    const noTaxReason = info?.manualReason ?? `The sample has no tax rates for ${code}.`;
+    return { taxes: [], taxTotal: 0, noTaxReason };
+  }
+  const d = dutyFor(line, { code, rates: info.rates });
   const taxes: SadTaxRow[] = [
     { type: "CD", taxBase: d.avBdt, ratePct: d.rates.cd, amount: d.cd, mp: "" },
     { type: "RD", taxBase: d.avBdt, ratePct: d.rates.rd, amount: d.rd, mp: "" },
@@ -118,25 +131,36 @@ function taxesFor(item: SadItem, candidate: HsCandidate): { taxes: SadTaxRow[]; 
   return { taxes, taxTotal: d.totalTax };
 }
 
-export function itemViews(hsPick: HsPick, live?: LiveBoe): ItemView[] {
-  return (live?.draft ?? sadBoxes).items.map((item) => {
-    const cls = classificationFor(item.lineNo);
-    const res = cls ? resolveHs(cls, hsPick) : undefined;
-    const top = cls ? topCandidate(cls) : undefined;
-    const hs: ItemHs =
-      res && res.confirmed
-        ? { confirmed: true, code: res.code, candidate: res.candidate, byAgent: res.byAgent }
-        : { confirmed: false, top: top as HsCandidate };
-    const candidate = hs.confirmed ? hs.candidate : hs.top;
+/** The draft to show: the API's, else the sample's. undefined for an uploaded invoice without one. */
+export function draftOf(declaration: CurrentDeclaration, live?: LiveBoe): LiveBoe["draft"] | SadDraft | undefined {
+  return live?.draft ?? (declaration.kind === "sample" ? sadBoxes : undefined);
+}
+
+export function itemViews(
+  declaration: CurrentDeclaration,
+  hsPick: HsPick,
+  live?: LiveBoe,
+  hsInfo: HsInfo = {},
+): ItemView[] {
+  return (draftOf(declaration, live)?.items ?? []).map((item: SadItem & { hsCode?: string | null }) => {
+    const cls = declaration.kind === "sample" ? classificationFor(item.lineNo) : undefined;
+    const res = resolveHs(cls ?? { lineNo: item.lineNo }, hsPick, hsInfo);
+    const sampleTop = cls ? topCandidate(cls) : undefined;
+    // The API says which code it counted an unconfirmed line at.
+    const top = live ? (item.hsCode ? { code: item.hsCode } : undefined) : sampleTop;
+    const hs: ItemHs = res.confirmed
+      ? { confirmed: true, code: res.code, info: res.info, byAgent: res.byAgent }
+      : { confirmed: false, top };
+    const code = res.code ?? sampleTop?.code;
     // The API has already taxed each line at the code it was sent; only the sample needs recomputing.
-    const { taxes, taxTotal } =
-      candidate && !live ? taxesFor(item, candidate) : { taxes: item.taxes, taxTotal: item.taxTotal };
+    const box47: Box47 =
+      live || !code ? item : taxesFor(item, code, res.confirmed ? res.info : sampleTop);
     return {
-      item,
-      shortName: lineByNo(item.lineNo)?.shortName ?? `Line ${item.lineNo}`,
+      item: { ...item, noTaxReason: box47.noTaxReason },
+      shortName: lineName(declaration, item.lineNo),
       hs,
-      taxes,
-      taxTotal,
+      taxes: box47.taxes,
+      taxTotal: box47.taxTotal,
       provisional: !hs.confirmed,
       field: (box: string) => item.boxes.find((b) => b.box === box),
     };
@@ -153,11 +177,15 @@ export function sentence(text: string): string {
   return /[.!?]$/.test(t) ? t : `${t}.`;
 }
 
-/** The lines the total leaves out because no tax could be worked out for them: "lines 4 and 5". */
-export function untaxedLines(items: ItemView[]): string | undefined {
-  const lines = items.filter((i) => i.item.noTaxReason).map((i) => i.item.lineNo);
+/** [5] → "line 5", [4, 5] → "lines 4 and 5", [] → undefined. */
+export function nameLines(lines: number[]): string | undefined {
   if (lines.length === 0) return undefined;
   return lines.length === 1 ? `line ${lines[0]}` : `lines ${andList(lines.map(String))}`;
+}
+
+/** The lines the total leaves out because no tax could be worked out for them: "lines 4 and 5". */
+export function untaxedLines(items: ItemView[]): string | undefined {
+  return nameLines(items.filter((i) => i.item.noTaxReason).map((i) => i.item.lineNo));
 }
 
 // ---------- checks ----------
@@ -185,12 +213,12 @@ function fromData(v: ValidationCheck): CheckView {
   return { ...v, kind: v.result, blocking: v.result === "fail" || v.result === "confirm" };
 }
 
-function ledCheck(v: ValidationCheck, hsPick: HsPick): CheckView {
+function ledCheck(v: ValidationCheck, hsPick: HsPick, hsInfo: HsInfo): CheckView {
   const lineNo = v.lines[0];
   const cls = classificationFor(lineNo);
   const line = lineByNo(lineNo);
   if (!cls || !line) return fromData(v);
-  const res = resolveHs(cls, hsPick);
+  const res = resolveHs(cls, hsPick, hsInfo);
   const [first, second] = [...cls.candidates].sort((a, b) => a.rank - b.rank);
   const conf = first.confidence.toFixed(2);
   if (!res.confirmed) {
@@ -208,19 +236,20 @@ function ledCheck(v: ValidationCheck, hsPick: HsPick): CheckView {
   if (res.code === cls.confirmedCode) {
     return { ...fromData(v), title, detail: v.detail.replace("The agent confirmed", "You confirmed") };
   }
-  const delta = res.candidate.deltaVsConfirmedBdt;
+  const delta = res.candidate?.deltaVsConfirmedBdt ?? 0;
+  const tti = res.info?.ttiPct;
   const preset = cls.candidates.find((c) => c.code === cls.confirmedCode);
   return {
     ...fromData(v),
     title,
-    detail: `${line.shortName} came in at ${conf} confidence. You confirmed ${res.code} (TTI ${pct(res.candidate.ttiPct)}).${
+    detail: `${line.shortName} came in at ${conf} confidence. You confirmed ${res.code}${typeof tti === "number" ? ` (TTI ${pct(tti)})` : ""}.${
       delta > 0 && preset ? ` That is ${bdt(delta)} more tax than ${preset.code} (TTI ${pct(preset.ttiPct)}).` : ""
     }`,
   };
 }
 
 function tariffCheck(v: ValidationCheck, hsPick: HsPick): CheckView {
-  if (allHsConfirmed(hsPick)) return fromData(v);
+  if (allHsConfirmed(hsPick, hsCandidates)) return fromData(v);
   const pending = sadBoxes.items.flatMap((i) => {
     const cls = classificationFor(i.lineNo);
     return cls && !resolveHs(cls, hsPick).confirmed ? [lineByNo(i.lineNo)?.shortName ?? `Line ${i.lineNo}`] : [];
@@ -233,10 +262,10 @@ function tariffCheck(v: ValidationCheck, hsPick: HsPick): CheckView {
 }
 
 function btrcCheck(v: ValidationCheck, permitAction: PermitActions): CheckView {
-  if (blockingPermits(permitAction).length > 0) {
+  if (blockingPermits(permitAction, permits).length > 0) {
     return { ...fromData(v), fix: { href: "/app/declaration/permits/", label: "Back to BSW permits" } };
   }
-  const stillToCheck = permitsToCheck(permitAction).length > 0;
+  const stillToCheck = permitsToCheck(permitAction, permits).length > 0;
   return {
     ...fromData(v),
     kind: stillToCheck ? "warn" : "pass",
@@ -271,15 +300,22 @@ function byKind(checks: CheckView[]): CheckView[] {
     .map((x) => x.c);
 }
 
-export function checkViews(hsPick: HsPick, permitAction: PermitActions, live?: LiveBoe): CheckView[] {
+export function checkViews(
+  declaration: CurrentDeclaration,
+  hsPick: HsPick,
+  permitAction: PermitActions,
+  live?: LiveBoe,
+  hsInfo: HsInfo = {},
+): CheckView[] {
   if (live) return byKind(live.checks.map(liveCheck));
+  if (declaration.kind === "upload") return [];
   return byKind(
     validations.map((v) => {
       switch (v.id) {
         case "btrc-noc-missing":
           return btrcCheck(v, permitAction);
         case "hs-low-confidence":
-          return ledCheck(v, hsPick);
+          return ledCheck(v, hsPick, hsInfo);
         case "hs-in-tariff":
           return tariffCheck(v, hsPick);
         default:
@@ -302,12 +338,22 @@ function fieldLines(f: SadField, prefix = "Box"): string[] {
 }
 
 /** The draft as a plain-text box list, in SAD order, for keying into ASYCUDA World. Blank boxes are left out. */
-export function asycudaText(hsPick: HsPick, live?: LiveBoe): string {
-  const draft = live?.draft ?? sadBoxes;
-  const items = itemViews(hsPick, live);
+export function asycudaText(
+  declaration: CurrentDeclaration,
+  hsPick: HsPick,
+  live?: LiveBoe,
+  hsInfo: HsInfo = {},
+): string {
+  const draft = draftOf(declaration, live);
+  if (!draft) return "";
+  const items = itemViews(declaration, hsPick, live, hsInfo);
+  const from =
+    declaration.kind === "upload"
+      ? `invoice ${declaration.invoiceNumber} and the shipment details you entered`
+      : `the sample consignment${live ? "" : " (Round 1 prototype, sample results)"}`;
   const out: string[] = [
-    `Bill of Entry draft, ${consignment.id}. ${draft.form}`,
-    `Prepared with ClearPath from the sample consignment${live ? "" : " (Round 1 prototype, sample results)"}. Not filed.`,
+    `Bill of Entry draft, ${declaration.id}. ${draft.form}`,
+    `Prepared with ClearPath from ${from}. Not filed.`,
     "",
   ];
   for (const h of draft.header) {
@@ -333,7 +379,7 @@ export function asycudaText(hsPick: HsPick, live?: LiveBoe): string {
       out.push(`Box 47 Calculation of taxes: none worked out. ${sentence(v.item.noTaxReason)}`);
       continue;
     }
-    out.push(`Box 47 Calculation of taxes${v.hs.confirmed ? "" : ` (provisional, at the top candidate ${v.hs.top.code})`}`);
+    out.push(`Box 47 Calculation of taxes${v.hs.confirmed ? "" : ` (provisional, at the top suggestion ${v.hs.top?.code})`}`);
     for (const t of v.taxes) {
       out.push(`  ${t.type}: tax base ${sadAmount(t.taxBase)}, rate ${pct(t.ratePct)}, amount ${sadAmount(t.amount)}`);
     }

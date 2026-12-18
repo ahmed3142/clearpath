@@ -1,0 +1,57 @@
+{
+  "kind": "photo",
+  "file": "photo-01-charger-bulb.jpg",
+  "header": {
+    "number": "PCD261120-7",
+    "date": "2026-11-20",
+    "incoterm": "FOB",
+    "namedPlace": "Xiamen",
+    "currency": "USD",
+    "fobTotalUsd": 24030,
+    "freightUsd": null,
+    "insuranceUsd": null,
+    "cifTotalUsd": null
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "Travel charger 30W with 3 plug heads",
+      "quantity": 2000,
+      "unit": "SET",
+      "unitPriceUsd": 5.85,
+      "lineValueUsd": 11700,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 2,
+      "rawText": "LED bulb 15W E27 daylight",
+      "quantity": 1600,
+      "unit": "PCS",
+      "unitPriceUsd": 3.3,
+      "lineValueUsd": 5280,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 3,
+      "rawText": "Power bank 5000 mAh magnetic",
+      "quantity": 750,
+      "unit": "PCS",
+      "unitPriceUsd": 9.4,
+      "lineValueUsd": 7050,
+      "countryOfOrigin": "CN",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    }
+  ],
+  "expectedIssues": []
+}

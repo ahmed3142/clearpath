@@ -1,0 +1,72 @@
+{
+  "kind": "scan",
+  "file": "scan-01-wrong-line.pdf",
+  "header": {
+    "number": "SPT-5512",
+    "date": "2026-11-05",
+    "incoterm": "FOB",
+    "namedPlace": "LAEM CHABANG",
+    "currency": "USD",
+    "fobTotalUsd": 10356.2,
+    "freightUsd": null,
+    "insuranceUsd": null,
+    "cifTotalUsd": null
+  },
+  "lines": [
+    {
+      "lineNo": 1,
+      "rawText": "COTTON KNITTING YARN, ON CONES",
+      "quantity": 1250.5,
+      "unit": "KG",
+      "unitPriceUsd": 2.4,
+      "lineValueUsd": 3001.2,
+      "countryOfOrigin": "TH",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 2,
+      "rawText": "STEEL WIRE NAILS 2 INCH, LOOSE",
+      "quantity": 875,
+      "unit": "KG",
+      "unitPriceUsd": 3.16,
+      "lineValueUsd": 2675,
+      "countryOfOrigin": "TH",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 3,
+      "rawText": "GARDEN GLOVES, RUBBER PALM",
+      "quantity": 2400,
+      "unit": "PRS",
+      "unitPriceUsd": 1.05,
+      "lineValueUsd": 2520,
+      "countryOfOrigin": "TH",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    },
+    {
+      "lineNo": 4,
+      "rawText": "HAND SOAP 100 G, 72 PER CARTON",
+      "quantity": 320,
+      "unit": "CTN",
+      "unitPriceUsd": 6.75,
+      "lineValueUsd": 2160,
+      "countryOfOrigin": "TH",
+      "netKg": null,
+      "grossKg": null,
+      "cartons": null,
+      "cartonNos": null
+    }
+  ],
+  "expectedIssues": [
+    "line-sum"
+  ]
+}

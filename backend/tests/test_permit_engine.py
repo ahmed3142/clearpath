@@ -251,3 +251,43 @@ def test_none_found_still_reads_well_with_no_line_rules(tmp_path):
 
     assert none.reason.startswith("None of our 0 permit rules for goods covers this code.")
     assert "Our rules cover no goods yet." in none.reason
+
+
+@pytest.mark.parametrize("code", ["8517.62.60", "8504.40.90", "9405.11.00"])
+def test_wifi_goods_under_another_code_still_raise_the_btrc_noc(code):
+    book = load_rules(RULES_DIR, get_tariff().codes)
+
+    checks = by_id(check_permits([InvoiceLine(1, code, "WIFI6 AX3000 ROUTER")], book))
+
+    assert "btrc-noc-radio" not in checks
+    confirm = checks["btrc-noc-radio-confirm"]
+    assert confirm.confidence == "check"
+    assert "the invoice says the goods are wireless (Wi-Fi)" in confirm.conditions[0]
+    assert checks["btrc-enlistment-confirm"].lines == (1,)
+
+
+@pytest.mark.parametrize("code", ["9102.19.90", "9101.19.90", "8517.62.60"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        'SMART WATCH 1.85" AMOLED BT CALLING HR/SPO2 IP67 MODEL QW-W18',
+        "SMARTWATCH",
+        "BT5.3 EARBUDS",
+    ],
+)
+def test_bluetooth_goods_under_another_code_still_raise_the_btrc_checks(code, text):
+    book = load_rules(RULES_DIR, get_tariff().codes)
+
+    checks = by_id(check_permits([InvoiceLine(6, code, text)], book))
+
+    assert checks["btrc-noc-bluetooth"].lines == (6,)
+    assert checks["btrc-enlistment-confirm"].lines == (6,)
+
+
+@pytest.mark.parametrize("text", ["USB CHARGER 65W", "NO WIFI CAMERA", ""])
+def test_a_broad_code_without_the_words_raises_nothing(text):
+    book = load_rules(RULES_DIR, get_tariff().codes)
+
+    checks = by_id(check_permits([InvoiceLine(1, "8504.40.90", text)], book))
+
+    assert not [check_id for check_id in checks if check_id.startswith("btrc")]

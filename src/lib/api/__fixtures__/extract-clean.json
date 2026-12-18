@@ -1,0 +1,722 @@
+{
+ "success": true,
+ "data": {
+  "reader": "local",
+  "pages": [
+   {
+    "page": 1,
+    "width": 2000,
+    "height": 1415,
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+   }
+  ],
+  "header": {
+   "number": {
+    "value": "LQE-26-01187",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 2,
+     "bbox": {
+      "x": 72.56,
+      "y": 15.03,
+      "w": 7.31,
+      "h": 2.11
+     }
+    }
+   },
+   "date": {
+    "value": "2026-11-05",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 3,
+     "bbox": {
+      "x": 73.03,
+      "y": 16.99,
+      "w": 5.65,
+      "h": 2.11
+     }
+    }
+   },
+   "incoterm": {
+    "value": "CIF",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 4,
+     "bbox": {
+      "x": 75.71,
+      "y": 18.96,
+      "w": 2.02,
+      "h": 2.11
+     }
+    }
+   },
+   "namedPlace": {
+    "value": "Chattogram",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 4,
+     "bbox": {
+      "x": 77.72,
+      "y": 18.96,
+      "w": 6.19,
+      "h": 2.11
+     }
+    }
+   },
+   "currency": {
+    "value": "USD",
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 5,
+     "bbox": {
+      "x": 71.55,
+      "y": 20.92,
+      "w": 2.55,
+      "h": 2.11
+     }
+    }
+   },
+   "fobTotalUsd": {
+    "value": 44425.0,
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 13,
+     "bbox": {
+      "x": 88.62,
+      "y": 45.6,
+      "w": 5.05,
+      "h": 2.11
+     }
+    }
+   },
+   "freightUsd": {
+    "value": 1860.0,
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 14,
+     "bbox": {
+      "x": 89.21,
+      "y": 48.08,
+      "w": 4.46,
+      "h": 2.11
+     }
+    }
+   },
+   "insuranceUsd": {
+    "value": 231.5,
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 15,
+     "bbox": {
+      "x": 90.11,
+      "y": 50.57,
+      "w": 3.56,
+      "h": 2.11
+     }
+    }
+   },
+   "cifTotalUsd": {
+    "value": 46516.5,
+    "source": {
+     "document": "commercial-invoice",
+     "page": 1,
+     "row": 16,
+     "bbox": {
+      "x": 88.09,
+      "y": 53.07,
+      "w": 5.58,
+      "h": 2.3
+     }
+    }
+   }
+  },
+  "lines": [
+   {
+    "lineNo": 1,
+    "row": 1,
+    "rawText": {
+     "value": "Wi-Fi 6 router AX1800 dual band, 4 antennas, gigabit ports",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 10.33,
+       "y": 30.53,
+       "w": 24.09,
+       "h": 3.88
+      }
+     }
+    },
+    "quantity": {
+     "value": 1200.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 38.36,
+       "y": 30.53,
+       "w": 2.83,
+       "h": 2.02
+      }
+     }
+    },
+    "unit": {
+     "value": "PCS",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 42.75,
+       "y": 30.53,
+       "w": 2.38,
+       "h": 2.02
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": 14.85,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 49.47,
+       "y": 30.53,
+       "w": 2.83,
+       "h": 2.02
+      }
+     }
+    },
+    "lineValueUsd": {
+     "value": 17820.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 55.93,
+       "y": 30.53,
+       "w": 4.79,
+       "h": 2.02
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 63.35,
+       "y": 30.53,
+       "w": 2.93,
+       "h": 2.02
+      }
+     }
+    },
+    "netKg": {
+     "value": 540.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 70.8,
+       "y": 30.53,
+       "w": 3.38,
+       "h": 2.02
+      }
+     }
+    },
+    "grossKg": {
+     "value": 648.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 77.19,
+       "y": 30.53,
+       "w": 3.39,
+       "h": 2.02
+      }
+     }
+    },
+    "cartons": {
+     "value": 60.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 84.88,
+       "y": 30.53,
+       "w": 1.43,
+       "h": 2.02
+      }
+     }
+    },
+    "cartonNos": {
+     "value": "1-60",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 1,
+      "bbox": {
+       "x": 89.08,
+       "y": 30.53,
+       "w": 2.32,
+       "h": 2.02
+      }
+     }
+    }
+   },
+   {
+    "lineNo": 2,
+    "row": 2,
+    "rawText": {
+     "value": "Bluetooth 5.3 earbuds with charging case, black",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 10.33,
+       "y": 35.26,
+       "w": 21.74,
+       "h": 2.01
+      }
+     }
+    },
+    "quantity": {
+     "value": 2400.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 38.36,
+       "y": 35.26,
+       "w": 2.83,
+       "h": 2.01
+      }
+     }
+    },
+    "unit": {
+     "value": "PCS",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 42.75,
+       "y": 35.26,
+       "w": 2.38,
+       "h": 2.01
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": 6.2,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 50.03,
+       "y": 35.26,
+       "w": 2.27,
+       "h": 2.01
+      }
+     }
+    },
+    "lineValueUsd": {
+     "value": 14880.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 55.93,
+       "y": 35.26,
+       "w": 4.79,
+       "h": 2.01
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 63.35,
+       "y": 35.26,
+       "w": 2.93,
+       "h": 2.01
+      }
+     }
+    },
+    "netKg": {
+     "value": 144.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 70.8,
+       "y": 35.26,
+       "w": 3.38,
+       "h": 2.01
+      }
+     }
+    },
+    "grossKg": {
+     "value": 192.5,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 77.19,
+       "y": 35.26,
+       "w": 3.39,
+       "h": 2.01
+      }
+     }
+    },
+    "cartons": {
+     "value": 24.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 84.88,
+       "y": 35.26,
+       "w": 1.43,
+       "h": 2.01
+      }
+     }
+    },
+    "cartonNos": {
+     "value": "61-84",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 2,
+      "bbox": {
+       "x": 88.79,
+       "y": 35.26,
+       "w": 2.88,
+       "h": 2.01
+      }
+     }
+    }
+   },
+   {
+    "lineNo": 3,
+    "row": 3,
+    "rawText": {
+     "value": "USB-C wall charger 20W PD, UK plug",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 10.33,
+       "y": 38.12,
+       "w": 17.35,
+       "h": 2.02
+      }
+     }
+    },
+    "quantity": {
+     "value": 3000.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 38.36,
+       "y": 38.12,
+       "w": 2.83,
+       "h": 2.02
+      }
+     }
+    },
+    "unit": {
+     "value": "PCS",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 42.75,
+       "y": 38.12,
+       "w": 2.38,
+       "h": 2.02
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": 3.45,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 50.03,
+       "y": 38.12,
+       "w": 2.27,
+       "h": 2.02
+      }
+     }
+    },
+    "lineValueUsd": {
+     "value": 10350.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 55.93,
+       "y": 38.12,
+       "w": 4.79,
+       "h": 2.02
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 63.35,
+       "y": 38.12,
+       "w": 2.93,
+       "h": 2.02
+      }
+     }
+    },
+    "netKg": {
+     "value": 210.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 70.8,
+       "y": 38.12,
+       "w": 3.38,
+       "h": 2.02
+      }
+     }
+    },
+    "grossKg": {
+     "value": 262.5,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 77.19,
+       "y": 38.12,
+       "w": 3.39,
+       "h": 2.02
+      }
+     }
+    },
+    "cartons": {
+     "value": 30.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 84.88,
+       "y": 38.12,
+       "w": 1.43,
+       "h": 2.02
+      }
+     }
+    },
+    "cartonNos": {
+     "value": "85-114",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 3,
+      "bbox": {
+       "x": 88.52,
+       "y": 38.12,
+       "w": 3.44,
+       "h": 2.02
+      }
+     }
+    }
+   },
+   {
+    "lineNo": 4,
+    "row": 4,
+    "rawText": {
+     "value": "Desk cable organiser, silicone, 5 slots",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 10.33,
+       "y": 40.98,
+       "w": 17.19,
+       "h": 2.02
+      }
+     }
+    },
+    "quantity": {
+     "value": 500.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 39.2,
+       "y": 40.98,
+       "w": 1.99,
+       "h": 2.02
+      }
+     }
+    },
+    "unit": {
+     "value": "SET",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 42.81,
+       "y": 40.98,
+       "w": 2.26,
+       "h": 2.02
+      }
+     }
+    },
+    "unitPriceUsd": {
+     "value": 2.75,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 50.03,
+       "y": 40.98,
+       "w": 2.27,
+       "h": 2.02
+      }
+     }
+    },
+    "lineValueUsd": {
+     "value": 1375.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 56.49,
+       "y": 40.98,
+       "w": 4.23,
+       "h": 2.02
+      }
+     }
+    },
+    "countryOfOrigin": {
+     "value": "CN",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 63.35,
+       "y": 40.98,
+       "w": 2.93,
+       "h": 2.02
+      }
+     }
+    },
+    "netKg": {
+     "value": 45.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 71.36,
+       "y": 40.98,
+       "w": 2.82,
+       "h": 2.02
+      }
+     }
+    },
+    "grossKg": {
+     "value": 52.8,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 77.76,
+       "y": 40.98,
+       "w": 2.82,
+       "h": 2.02
+      }
+     }
+    },
+    "cartons": {
+     "value": 5.0,
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 85.44,
+       "y": 40.98,
+       "w": 0.87,
+       "h": 2.02
+      }
+     }
+    },
+    "cartonNos": {
+     "value": "115-119",
+     "source": {
+      "document": "commercial-invoice",
+      "page": 1,
+      "row": 4,
+      "bbox": {
+       "x": 88.23,
+       "y": 40.98,
+       "w": 4.01,
+       "h": 2.02
+      }
+     }
+    }
+   }
+  ],
+  "issues": []
+ },
+ "error": null
+}
