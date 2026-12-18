@@ -18,6 +18,8 @@ from app.extract.values import counted, date, date_readings, number, number_read
         ("500", "500"),
         ("1.234,50", None),  # could be a slip; the local reader leaves it
         ("12,50", None),
+        ("123456789012345", "123456789012345"),
+        ("1234567890123456", None),  # longer than any real amount, and than JSON keeps exact
         ("500 PCS", None),
         ("WIFI6", None),
         ("", None),

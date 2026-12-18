@@ -1,12 +1,14 @@
 """The offline reader on drawn invoices. It must leave out what it cannot tell, never guess."""
 
 import datetime as dt
+import random
+import time
 from decimal import Decimal
 
 import pytest
 
 from app.extract.document import Document, Page, load
-from app.extract.layout import field_of, find_tables, page_text
+from app.extract.layout import field_of, find_tables, page_text, rows_of
 from app.extract.local import LocalReader
 from app.extract.schema import RawInvoice
 from app.extract.words import Word
@@ -242,3 +244,20 @@ def test_column_headings(heading, field):
 def test_page_text_keeps_rows_and_cells():
     words = [("10.00", 500, 41), ("DESK", 0, 40), ("LAMP", 30, 40), ("FAN", 0, 60)]
     assert page_text(page_of(words)) == "DESK LAMP   10.00\nFAN"
+
+
+def test_a_page_of_scattered_words_is_grouped_quickly():
+    spots = random.Random(1)
+    words = [Word("7", spots.random() * 1400, spots.random() * 2000, 5, 8) for _ in range(4000)]
+    start = time.process_time()
+    for _ in range(20):
+        rows = rows_of(words)
+    assert time.process_time() - start < 2
+    assert sum(map(len, rows)) == 4000
+
+
+def test_a_blank_page_is_an_empty_reading():
+    blank = Document((page_of([], source="ocr"), page_of([], 2, "pdf")))
+    read = LocalReader().read(blank)
+    assert read.invoice.lines == ()
+    assert read.invoice.header.number is None

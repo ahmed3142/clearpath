@@ -4,6 +4,10 @@ import datetime as dt
 import re
 from decimal import Decimal
 
+# More than any real amount has. Past this, JSON's numbers are no longer exact.
+MAX_DIGITS = 15
+MAX_LINE_NO_DIGITS = 9
+
 CURRENCIES = {
     "USD": "USD",
     "US$": "USD",
@@ -48,13 +52,25 @@ _MONTH_DAY = re.compile(r"^([A-Z]{3,9})[-/. ]*(\d{1,2})(?:ST|ND|RD|TH)?[-/., ]+(
 def number(text: str) -> Decimal | None:
     """The number printed, with or without a currency in front. None when in doubt."""
     found = _AMOUNT.match(text.strip().upper())
-    return Decimal(found[1].replace(",", "")) if found else None
+    return _decimal(found[1]) if found else None
+
+
+def _decimal(printed: str) -> Decimal | None:
+    value = Decimal(printed.replace(",", ""))
+    return value if len(value.as_tuple().digits) <= MAX_DIGITS else None
+
+
+def line_number(printed: str, position: int) -> int:
+    """The line number printed, or the line's position when there is none to use."""
+    usable = printed.isascii() and printed.isdigit() and len(printed) <= MAX_LINE_NO_DIGITS
+    return int(printed) if usable else position
 
 
 def counted(text: str) -> tuple[Decimal, str] | None:
     """(500, "PCS") for "500 PCS"."""
     found = _COUNTED.match(text.strip().upper())
-    return (Decimal(found[1].replace(",", "")), found[2].rstrip(".")) if found else None
+    value = _decimal(found[1]) if found else None
+    return (value, found[2].rstrip(".")) if found and value is not None else None
 
 
 def number_readings(text: str) -> set[Decimal]:

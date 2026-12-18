@@ -54,6 +54,7 @@ class Place:
     page: Page
     row: int
     box: Word
+    own: bool = True  # False: only found outside its column, or where another value already is
 
 
 @dataclass(frozen=True, slots=True)
@@ -233,9 +234,9 @@ def _locate_line(
     places: dict[str, Place] = {}
     taken: set[Word] = set()
 
-    def put(field: str, words: Row, on: Page = page) -> None:
+    def put(field: str, words: Row, on: Page = page, own: bool = True) -> None:
         taken.update(words)
-        places[field] = Place(on, position, around(words))
+        places[field] = Place(on, position, around(words), own)
 
     if line.raw_text:
         words = _description(line.raw_text, band, table)
@@ -253,7 +254,9 @@ def _locate_line(
         # In its own column first, then words no other field took, then the nearest row.
         found.sort(key=lambda w: (column is None or not column.holds(around(w)), w[0] in taken))
         if found:
-            put(field, found[0])
+            best = found[0]
+            own = column.holds(around(best)) if column else best[0] not in taken
+            put(field, best, own=own or field not in NUMBERS)
         elif field == "unit" and table and (heading := _in_heading(table, value)):
             put(field, heading)
         elif field == "country_of_origin" and (shared := _shared_origin(rows, test)):

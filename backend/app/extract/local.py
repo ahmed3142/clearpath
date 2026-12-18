@@ -8,13 +8,13 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from decimal import Decimal
-from itertools import pairwise
+from itertools import pairwise, zip_longest
 
 from app.extract.countries import country_code
 from app.extract.document import Document
 from app.extract.layout import WRAP_GAP, Row, Table, cells_of, find_tables, gap, rows_of
 from app.extract.schema import RawHeader, RawInvoice, RawLine, ReadResult, Usage
-from app.extract.values import CURRENCIES, counted, date, number
+from app.extract.values import CURRENCIES, counted, date, line_number, number
 from app.extract.words import Word, around
 
 INCOTERMS = ("EXW", "FCA", "FAS", "FOB", "CFR", "CIF", "CPT", "CIP", "DAP", "DPU", "DDP")
@@ -92,7 +92,7 @@ class Labels:
     def _places(self, label: str) -> Iterator[tuple[int, str, Row, Row]]:
         pattern = re.compile(rf"^(?:{label})\s*(?:\([^)]*\))?\s*[:.#-]*\s*", re.IGNORECASE)
         for page, rows in enumerate(self.pages, start=1):
-            for row, following in zip(rows, [*rows[1:], []], strict=True):
+            for row, following in zip_longest(rows, rows[1:], fillvalue=[]):
                 for place, cell in enumerate(row):
                     match = pattern.match(cell.text)
                     if match is None:
@@ -224,10 +224,9 @@ def _line(table: Table, item: list[Row], position: int, one_origin: str | None) 
     def cell(field: str) -> str:
         return cells.get(field, "")
 
-    printed_no = re.sub(r"\D", "", cell("line_no"))
     amount = counted(cell("quantity"))
     return RawLine(
-        line_no=int(printed_no) if printed_no else position,
+        line_no=line_number(re.sub(r"\D", "", cell("line_no")), position),
         raw_text=cell("raw_text") or None,
         quantity=_amount(cell("quantity")),
         unit=cell("unit") or (amount[1] if amount else _unit_in_heading(table)),
