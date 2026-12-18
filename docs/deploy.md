@@ -1,0 +1,127 @@
+# Putting ClearPath online
+
+The website is static files on Vercel. The API is one container, built from `backend/Dockerfile`, that keeps the tariff and the HS model in memory. It needs a host that gives it **1 GB of memory and never puts it to sleep**.
+
+Nothing here has been deployed yet. These are the steps for the owner of the accounts.
+
+## Which host
+
+Read from each host's own pages on 17 Dec 2026. Prices are in US dollars a month.
+
+| Host | Smallest plan with 1 GB | Sleeps when idle? | Price | For us |
+|---|---|---|---|---|
+| **Railway**, Hobby | Up to 48 GB per service; you pay for what it uses ([plans](https://docs.railway.com/reference/pricing/plans)) | Only if you switch on [Serverless](https://docs.railway.com/pricing/cost-control) | $5, which covers the first $5 of use. Memory is $10 per GB, CPU $20 per vCPU | **Recommended** |
+| Render, `1c-2g` | 1 CPU, 2 GB. The plan below it has 512 MB ([pricing](https://render.com/pricing)) | Paid plans don't. The free one does after 15 minutes and takes about a minute to wake ([FAQ](https://render.com/docs/faq)) | $25 | Good, but dearer |
+| Fly.io, `shared-cpu-1x` 1 GB | 1 shared CPU, 1 GB ([pricing](https://docs.fly.io/about/pricing)) | Yes, as `fly launch` sets it up. Set `auto_stop_machines = "off"` ([docs](https://docs.fly.io/launch/autostop-autostart)) | $8.50 in Singapore | A shared CPU is held to 6.25% once its burst runs out ([docs](https://docs.fly.io/machines/cpu-performance)), too little for the HS model. A full CPU with 2 GB is $33 |
+
+**Use Railway's Hobby plan.** It doesn't sleep unless told to, it has a [Singapore region](https://docs.railway.com/reference/regions), and its proxy writes the visitor's address in a header the visitor cannot fake. At the 200 to 350 MB we measured, memory costs about $2 to $3.50 a month, so light use should stay near the $5. Don't use the trial or Free plan: the trial [stops after 30 days or $5](https://docs.railway.com/reference/pricing/free-trial), and Free gives 0.5 GB.
+
+## What the container needs
+
+Measured on 17 Dec 2026 with `docker run --cpus 1 --memory 1g -e PORT=9137`, on an Apple silicon laptop. A host's CPU will differ. The document reader is not in these numbers: measure again once it is in.
+
+| | |
+|---|---|
+| Start to first `/health` answer | about 1 second |
+| Memory when idle | 200 MB |
+| Highest memory, with 8 requests of 100 long lines at once | 344 MB |
+| HS codes for 6 invoice lines | 0.1 seconds |
+| HS codes for 100 lines of 500 characters | 3 seconds |
+
+Run **one** copy. The rate limits are counted in its memory, so each extra copy would allow as much again.
+
+## 1. The API on Railway
+
+Use the team's own Railway account. Check which account is signed in before you create anything.
+
+1. Choose the Hobby plan. Set a usage alert. A hard limit [takes the API offline](https://docs.railway.com/pricing/cost-control) when it is reached, so keep it well above $5 until Demo Day is over.
+2. New project → deploy from the GitHub repo `ahmed3142/clearpath`, branch `main`.
+3. In the service's **Settings**:
+   - Root Directory: `/backend`. Railway then finds the `Dockerfile` there.
+   - Region: Southeast Asia (Singapore). One replica.
+   - Deploy → Replica Limits: 1 vCPU and 1 GB or more.
+   - Deploy → Healthcheck Path: `/health`.
+   - Deploy → Enable Serverless: **off**.
+4. In **Variables**, add the two below. Leave `PORT` alone; Railway sets it.
+
+   ```
+   CLEARPATH_ALLOWED_ORIGINS=https://clearpath-bd.vercel.app
+   CLEARPATH_CLIENT_IP_HEADER=X-Real-IP
+   ```
+
+5. Deploy, then Settings → Networking → **Generate Domain**. That address is `https://<your-host>` below.
+
+### Settings
+
+| Variable | Default | What it does |
+|---|---|---|
+| `CLEARPATH_ALLOWED_ORIGINS` | `http://localhost:3000` | Sites whose pages may call the API, with commas between them |
+| `CLEARPATH_CLIENT_IP_HEADER` | none | The header that holds the visitor's address |
+| `CLEARPATH_REQUESTS_PER_MINUTE` | `120` | For each address, all requests except the next row and `/health` |
+| `CLEARPATH_EXTRACTS_PER_MINUTE` | `10` | For each address, documents read (`POST /v1/extract`) |
+| `CLEARPATH_MAX_UPLOAD_MB` | `12` | Largest `/v1/extract` request, so a 10 MB file fits with its form data |
+| `CLEARPATH_MAX_BODY_KB` | `512` | Largest request anywhere else |
+
+**About the address header.** The API sits behind the host's proxy, so every connection seems to come from the proxy. Without the setting, all visitors share one allowance. Name only a header the host **overwrites** on every request. If the host passes on what the visitor sent, anyone can get round the limits by making up addresses.
+
+| Host | Value | Why |
+|---|---|---|
+| Railway | `X-Real-IP` | [Documented](https://docs.railway.com/networking/public-networking/specs-and-limits) as the client's address. Staff say the proxy [overwrites it and that it is the one to use for rate limits](https://station.railway.com/questions/need-authoritative-client-ip-proxy-tru-090eac86), but that this could change |
+| Fly.io | `Fly-Client-IP` | [Documented](https://docs.fly.io/networking/request-headers) as the client's address as their proxy sees it |
+| Render | `CF-Connecting-IP`, unconfirmed | Render's docs don't say. Run the check in step 3 first |
+| Your own single nginx or Caddy | `X-Forwarded-For` | The API reads only the last address in the list, the one your proxy added |
+
+People on one Wi-Fi often share an address, and so an allowance. If a full room will use the site on Demo Day, raise `CLEARPATH_REQUESTS_PER_MINUTE` before it.
+
+## 2. The website on Vercel
+
+In the repo owner's Vercel account, in the `clearpath-bd` project:
+
+1. Settings → Git: connect `ahmed3142/clearpath`.
+2. Settings → Environments → Production → Branch Tracking: `main`.
+3. Settings → Environment Variables: add `NEXT_PUBLIC_API_URL` = `https://<your-host>`, with no slash at the end, for Production. It is public, so choose **Config**, not Secret.
+4. Redeploy. The address is written into the JavaScript when the site is built, so it [only applies to new deployments](https://vercel.com/docs/environment-variables).
+
+To use the API from a preview deployment, also set the variable for Preview, and add the preview's address to `CLEARPATH_ALLOWED_ORIGINS`.
+
+## 3. Check it
+
+```bash
+API=https://<your-host>
+SITE=https://clearpath-bd.vercel.app
+```
+
+- [ ] It answers: `curl -s $API/health` says `"status":"ok"`, and `$API/docs` opens.
+- [ ] The site may call it. This prints the site's address:
+  ```bash
+  curl -si -H "Origin: $SITE" $API/health | grep -i access-control-allow-origin
+  ```
+- [ ] A body that is too large gets a 413 with a message:
+  ```bash
+  head -c 600000 /dev/zero | curl -s -X POST --data-binary @- -H "Origin: $SITE" -w '\n%{http_code}\n' $API/v1/boe/draft
+  ```
+- [ ] The rate limit works and a made-up address does not get round it. Expect both `200` and `429`. All `200` means the header is not safe to trust, or requests arrived too slowly to reach the limit:
+  ```bash
+  seq 250 | xargs -P 40 -I{} curl -s -o /dev/null -w '%{http_code}\n' \
+    -H 'X-Real-IP: 198.51.100.{}' -H 'X-Forwarded-For: 198.51.100.{}' $API/v1/tariff/8517.62.30 | sort | uniq -c
+  ```
+- [ ] Visitors are counted apart. While that command runs on your laptop, open `$API/v1/tariff/8517.62.30` on a phone with Wi-Fi off. It should answer. "Too many requests" there means everyone shares one allowance: fix `CLEARPATH_CLIENT_IP_HEADER`.
+- [ ] `$SITE/app/declaration/bill-of-entry/` says "Worked out by the ClearPath API" under the title.
+- [ ] It doesn't sleep. Leave it alone for 30 minutes, then `curl -s -o /dev/null -w '%{time_total}\n' $API/health` answers in about a second or less.
+- [ ] The host's memory graph stays well under 1 GB after a full run through the site.
+
+If a deploy goes wrong, redeploy the previous one from the host's Deployments list. If the API is down, the site says so and shows the sample results.
+
+## On a laptop, with Wi-Fi off
+
+`docker-compose.yml` runs the API and the website on one machine, reachable only from that machine.
+
+```bash
+docker compose build     # needs the internet, once: packages, base images and the fonts
+docker compose up -d     # no internet needed; open http://localhost:3000
+docker compose down
+```
+
+After the build nothing is downloaded: the fonts, the tariff and the model are inside the images. Build again after every change to the code. If port 8000 or 3000 is taken, put `API_PORT=8010 WEB_PORT=3010` in front of **both** `build` and `up`, because the site holds the API's address.
+
+Before Demo Day, build on the demo laptop, turn Wi-Fi off, restart Docker, and go through the whole demo.
