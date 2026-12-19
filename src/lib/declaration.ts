@@ -187,6 +187,42 @@ export function permitActionFor(
   return permitAction[id] ?? (other === undefined ? undefined : permitAction[other]);
 }
 
+/** Documents that cover the importer or the whole consignment, whichever goods are in it. */
+const HOLDS_FOR_ANY_GOODS: ReadonlySet<string> = new Set(["ccie-irc", "bank-lc-lca", "btrc-enlistment"]);
+
+/** The API's id of the document a check is about. It lists doubtful lines apart, as "<id>-confirm". */
+function documentId(checkId: string): string {
+  return (API_PERMIT_ID[checkId] ?? checkId).replace(/-confirm$/, "");
+}
+
+/** Every line the checks for this check's document cover. The API takes a mark on one as a mark on all. */
+export function linesOfDocument(list: readonly PermitCheck[], checkId: string): number[] {
+  const id = documentId(checkId);
+  return Array.from(new Set(list.filter((p) => documentId(p.id) === id).flatMap((p) => p.lines)));
+}
+
+/** permitId → the goods the agent marked it for: lineKey → the line's description at the time. */
+export type PermitGoods = Readonly<Record<string, Readonly<Record<string, string>> | undefined>>;
+
+/**
+ * The marks that no longer stand: a permit on file for some goods says nothing about others. A
+ * mark falls once its document covers a line that was not there, or read differently, when the
+ * agent made it.
+ */
+export function staleMarks(
+  permitAction: Record<string, "applied" | undefined>,
+  permitGoods: PermitGoods,
+  list: readonly PermitCheck[],
+  lines: readonly { lineNo: number; rawText: string }[],
+): string[] {
+  const now = new Map(lines.map((l) => [l.lineNo, l.rawText]));
+  return Object.keys(permitAction).filter(
+    (id) =>
+      !HOLDS_FOR_ANY_GOODS.has(documentId(id)) &&
+      linesOfDocument(list, id).some((no) => now.get(no) !== permitGoods[id]?.[lineKey(no)]),
+  );
+}
+
 /**
  * The single shipment-stalling block: a missing permit the source says is required.
  * Missing permits with confidence "check" are flagged to confirm, not stamped red.

@@ -6,15 +6,17 @@ import {
   DEFAULT_HS_PICK,
   blockingPermits,
   classificationFor,
+  linesOfDocument,
   permitActionFor,
   permitsToCheck,
   resolveHs,
+  staleMarks,
   toCodeInfo,
   type HsCodeInfo,
 } from "./declaration";
 import { dutyRows, dutySums } from "@/components/app/duty/duty-rows";
 import { parse } from "./demo-store";
-import { permits as samplePermits } from "./sample-data";
+import { permits as samplePermits, type PermitCheck } from "./sample-data";
 
 const led = classificationFor(3)!;
 const MANUAL = "Customs duty is BDT 25.00 per ml, not a percentage. Work out this line's tax by hand.";
@@ -106,6 +108,44 @@ test("a code's facts keep only what the screens read", () => {
 });
 
 const livePermits = toLiveBoe(fixture as BoeResponse).permits;
+
+describe("staleMarks", () => {
+  const ROUTER = "Wi-Fi 6 router AX1800";
+  const check = (id: string, ...lines: number[]) => ({ id, lines }) as unknown as PermitCheck;
+  const line = (lineNo: number, rawText: string) => ({ lineNo, rawText });
+  const stale = (id: string, goods: Record<string, string> | undefined, list: PermitCheck[], ...lines: string[]) =>
+    staleMarks({ [id]: "applied" }, { [id]: goods }, list, lines.map((text, i) => line(i + 1, text)));
+  const NOC = "btrc-noc-radio";
+
+  test("a mark stands while its document covers only the goods it was made for", () => {
+    expect(stale(NOC, { "1": ROUTER }, [check(NOC, 1)], ROUTER, "Towel")).toEqual([]);
+    // One of two lines removed: the other is still covered.
+    expect(stale(NOC, { "1": ROUTER, "2": "Modem" }, [check(NOC, 1)], ROUTER)).toEqual([]);
+    // Nothing needs it now. It is judged again if something does.
+    expect(stale(NOC, { "1": ROUTER }, [check("none-found", 1)], "Towel")).toEqual([]);
+  });
+
+  test("it falls when the goods change, or when another line comes under the same document", () => {
+    expect(stale(NOC, { "1": ROUTER }, [check(NOC, 1)], "Wi-Fi mesh extender")).toEqual([NOC]);
+    expect(stale(NOC, { "1": ROUTER }, [check(NOC, 1, 2)], ROUTER, "Wi-Fi access point")).toEqual([NOC]);
+    expect(stale("none-found", { "1": "Towel" }, [check("none-found", 1, 2)], "Towel", "Mug")).toEqual(["none-found"]);
+    // Marked by an earlier version of the site, which did not say for what.
+    expect(stale(NOC, undefined, [check(NOC, 1)], ROUTER)).toEqual([NOC]);
+  });
+
+  test("the API lists doubtful lines apart, and the sample has its own ids: the document is the same", () => {
+    expect(linesOfDocument([check(NOC, 1), check(`${NOC}-confirm`, 3), check("btrc-noc-bluetooth", 2)], NOC)).toEqual([1, 3]);
+    expect(stale(NOC, { "1": ROUTER }, [check(`${NOC}-confirm`, 1)], "Walkie-talkie")).toEqual([NOC]);
+    expect(stale("btrc-noc-router", { "1": ROUTER }, [check(NOC, 1)], ROUTER)).toEqual([]);
+    expect(stale("btrc-noc-router", { "1": ROUTER }, [check(NOC, 1)], "Wi-Fi camera")).toEqual(["btrc-noc-router"]);
+  });
+
+  test("a document held for any goods stands whatever the lines say", () => {
+    for (const id of ["ccie-irc", "bank-lc-lca", "btrc-enlistment", "btrc-enlistment-confirm"]) {
+      expect(stale(id, { "1": ROUTER }, [check(id, 1, 2)], "Wi-Fi camera", "Mug")).toEqual([]);
+    }
+  });
+});
 
 describe("permitActionFor", () => {
   test("finds an action under the sample's id or the API's", () => {

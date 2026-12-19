@@ -8,7 +8,17 @@
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import type { Extraction, HeaderField, LineField } from "./api/extract";
 import { declarationOf, type CurrentDeclaration } from "./current-declaration";
-import { DEFAULT_HS_PICK, isKnownPick, lineKey, toCodeInfo, type HsCodeInfo, type HsInfo } from "./declaration";
+import {
+  DEFAULT_HS_PICK,
+  isKnownPick,
+  lineKey,
+  staleMarks,
+  toCodeInfo,
+  type HsCodeInfo,
+  type HsInfo,
+  type PermitGoods,
+} from "./declaration";
+import type { PermitCheck } from "./sample-data";
 import type { DetailKey } from "./shipment-details";
 import { STEP_SLUGS, type StepSlug } from "./steps";
 import {
@@ -40,6 +50,8 @@ export type DemoState = {
   hsInfo: HsInfo;
   /** permitId → action the user took in this demo */
   permitAction: Record<string, PermitAction>;
+  /** permitId → the goods it was marked for, so that a mark does not pass to other goods */
+  permitGoods: PermitGoods;
   /** plain-language notes for importers */
   explain: boolean;
   /** The invoice the agent uploaded, with their corrections. null: the sample consignment. */
@@ -51,9 +63,12 @@ export type DemoApi = DemoState & {
   declaration: CurrentDeclaration;
   markDone(s: StepSlug): void;
   confirmHs(lineId: string, code: HsCodeInfo): void;
-  markApplied(id: string): void;
+  /** lines: those the document covers, see linesOfDocument(). */
+  markApplied(id: string, lines: readonly number[]): void;
   /** Take back "received", on an uploaded declaration. */
   unmarkApplied(id: string): void;
+  /** Drop the marks that do not cover the goods in the API's latest permit checks. */
+  recheckMarks(permits: readonly PermitCheck[]): void;
   setExplain(v: boolean): void;
   reset(): void;
   /** Put back a state taken before "Reset demo" (the header's Undo). */
@@ -76,6 +91,7 @@ const INITIAL: DemoState = Object.freeze({
   hsPick: { ...DEFAULT_HS_PICK },
   hsInfo: {},
   permitAction: {},
+  permitGoods: {},
   explain: false,
   upload: null,
 }) as DemoState;
@@ -126,7 +142,16 @@ export function parse(raw: string | null): DemoState {
     if (isRecord(data.permitAction)) {
       for (const [k, v] of Object.entries(data.permitAction)) if (v === "applied") permitAction[k] = v;
     }
-    return { done, hsPick, hsInfo, permitAction, explain: data.explain === true, upload };
+    const permitGoods: Record<string, Record<string, string>> = {};
+    if (isRecord(data.permitGoods)) {
+      for (const [id, goods] of Object.entries(data.permitGoods)) {
+        if (!permitAction[id] || !isRecord(goods)) continue;
+        permitGoods[id] = Object.fromEntries(
+          Object.entries(goods).filter((g): g is [string, string] => typeof g[1] === "string"),
+        );
+      }
+    }
+    return { done, hsPick, hsInfo, permitAction, permitGoods, explain: data.explain === true, upload };
   } catch {
     return INITIAL;
   }
@@ -211,6 +236,18 @@ function edit(fn: (u: Uploaded) => Uploaded, forget?: number) {
   });
 }
 
+/** Without these marks, and with the steps that relied on them to be walked again. */
+function withoutMarks(st: DemoState, ids: readonly string[]): DemoState {
+  const keep = <T,>(all: Readonly<Record<string, T>>) =>
+    Object.fromEntries(Object.entries(all).filter(([id]) => !ids.includes(id)));
+  return {
+    ...st,
+    permitAction: keep(st.permitAction),
+    permitGoods: keep(st.permitGoods),
+    done: { ...st.done, permits: false, "bill-of-entry": false },
+  };
+}
+
 /** Exported for the tests; screens use useDemo(). */
 export const actions = {
   markDone(s: StepSlug) {
@@ -225,15 +262,26 @@ export const actions = {
       hsInfo: { ...st.hsInfo, [lineId]: info },
     }));
   },
-  markApplied(id: string) {
-    update((st) => ({ ...st, permitAction: { ...st.permitAction, [id]: "applied" } }));
+  markApplied(id: string, lines: readonly number[]) {
+    update((st) => {
+      const goods = declarationOf(st.upload).lines.filter((l) => lines.includes(l.lineNo));
+      return {
+        ...st,
+        permitAction: { ...st.permitAction, [id]: "applied" },
+        permitGoods: {
+          ...st.permitGoods,
+          [id]: Object.fromEntries(goods.map((l) => [lineKey(l.lineNo), l.rawText])),
+        },
+      };
+    });
   },
   unmarkApplied(id: string) {
-    update((st) => ({
-      ...st,
-      permitAction: Object.fromEntries(Object.entries(st.permitAction).filter(([k]) => k !== id)),
-      done: { ...st.done, permits: false, "bill-of-entry": false },
-    }));
+    update((st) => withoutMarks(st, [id]));
+  },
+  recheckMarks(permits: readonly PermitCheck[]) {
+    load();
+    const stale = staleMarks(state.permitAction, state.permitGoods, permits, declarationOf(state.upload).lines);
+    if (stale.length > 0) update((st) => withoutMarks(st, stale));
   },
   setExplain(v: boolean) {
     update((st) => ({ ...st, explain: v }));
@@ -254,6 +302,7 @@ export const actions = {
         hsPick: {},
         hsInfo: {},
         permitAction: {},
+        permitGoods: {},
         explain: state.explain,
         upload: fromExtraction(x, fileName, newKey()),
       },
