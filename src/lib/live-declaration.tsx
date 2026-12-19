@@ -43,7 +43,7 @@ function ruleIds(boe: LiveBoe): string[] {
 }
 
 export function LiveDeclarationProvider({ children }: { children: ReactNode }) {
-  const { hsPick, permitAction, declaration } = useDemo();
+  const { hsPick, permitAction, declaration, recheckMarks } = useDemo();
   const uploaded = declaration.kind === "upload";
   const base = apiBase();
   const { status: suggesting, suggestions } = useLiveSuggestions();
@@ -85,6 +85,8 @@ export function LiveDeclarationProvider({ children }: { children: ReactNode }) {
             const fresh = ruleIds(boe).filter((id) => !known.has(id));
             return fresh.length === 0 ? known : new Set([...known, ...fresh]);
           });
+          // A mark that falls here changes the request, so this answer never shows as the current one.
+          recheckMarks(boe.permits);
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
@@ -97,7 +99,7 @@ export function LiveDeclarationProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [base, body, attempt, waiting, uploaded, key]);
+  }, [base, body, attempt, waiting, uploaded, key, recheckMarks]);
 
   // Forget the failed answer so the screens say they are working it out again.
   const retry = useCallback(() => {

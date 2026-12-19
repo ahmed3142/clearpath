@@ -31,7 +31,7 @@ function sampleNote(path: string, live: boolean): string {
 export function AppHeader() {
   const pathname = usePathname() ?? "";
   const router = useRouter();
-  const { done, hsPick, hsInfo, permitAction, explain, upload, setExplain, reset, restore } = useDemo();
+  const { done, hsPick, hsInfo, permitAction, permitGoods, explain, upload, setExplain, reset, restore } = useDemo();
   const { status } = useLiveDeclaration();
   const path = pathname.replace(/\/$/, "");
   const onQueue = path === "/app";
@@ -46,7 +46,7 @@ export function AppHeader() {
   useEffect(() => () => window.clearTimeout(undoTimer.current), []);
 
   function onReset() {
-    const snapshot = { state: { done, hsPick, hsInfo, permitAction, explain, upload }, path: pathname };
+    const snapshot = { state: { done, hsPick, hsInfo, permitAction, permitGoods, explain, upload }, path: pathname };
     reset();
     // Reset starts the walk again from the first step.
     if (pathname.startsWith("/app/declaration")) router.push(STEPS[0].href);

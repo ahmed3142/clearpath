@@ -7,9 +7,9 @@ import { DraftPending, useDraftPending } from "@/components/app/DraftPending";
 import { LiveStatus } from "@/components/app/LiveStatus";
 import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
-import { blockingPermits, permitActionFor, permitName, permitsToCheck } from "@/lib/declaration";
+import { blockingPermits, linesOfDocument, permitActionFor, permitName, permitsToCheck } from "@/lib/declaration";
 import { permitsOf, type CurrentDeclaration } from "@/lib/current-declaration";
-import { useLiveBoe } from "@/lib/live-declaration";
+import { useLiveBoe, useLiveDeclaration } from "@/lib/live-declaration";
 import { bswFacts, type PermitCheck } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { PermitRow } from "./PermitRow";
@@ -65,6 +65,7 @@ function Permits() {
   const focusAfterApply = useRef<string | null>(null);
 
   const boe = useLiveBoe();
+  const working = useLiveDeclaration().status === "loading";
   const permits = permitsOf(declaration, boe);
   const blocking = blockingPermits(permitAction, permits);
   const toCheck = permitsToCheck(permitAction, permits);
@@ -72,10 +73,11 @@ function Permits() {
   const tally = (t: PermitTone) => tones.filter((x) => x === t).length;
   const next = stepBySlug("bill-of-entry");
 
-  // The step is done once nothing shipment-stalling is left un-actioned.
+  // The step is done once nothing shipment-stalling is left un-actioned. While the API works, the
+  // checks on screen may be for earlier goods or marks.
   useEffect(() => {
-    if (blocking.length === 0 && !done.permits) markDone("permits");
-  }, [blocking.length, done.permits, markDone]);
+    if (!working && blocking.length === 0 && !done.permits) markDone("permits");
+  }, [working, blocking.length, done.permits, markDone]);
 
   // After "Mark NOC as received" the button is gone, so move focus to that row's heading.
   useEffect(() => {
@@ -89,7 +91,7 @@ function Permits() {
     const p = permits.find((x) => x.id === id);
     if (!p) return;
     focusAfterApply.current = id;
-    markApplied(id);
+    markApplied(id, linesOfDocument(permits, id));
     if (p.status !== "missing") {
       // "No permit found" checks: the agent confirms the absence (the store records it as "applied").
       setAnnouncement(`Marked as checked: no permit found for ${goodsOf(declaration, p)} in the rules we checked.`);

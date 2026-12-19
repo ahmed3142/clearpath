@@ -135,12 +135,13 @@ describe("the store with an uploaded invoice", () => {
   test("loading one starts again: no code, no permit and no step of the last one", () => {
     actions.markDone("duty");
     actions.confirmHs("1", code);
-    actions.markApplied("btrc-noc-radio");
+    actions.markApplied("btrc-noc-radio", [1]);
     actions.loadInvoice(read, "mine.pdf");
 
     const s = getSnapshot();
     expect(s.hsPick).toEqual({});
     expect(s.permitAction).toEqual({});
+    expect(s.permitGoods).toEqual({});
     expect(s.done).toMatchObject({ upload: true, extract: false, duty: false });
     expect(allHsConfirmed(s.hsPick, declarationOf(s.upload).classifications)).toBe(false);
     expect(resolveHs({ lineNo: 1 }, s.hsPick).confirmed).toBe(false);
@@ -157,6 +158,35 @@ describe("the store with an uploaded invoice", () => {
     actions.removeLine(2);
     expect(getSnapshot().hsPick).toEqual({});
     expect(getSnapshot().upload?.lines.map((l) => l.lineNo)).toEqual([1, 3, 4]);
+  });
+
+  test("a permit marked as on file does not pass to other goods", () => {
+    const covering = (...lines: number[]) => [{ ...boe.permits[0], id: "btrc-noc-radio", lines }];
+    const marks = () => getSnapshot().permitAction;
+    actions.loadInvoice(read, "mine.pdf");
+    actions.markApplied("btrc-noc-radio", [1]);
+    actions.markApplied("ccie-irc", [1, 2, 3, 4]);
+
+    actions.setLine(1, "quantity", 1100);
+    actions.setLine(4, "rawText", "Something else");
+    actions.recheckMarks(covering(1));
+    expect(marks()).toEqual({ "btrc-noc-radio": "applied", "ccie-irc": "applied" });
+
+    actions.markDone("permits");
+    actions.setLine(1, "rawText", "Wi-Fi mesh extender");
+    actions.markDone("permits");
+    actions.recheckMarks(covering(1));
+    expect(marks()).toEqual({ "ccie-irc": "applied" });
+    expect(getSnapshot().done.permits).toBe(false);
+
+    // Marked again, for the new goods: it stands until a second line needs the same permit.
+    actions.markApplied("btrc-noc-radio", [1]);
+    expect(parse(JSON.stringify(getSnapshot()))).toEqual(getSnapshot());
+    actions.recheckMarks(covering(1));
+    expect(marks()).toHaveProperty("btrc-noc-radio");
+    actions.recheckMarks(covering(1, 2));
+    expect(marks()).not.toHaveProperty("btrc-noc-radio");
+    expect(getSnapshot().permitGoods).not.toHaveProperty("btrc-noc-radio");
   });
 
   test("a correction means the later steps must be walked again", () => {
