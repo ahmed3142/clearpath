@@ -65,7 +65,7 @@ Use the team's own Railway account. Check which account is signed in before you 
    CLEARPATH_READER=claude
    ```
 
-   For the AI reader, also add the key of the provider you chose: `ANTHROPIC_API_KEY` for Claude, or `OPENAI_API_KEY` with `CLEARPATH_READER=openai`. Type it into the host's page yourself and [seal it](https://docs.railway.com/variables#sealed-variables). Never put it in git, a chat or a screenshot, and set a spending limit at the provider. Without a key, use `CLEARPATH_READER=local`: the offline reader, which is much weaker on scans and photos.
+   For the AI reader, also add the key of the provider you chose: `ANTHROPIC_API_KEY` for Claude, or `OPENAI_API_KEY` with `CLEARPATH_READER=openai`. Type it into the host's page yourself and [seal it](https://docs.railway.com/variables#sealed-variables). Never put it in git, a chat or a screenshot, and set a spending limit at the provider. The API also caps paid reads at 150 a day in all and 15 per address (`CLEARPATH_AI_READS_PER_DAY`, `CLEARPATH_AI_READS_PER_ADDRESS_PER_DAY`), then reads with the offline reader. Without a key, use `CLEARPATH_READER=local`: the offline reader, which is much weaker on scans and photos.
 
 5. Deploy, then Settings → Networking → **Generate Domain**. That address is `https://<your-host>` below.
 

@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     # Per client address. People on one Wi-Fi often share one address, so leave room.
     requests_per_minute: Limit = 120
     extracts_per_minute: Limit = 10  # POST /v1/extract, counted apart from the rest
+    # Paid AI reads a day (UTC), in all and per address. Past either, the offline reader answers.
+    ai_reads_per_day: Limit = 150
+    ai_reads_per_address_per_day: Limit = 15
     # The header in which the host's proxy writes the client's address, e.g. X-Real-IP.
     # Empty: no header is trusted. Name only one the proxy sets itself (docs/deploy.md).
     client_ip_header: str = ""

@@ -114,6 +114,43 @@ def test_the_backup_reader_takes_over_and_says_so(monkeypatch, caplog):
     assert "NST-2026-0417" not in caplog.text
 
 
+def test_past_the_days_ai_reads_the_offline_reader_answers(monkeypatch):
+    capped = settings(reader="local", ai_reads_per_day=50, ai_reads_per_address_per_day=2)
+    monkeypatch.setattr(routes, "get_settings", lambda: capped)
+    monkeypatch.setattr(routes, "_allowance", None)
+    read = []
+
+    class Paid:
+        name = "claude"
+
+        def read(self, document):
+            read.append(1)
+            return LocalReader().read(document)
+
+    monkeypatch.setattr(routes, "choose_reader", lambda _: Paid())
+    fresh = TestClient(create_app())  # its own rate limits
+    upload = {"file": ("invoice.pdf", invoice())}
+    answers = [fresh.post("/v1/extract", files=upload).json()["data"] for _ in range(3)]
+
+    assert len(read) == 2
+    assert [a["reader"] for a in answers] == ["claude", "claude", "local"]
+    (issue,) = answers[2]["issues"]
+    assert issue["code"] == "backup-reader"
+    assert issue["message"].startswith("Today's limit on AI reads from your network is reached.")
+
+
+def test_the_offline_reader_uses_no_allowance_and_new_settings_start_a_new_one(monkeypatch):
+    monkeypatch.setattr(routes, "_allowance", None)
+    fresh = TestClient(create_app())
+    upload = {"file": ("invoice.pdf", invoice())}
+    for _ in range(3):
+        assert fresh.post("/v1/extract", files=upload).json()["data"]["reader"] == "local"
+    assert routes._allowance is None
+    first = routes.ai_allowance(settings(ai_reads_per_day=5))
+    assert routes.ai_allowance(settings(ai_reads_per_day=5)) is first
+    assert routes.ai_allowance(settings(ai_reads_per_day=6)).total == 6
+
+
 def test_without_a_backup_the_failure_is_raised():
     with pytest.raises(ReaderError):
         extract(invoice(), "invoice.pdf", Fails())
