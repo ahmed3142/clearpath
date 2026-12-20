@@ -4,7 +4,7 @@ An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and
 
 [Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](https://www.youtube.com/watch?v=Nkv7dcJVKDE) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk)
 
-> **Build phase, 11 to 20 Dec 2026.** The backend in [`backend/`](backend/README.md) reads an invoice, suggests HS codes, works out the taxes and permits, and drafts the Bill of Entry. When the site is built with the API's address, every step uses it, for the sample consignment or an invoice you upload. Until the backend is online and the live site is rebuilt with its address, the live site shows the Round 1 sample. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
+> **Build phase, 11 to 20 Dec 2026.** The backend in [`backend/`](backend/README.md) reads an invoice, suggests HS codes, works out the taxes and permits, and drafts the Bill of Entry. The API has been online since 20 Dec, and every step of the live site uses it, for the sample consignment or an invoice you upload. The live site reads invoices with the offline reader until an AI reader is chosen. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
 >
 > **Joining the build?** Start with [Set up the whole project](#set-up-the-whole-project), then [What's left, and how to do it](#whats-left-and-how-to-do-it).
 
@@ -61,7 +61,7 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 - Only the commercial invoice is read. The packing list, bill of lading and L/C are not.
 - Reading with Claude or OpenAI needs a key on the server. Neither is chosen yet (above).
 - HS accuracy on Bangladesh's 8-digit codes is not measured yet. It will be reported here once our 200-product test set, now labelled, is frozen and scored.
-- **Without the API** (the default build, and the live site until it is connected), every extraction, HS suggestion, confidence score, Duty-step figure, permit flag, check and Bill of Entry box is precomputed in `src/lib/sample-data.ts`, and app screens carry a "Round 1 prototype · sample data" label. The upload step then uses only the sample documents. Confirming an HS code or marking a permit switches between precomputed states; a code other than the preset pick is worked out in the browser from its sample rates (`dutyFor()`, plain arithmetic). The confidence scores there are made-up numbers, not measured accuracy, and the live Classify step shows none.
+- **Without the API** (the default build), every extraction, HS suggestion, confidence score, Duty-step figure, permit flag, check and Bill of Entry box is precomputed in `src/lib/sample-data.ts`, and app screens carry a "Round 1 prototype · sample data" label. The upload step then uses only the sample documents. Confirming an HS code or marking a permit switches between precomputed states; a code other than the preset pick is worked out in the browser from its sample rates (`dutyFor()`, plain arithmetic). The confidence scores there are made-up numbers, not measured accuracy, and the live Classify step shows none.
 
 ### Invented for the demo
 
@@ -267,7 +267,7 @@ Status on 20 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day i
 | Part | Status |
 |---|---|
 | Backend: tariff, duty, permits, HS model, Bill of Entry, reading invoices | Done |
-| Website: every step worked out by the API, for an uploaded invoice or the sample | Done; live once the backend is online |
+| Website: every step worked out by the API, for an uploaded invoice or the sample | Done, and live since 20 Dec |
 | Backend online and the live site connected to it | Done on 20 Dec: [task 1](#1-put-the-backend-online). The AI reader needs its key on the host |
 | Small fixes on the Duty and Classify steps | Done: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
 | Choose Claude or OpenAI for reading invoices | To do: [task 4](#4-read-real-documents); needs keys |
@@ -370,7 +370,7 @@ Routes (every one is a static page; the demo keeps its progress in `sessionStora
 | `/app/declaration/` | Start of the demo declaration |
 | `/app/declaration/upload/` | Step 1: the four shipping documents |
 | `/app/declaration/extract/` | Step 2: line items traced to the invoice |
-| `/app/declaration/classify/` | Step 3: HS codes, top 3 with confidence; the agent confirms |
+| `/app/declaration/classify/` | Step 3: HS codes, top 3 with wording, reason and tax; the agent confirms |
 | `/app/declaration/duty/` | Step 4: CD, RD, SD, VAT, AT and AIT per line |
 | `/app/declaration/permits/` | Step 5: BSW permit checks |
 | `/app/declaration/bill-of-entry/` | Step 6: the SAD-format draft and the checks before filing |
