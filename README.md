@@ -268,7 +268,7 @@ Status on 20 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day i
 |---|---|
 | Backend: tariff, duty, permits, HS model, Bill of Entry, reading invoices | Done |
 | Website: every step worked out by the API, for an uploaded invoice or the sample | Done; live once the backend is online |
-| Backend online and the live site connected to it | To do: [task 1](#1-put-the-backend-online) |
+| Backend online and the live site connected to it | Done on 20 Dec: [task 1](#1-put-the-backend-online). The AI reader needs its key on the host |
 | Small fixes on the Duty and Classify steps | Done: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
 | Choose Claude or OpenAI for reading invoices | To do: [task 4](#4-read-real-documents); needs keys |
 | Test set labelled, frozen and scored | Labelled, with one line to settle. To do: freeze and score it ([task 5](#5-finish-and-freeze-the-test-set)), and [task 6](#6-measure-the-8-digit-choice) |
@@ -285,13 +285,15 @@ Status on 20 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day i
 
 ### 1. Put the backend online
 
-This blocks the live demo. The site on Vercel is static files; the backend runs on its own server and keeps the HS model in memory. The full steps, with the host's settings and a checklist, are in [`docs/deploy.md`](docs/deploy.md).
+**Done on 20 Dec.** The API runs on Railway (Singapore) at https://api-production-7cdcb901.up.railway.app, and [the live site](https://clearpath-bd.vercel.app) is built with that address. Neither host deploys from GitHub by itself: after merging to `main`, deploy again as [`docs/deploy.md`](docs/deploy.md#deploying-again) says. The steps below are how it was done.
+
+The site on Vercel is static files; the backend runs on its own server and keeps the HS model in memory. The full steps, with the host's settings and a checklist, are in [`docs/deploy.md`](docs/deploy.md).
 
 1. Choose a host that runs a Docker image with **1 CPU and 2 GB of memory** and **does not sleep when idle**. Under the worst crafted upload we tried, the API reached 841 MB of 1 GB ([`docs/deploy.md`](docs/deploy.md)), so 2 GB leaves room. A sleeping server takes too long to wake on stage, so check the plan's rule on sleeping before you pay.
 2. Deploy `backend/` with its `Dockerfile`.
 3. On the host, set `CLEARPATH_ALLOWED_ORIGINS=https://clearpath-bd.vercel.app`. To test from a Vercel preview, add its address after a comma.
 4. Check that `https://<your-host>/health` answers and `https://<your-host>/docs` opens.
-5. On Vercel, in the repo owner's account: connect the project to this repo, with `main` as the production branch. On 19 Dec the live site was still the Round 1 build, so merging to `main` does not update it yet. Under Settings → Environment Variables, set `NEXT_PUBLIC_API_URL=https://<your-host>`. Then redeploy, since Next.js writes the value in at build time.
+5. On Vercel, in the repo owner's account: connect the project to this repo, with `main` as the production branch. Under Settings → Environment Variables, set `NEXT_PUBLIC_API_URL=https://<your-host>`. Then redeploy, since Next.js writes the value in at build time.
 6. Open `/app/declaration/bill-of-entry/` on the live site. Under the title it should say "Worked out by the ClearPath API".
 
 **Before you put a Claude or OpenAI key on the host,** set a monthly spending limit in that provider's console. The API caps paid reads at 150 a day in all and 15 per address, then reads offline; lower the caps if the budget is small. Also set `CLEARPATH_CLIENT_IP_HEADER` as `docs/deploy.md` says; without it, every visitor shares one rate limit.
