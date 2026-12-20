@@ -166,7 +166,7 @@ Everything needed to run, test and change ClearPath is in this repo and its [rel
 | Docker, or Colima on a Mac (optional) | The backend's container, as CI builds it |
 | A Kaggle account and the Kaggle CLI (optional) | Only to train the model again |
 
-On a Mac with Homebrew: `brew install node@24 uv gh`, and `brew install colima docker` for containers.
+On a Mac with Homebrew: `brew install node@24 uv gh`, and `brew install colima docker` for containers. To read scans and photos with the offline reader outside the container, also `brew install tesseract`.
 
 ### 1. Get the code
 
@@ -224,6 +224,16 @@ colima stop                                # when you are done
 
 This is the image a host runs. It reads `PORT` when the host sets one.
 
+### The whole stack on one laptop, offline
+
+```bash
+docker compose build        # once, with internet
+docker compose up -d        # then works with Wi-Fi off: http://localhost:3000
+docker compose down
+```
+
+The website is built with the API's address and served by nginx. The compose file passes the API no key, so it reads uploads with the offline reader.
+
 ### 6. The HS model
 
 The app serves `backend/app/hs/data/model.onnx` and needs nothing else. To export or train the model again:
@@ -252,7 +262,7 @@ Keep the backend's `app/` at 100% coverage; CI fails below 80%.
 
 ## What's left, and how to do it
 
-Status on 19 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day is 21 Dec, with the code frozen at 2:00 PM.
+Status on 20 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day is 21 Dec, with the code frozen at 2:00 PM.
 
 | Part | Status |
 |---|---|
@@ -277,7 +287,7 @@ Status on 19 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day i
 
 This blocks the live demo. The site on Vercel is static files; the backend runs on its own server and keeps the HS model in memory. The full steps, with the host's settings and a checklist, are in [`docs/deploy.md`](docs/deploy.md).
 
-1. Choose a host that runs a Docker image with **1 CPU and 1 GB of memory** and **does not sleep when idle**. A sleeping server takes too long to wake on stage, so check the plan's rule on sleeping before you pay.
+1. Choose a host that runs a Docker image with **1 CPU and 2 GB of memory** and **does not sleep when idle**. Under the worst crafted upload we tried, the API reached 841 MB of 1 GB ([`docs/deploy.md`](docs/deploy.md)), so 2 GB leaves room. A sleeping server takes too long to wake on stage, so check the plan's rule on sleeping before you pay.
 2. Deploy `backend/` with its `Dockerfile`.
 3. On the host, set `CLEARPATH_ALLOWED_ORIGINS=https://clearpath-bd.vercel.app`. To test from a Vercel preview, add its address after a comma.
 4. Check that `https://<your-host>/health` answers and `https://<your-host>/docs` opens.
@@ -300,9 +310,7 @@ Done in PR #17: the top 3 with their wording, reason, total tax and tax in taka,
 
 Built in PRs #17 and #18: the reader in `backend/app/extract/` (Claude, OpenAI and an offline reader), the 10 test invoices in `backend/eval/documents/`, the comparison tool, and the Upload and Extract steps. Left:
 
-1. **Fix two things in the scoring first** (`backend/tools/reader_scoring.py`), or the comparison can pick the wrong reader:
-   - In `score()`, a total counts as "in doubt" when any issue names its field. Count only the sum checks and a missing field. Otherwise a reader that silently "corrects" CIF gets a `value-not-on-page` issue and escapes the rule that a silent wrong total loses.
-   - Cost per document averages only the runs that returned an answer. Runs that broke the schema spent tokens too: count them, or say how many were left out.
+1. Done (20 Dec): the scoring no longer lets a `value-not-on-page` warning excuse a wrong total, and an answer that broke the form counts in the cost per usable answer.
 2. **Set a spending limit on both accounts, then run it:** `uv run python -m tools.compare_readers` in `backend/`. Try `--only clean-01-router-earbuds --runs 1` first, which is cheap. Check the prices file (`--prices`) against the official pricing pages on the day. The full run reads each document 3 times with each reader and writes the report.
 3. **Choose** on field accuracy first, then cost per document, then speed. A reader that gets a total wrong without flagging it loses. The targets are at least 95% of fields right on clean PDFs, at least 85% on photos, and every bad total flagged.
 4. Put the result, with the prices used and their date, in this README, and set `CLEARPATH_READER` on the host.
@@ -325,7 +333,7 @@ Build a separate dev set of Bangladesh invoice lines with 8-digit answers. Never
 
 ### 7. Make it a product
 
-- Done: limits on file type, size, pages and requests; clear messages for a bad file and an AI timeout, with the offline reader taking over. No keys in the browser, and invoice text treated as data.
+- Done: limits on file type, size, pages and requests; clear messages for a bad file and an AI timeout, with the offline reader taking over. No keys in the browser, and invoice text treated as data. Crafted files (a huge see-through PNG, a PDF that draws one shape 200,000 times, a 10-page scan, four photos at once) were sent to the container at 1 CPU and 1 GB: none crashed it, and a normal upload kept working ([`docs/deploy.md`](docs/deploy.md)).
 - Left: a daily cap on paid AI reads (task 1). A login that keeps each firm's data apart, or, if time runs short, a private link per declaration. The sample consignment already needs no login.
 - Targets, still to be checked: the whole flow in under 60 seconds, and the whole stack running on one laptop with Wi-Fi off (`docker-compose.yml`).
 
@@ -344,7 +352,7 @@ Build a separate dev set of Bangladesh invoice lines with 8-digit answers. Never
 
 ### 10. Tidy up
 
-- Close PR #5. Its keyword search now lives in `backend/app/hs/`, and `ml/` holds training only.
+- Done: PR #5 is closed. Its keyword search now lives in `backend/app/hs/`, and `ml/` holds training only.
 - The repo owner invites the third coder, so all three coders commit from their own accounts.
 - Permit rules marked "check" (medicines, food, chemicals) become "required" only with an official source that ties them to HS codes. They are in `backend/app/permits/rules/`.
 
@@ -420,6 +428,7 @@ Listed as required by Aethermind 2026 rule 7.2.
 | Claude Code, running Claude Opus 5.5 | Anthropic | Design review: reviewed the screens for layout, accessibility and copy problems. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Video pitch: helped write the narration script, the Remotion project that assembles the video, the script that records the prototype footage, and `make_bed.py`, which synthesises the background music bed (an original pad from sine tones, no samples or third-party music). The end card says so. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Project Idea Doc: helped draft the text, the HTML/CSS layout, and the Python scripts that capture the prototype screenshots and print the PDF. |
+| Claude Code, running Claude Opus 5.5 | Anthropic | Test invoices: wrote the 10 made-up test invoices in `backend/eval/documents/`, the script that draws them, and their expected answers, and the tool that compares the readers on them. |
 | Claude Code, running Claude Opus 5.5 | Anthropic | Pitch deck: helped write the slide text and the Node.js script that builds the slides and exports the PDF. |
 | Claude Code plugins and skills: superpowers, frontend-design, impeccable, ui-ux-pro-max, unslop | Their authors (frontend-design is by Anthropic); they run inside Claude Code | Planning and design: the spec and plan in `docs/superpowers/`, the design brief in `.impeccable/`, `PRODUCT.md` and `DESIGN.md`, and the design reviews. |
 | macOS text-to-speech, voice "Rishi" | Apple | The narration of the video pitch. It is an AI voiceover, and the video labels it "AI voiceover" on every frame. |
@@ -527,6 +536,9 @@ The pitch deck PDF is built by a Node.js script kept outside this repo and expor
 | [ReportLab](https://www.reportlab.com/opensource/) | Making the 10 test invoices (development only) | BSD-3-Clause |
 | httpx2 | API test client (development only) | BSD-3-Clause |
 | [Docker Engine](https://github.com/moby/moby) and [Docker Compose](https://github.com/docker/compose), with [Colima](https://github.com/abiosoft/colima) on a Mac | The backend's container, and the whole stack on one laptop | Apache-2.0 (Docker Engine, Compose), MIT (Colima) |
+| The image `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` | The base of the backend's container: Python 3.12 and uv on Debian | MIT or Apache-2.0 (uv), PSF-2.0 (Python) |
+| [Node.js](https://nodejs.org), image `node:24-slim` | Builds the website in the laptop stack (`Dockerfile.web`) | MIT |
+| [nginx](https://nginx.org), image `nginx:1.28-alpine` | Serves the built website in the laptop stack | BSD-2-Clause |
 
 Exact versions are in `backend/uv.lock`.
 
