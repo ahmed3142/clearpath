@@ -55,12 +55,13 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
   - Our customs duty column matches NBR's First Schedule on 7,426 codes. Two cashew nut lines are lower in the live tariff, and 14 are fixed amounts ([report](backend/reports/schedule-crosscheck.json)).
   - Our list of codes is identical to the First Schedule in 95 of 96 chapters. In chapter 84 the live tariff has four codes where the schedule has two. NBR's list of files leaves out chapter 63, so we read it from the same folder as the other chapters, after checking it is this year's file.
 
+- **HS accuracy at 8 digits, scored once** (20 Dec 2026, [report](backend/reports/hs-accuracy.json)). On 191 invoice-style products our model had never seen, the right code was **first for 51 (27%)** and **in the top 3 for 88 (46%)**. With this few products, the true rates could be 21 to 33% and 39 to 53% (95% interval). So the top 3 misses more often than it hits, and the agent confirms every code. How we tested, and the limits: [task 5](#5-finish-and-freeze-the-test-set).
+
 ### Not built yet
 
 - There is no database. The server keeps no invoice after answering; your upload, corrections and choices stay in the browser tab (`sessionStorage`, and page images in memory only). Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM, so all of it was written from then on.
 - Only the commercial invoice is read. The packing list, bill of lading and L/C are not.
 - Reading with Claude or OpenAI needs a key on the server. Neither is chosen yet (above).
-- HS accuracy on Bangladesh's 8-digit codes is not measured yet. It will be reported here once our 200-product test set, now labelled, is frozen and scored.
 - **Without the API** (the default build), every extraction, HS suggestion, confidence score, Duty-step figure, permit flag, check and Bill of Entry box is precomputed in `src/lib/sample-data.ts`, and app screens carry a "Round 1 prototype · sample data" label. The upload step then uses only the sample documents. Confirming an HS code or marking a permit switches between precomputed states; a code other than the preset pick is worked out in the browser from its sample rates (`dutyFor()`, plain arithmetic). The confidence scores there are made-up numbers, not measured accuracy, and the live Classify step shows none.
 
 ### Invented for the demo
@@ -271,7 +272,7 @@ Status on 20 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day i
 | Backend online and the live site connected to it | Done on 20 Dec: [task 1](#1-put-the-backend-online). The AI reader needs its key on the host |
 | Small fixes on the Duty and Classify steps | Done: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
 | Choose Claude or OpenAI for reading invoices | To do: [task 4](#4-read-real-documents); needs keys |
-| Test set labelled, frozen and scored | Labelled, with one line to settle. To do: freeze and score it ([task 5](#5-finish-and-freeze-the-test-set)), and [task 6](#6-measure-the-8-digit-choice) |
+| Test set labelled, frozen and scored | Done on 20 Dec: the right code is in the top 3 for 46% ([task 5](#5-finish-and-freeze-the-test-set)). To do: [task 6](#6-measure-the-8-digit-choice) |
 | A product, proof and release | Partly done: tasks [7](#7-make-it-a-product) to [9](#9-release) |
 
 ### How we work
@@ -306,7 +307,7 @@ Done. The draft rail's Box 42 now counts the same lines as the Duty step: one wi
 
 Done in PR #17: the top 3 with their wording, reason, total tax and tax in taka, or a code the agent types, checked against the tariff. No score is shown, and no line starts confirmed. Every line whose codes differ in tax now shows by how much ("declared as X, these goods carry ৳… more tax than as Y"), from the tax each code carries. It doesn't say which code is right. Once the agent confirms the most taxed code, it shows no comparison, because naming a cheaper code could read as a hint to misdeclare. Left:
 
-- How well the model chooses between the 8-digit lines inside a subheading is still untested (task 6), so the agent's confirmation stays required.
+- The right code is in the top 3 for 46% of our test products (task 5), so the agent's confirmation stays required. The choice between the 8-digit lines inside a subheading still needs its own dev set (task 6).
 
 ### 4. Read real documents
 
@@ -319,17 +320,26 @@ Built in PRs #17 and #18: the reader in `backend/app/extract/` (Claude, OpenAI a
 
 ### 5. Finish and freeze the test set
 
-We test the HS search on 200 invoice-style lines that no model has seen. AI drafted the lines and their first labels. Each team member gives a second label, blind, to 50 lines; it takes about an hour.
+**Done on 20 Dec, scored once** ([report](backend/reports/hs-accuracy.json)), at 8 digits, through the same search as the Classify step:
 
-- **All four sheets are back (19 Dec).** The second labels agree with the first on 199 of the 200 lines. The other was marked "Can't tell", and the team has still to settle it. The labellers chose between four close codes that included the first label, so this is easier than finding a code from nothing: say so whenever you quote it. The sheets are shared inside the team, not in this repo.
+| 191 products | Right code | Share | 95% interval |
+|---|---|---|---|
+| Ranked first | 51 | 27% | 21 to 33% |
+| In the top 3 | 88 | 46% | 39 to 53% |
+| In the top 10 | 121 | 63% | 56 to 70% |
+
+Nine of the 200 were left out before anything was scored: eight that are, or may be, the same product as a line in our public test invoices, and one that has no agreed code. The limits: the products and first labels were drafted by AI, the sample is small, and no customs officer has checked the codes.
+
+How it was made: we test the HS search on 200 invoice-style lines that no model has seen. AI drafted the lines and their first labels. Each team member gives a second label, blind, to 50 lines; it takes about an hour.
+
+- **All four sheets are back (19 Dec).** The second labels agree with the first on 199 of the 200 lines. The other was marked "Can't tell" and left out. The labellers chose between four close codes that included the first label, so this is easier than finding a code from nothing: say so whenever you quote it. The sheets are shared inside the team, not in this repo.
 - **Labelling rules:** no AI, and no comparing with teammates. Search the web only to learn what a product is. Read the neighbouring lines on the "All lines" tab.
-- **Left:** settle that line against the tariff's legal text, not by a vote, then freeze the set.
-- **Score it once,** after every choice has been made on dev data: the right code ranked first, and in the top 3, at 8 digits. Publish the result here, with the method and its limits.
+- **It is frozen and has had its one score.** A changed model must not be scored on it again: use the dev set from task 6. The report holds the SHA-256 of the frozen file and of the model.
 - **Never** train on the 200, upload them anywhere (Kaggle included), or choose between versions by their score on them. The 50 public lines in PR #5 overlap them, so never tune on those either.
 
 ### 6. Measure the 8-digit choice
 
-The model learned from US rulings, which stop at 6 digits. How well it picks Bangladesh's 8-digit line inside a subheading is untested. For "WIFI ROUTER AX3000", for example, it ranks the Wi-Fi card line (8517.62.50) above the router line (8517.62.30).
+The model learned from US rulings, which stop at 6 digits. How well it picks Bangladesh's 8-digit line inside a subheading is only partly known. In the one-time test (task 5), the right 6-digit subheading was among the top 3 codes for 92 of 191 products, and the exact 8-digit code for 88. For "WIFI ROUTER AX3000", for example, it ranks the Wi-Fi card line (8517.62.50) above the router line (8517.62.30).
 
 Build a separate dev set of Bangladesh invoice lines with 8-digit answers. Never take them from the 200, and check new lines against the 200 before using them. Measure on it, and improve the choice on that dev set only.
 
@@ -342,7 +352,7 @@ Build a separate dev set of Bangladesh invoice lines with 8-digit answers. Never
 
 ### 8. Prove it
 
-- The final accuracy run on the frozen test set (task 5).
+- Done: the final accuracy run on the frozen test set (task 5).
 - A time study: 5 or more people new to ClearPath prepare the same invoice by hand (tariff PDFs and NBR's calculator) and with ClearPath. Report them as non-experts, with how many took part, never as customs agents.
 - The real cost of each draft, from the API logs.
 - A bug bash: everyone tries to break the main flow for two hours, and every crash is fixed.

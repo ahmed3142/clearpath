@@ -77,7 +77,7 @@ The search has two steps. It finds the 10 closest 6-digit subheadings, then rank
 
 - **Ranking:** keyword search does not change the order. On the rulings' dev split, any weight given to it moved the right code down (`app/hs/suggest.py`).
 - **Scores:** model scores order the codes. They are not probabilities, and the response says so.
-- **Measured:** only the 6-digit step. Our test rulings are American and stop at 6 digits, so the choice between a subheading's own 8-digit lines is untested. For "WIFI ROUTER AX3000", the model puts the Wi-Fi LAN card and access point line (8517.62.50) above the router line (8517.62.30), and both are shown. An agent confirms every code.
+- **Measured:** on 191 private invoice-style products, scored once on 20 Dec 2026, the right 8-digit code is first for 27% and in the top 3 for 46% ([report](reports/hs-accuracy.json); how, in the [main README](../README.md#5-finish-and-freeze-the-test-set)). The US rulings test only the 6-digit step. For "WIFI ROUTER AX3000", the model puts the Wi-Fi LAN card and access point line (8517.62.50) above the router line (8517.62.30), and both are shown. An agent confirms every code.
 
 ```bash
 uv run python -m tools.build_hs_index                    # after changing the model or the tariff wording

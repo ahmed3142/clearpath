@@ -34,8 +34,8 @@ export function Status() {
               {live ? (
                 <>
                   Reading your invoice, HS suggestions from our own model, duty, permit checks and the Bill of Entry
-                  draft, all worked out when you ask. The codes and rates are NBR&rsquo;s for FY2026-27. We have not
-                  measured yet how often the suggested codes are right, so you confirm every one.
+                  draft, all worked out when you ask. The codes and rates are NBR&rsquo;s for FY2026-27. In our own test,
+                  the right code was among the three suggested for 88 of 191 products (46%), so you confirm every one.
                 </>
               ) : (
                 <>

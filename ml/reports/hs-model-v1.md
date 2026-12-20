@@ -26,7 +26,7 @@ Dev is scored after each of the 3 training rounds (epochs), and the best round o
 
 ## What these numbers do and do not show
 
-- **They are on US customs rulings, not invoices.** A ruling describes a product in a full sentence. An invoice line is short and full of supplier shorthand ("TWS BT5.3 ENC"). **The real test is our frozen 200 invoice-style products, at 8 digits**, once the team's labels are in. Nothing here was chosen or tuned on those 200.
+- **They are on US customs rulings, not invoices.** A ruling describes a product in a full sentence. An invoice line is short and full of supplier shorthand ("TWS BT5.3 ENC"). **The real test is our frozen 200 invoice-style products, at 8 digits**. Scored once on 20 Dec 2026, on 191 of them: the right code is first for 27% and in the top 3 for 46% ([report](../../backend/reports/hs-accuracy.json)). Nothing here was chosen or tuned on those 200.
 - **The model learns 6 digits.** Bangladesh's last two digits are chosen within the subheading in a later step, and that step will be scored at 8 digits too.
 - **The keyword search reads less text.** It searches the Operative Tariff's short lines, as the app does today, while both models read the full official wording. So part of the models' lead comes from that richer text, not only from training. The tuned-vs-base comparison has no such difference: same text, same test, and the top 3 goes from 23.6% to 56.3%.
 - **Small sets.** 174 products is enough to show a gap this large. It is too few to trust a difference of one or two points.

@@ -1,0 +1,170 @@
+{
+ "scoredAt": "2026-12-20T15:24:27+00:00",
+ "model": "hs-bge-small-v1",
+ "modelSha256": "8759f559fcaaeb7a04c2af3e76afffffe8333856cc047a39165309203ddcb134",
+ "commit": "c780ec303f1815f5bb6d8c31b1ae7eb4749213a3",
+ "testSet": {
+  "products": 191,
+  "sha256": "1cbc1e0a844d65f0e7a7c4828789fff8433b9cccf6afa6c94ded20d4560b24e2",
+  "leftOutBeforeScoring": {
+   "mayMatchAPublicTestInvoiceLine": 8,
+   "noAgreedCode": 1
+  }
+ },
+ "note": "Scored once, at 8 digits. The products and their codes are private. Sectors are small (15 to 34 products), so compare them with care.",
+ "hits": {
+  "1": 51,
+  "3": 88,
+  "10": 121
+ },
+ "interval95": {
+  "1": [
+   0.209,
+   0.334
+  ],
+  "3": [
+   0.392,
+   0.532
+  ],
+  "10": [
+   0.563,
+   0.699
+  ]
+ },
+ "sixDigitHits": {
+  "1": 61,
+  "3": 92
+ },
+ "overall": {
+  "products": 191,
+  "withPrediction": 191,
+  "topK": {
+   "1": 0.267,
+   "3": 0.461,
+   "5": 0.55,
+   "10": 0.634
+  },
+  "mrr": 0.381,
+  "headingTop1": 0.435,
+  "chapterTop1": 0.555
+ },
+ "bySector": {
+  "chemicals": {
+   "products": 19,
+   "withPrediction": 19,
+   "topK": {
+    "1": 0.158,
+    "3": 0.316,
+    "5": 0.316,
+    "10": 0.316
+   },
+   "mrr": 0.211,
+   "headingTop1": 0.211,
+   "chapterTop1": 0.316
+  },
+  "electrical": {
+   "products": 23,
+   "withPrediction": 23,
+   "topK": {
+    "1": 0.174,
+    "3": 0.522,
+    "5": 0.609,
+    "10": 0.826
+   },
+   "mrr": 0.377,
+   "headingTop1": 0.565,
+   "chapterTop1": 0.609
+  },
+  "electronics": {
+   "products": 34,
+   "withPrediction": 34,
+   "topK": {
+    "1": 0.441,
+    "3": 0.588,
+    "5": 0.706,
+    "10": 0.824
+   },
+   "mrr": 0.549,
+   "headingTop1": 0.618,
+   "chapterTop1": 0.824
+  },
+  "food": {
+   "products": 20,
+   "withPrediction": 20,
+   "topK": {
+    "1": 0.25,
+    "3": 0.45,
+    "5": 0.5,
+    "10": 0.5
+   },
+   "mrr": 0.354,
+   "headingTop1": 0.4,
+   "chapterTop1": 0.4
+  },
+  "household": {
+   "products": 17,
+   "withPrediction": 17,
+   "topK": {
+    "1": 0.235,
+    "3": 0.647,
+    "5": 0.647,
+    "10": 0.647
+   },
+   "mrr": 0.402,
+   "headingTop1": 0.353,
+   "chapterTop1": 0.412
+  },
+  "machinery": {
+   "products": 25,
+   "withPrediction": 25,
+   "topK": {
+    "1": 0.2,
+    "3": 0.4,
+    "5": 0.52,
+    "10": 0.68
+   },
+   "mrr": 0.334,
+   "headingTop1": 0.52,
+   "chapterTop1": 0.72
+  },
+  "pharma": {
+   "products": 19,
+   "withPrediction": 19,
+   "topK": {
+    "1": 0.368,
+    "3": 0.474,
+    "5": 0.632,
+    "10": 0.684
+   },
+   "mrr": 0.461,
+   "headingTop1": 0.526,
+   "chapterTop1": 0.526
+  },
+  "textiles": {
+   "products": 19,
+   "withPrediction": 19,
+   "topK": {
+    "1": 0.158,
+    "3": 0.263,
+    "5": 0.263,
+    "10": 0.263
+   },
+   "mrr": 0.202,
+   "headingTop1": 0.158,
+   "chapterTop1": 0.211
+  },
+  "vehicles": {
+   "products": 15,
+   "withPrediction": 15,
+   "topK": {
+    "1": 0.333,
+    "3": 0.4,
+    "5": 0.667,
+    "10": 0.8
+   },
+   "mrr": 0.435,
+   "headingTop1": 0.333,
+   "chapterTop1": 0.733
+  }
+ }
+}
