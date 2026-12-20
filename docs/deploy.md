@@ -142,6 +142,19 @@ SITE=https://clearpath-bd.vercel.app
 
 If a deploy goes wrong, redeploy the previous one from the host's Deployments list. If the API is down, the site says so and shows the sample results.
 
+## Deploying again
+
+Neither host is connected to GitHub, so merging to `main` changes nothing online. Deploy from a clean copy of `main`, so that no local file such as `.env` is uploaded:
+
+```bash
+git fetch origin
+rm -rf /tmp/cp && mkdir /tmp/cp && git archive origin/main | tar -x -C /tmp/cp
+(cd /tmp/cp/backend && railway up --service api --detach)   # the API, once linked: railway link
+(cd /tmp/cp && vercel link --yes --project clearpath && rm -f .env.local && vercel deploy --prod)
+```
+
+Wait for the API to answer `/health` before you check the site. `vercel link` writes a token into `.env.local`; the command deletes it before uploading.
+
 ## On a laptop, with Wi-Fi off
 
 `docker-compose.yml` runs the API and the website on one machine, reachable only from that machine.
