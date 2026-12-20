@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { LiveBoe } from "@/lib/api/boe";
-import { boxNumber } from "@/lib/api/boe";
-import { count, fx, noteText, usd } from "@/lib/format";
+import { count, fx, noteText } from "@/lib/format";
 import { PACKAGES } from "@/lib/shipment-details";
 import { num, parseNumber, shortNameOf, text, type Uploaded } from "@/lib/uploaded";
 
@@ -17,7 +16,7 @@ const two = (main: ReactNode, sub: ReactNode): ReactNode => (
 
 /**
  * What an uploaded declaration puts in one of the rail's general boxes: the invoice's and the
- * agent's own values, and the API's for the two it works out (22 and 42). undefined when empty.
+ * agent's own values, and the API's for Box 22, which it works out. undefined when empty.
  */
 export function uploadedValue(box: number, u: Uploaded, boe: LiveBoe | undefined): ReactNode | undefined {
   const d = u.details;
@@ -55,11 +54,6 @@ export function uploadedValue(box: number, u: Uploaded, boe: LiveBoe | undefined
     }
     case 37:
       return typed(d.cpc);
-    case 42: {
-      if (!boe) return undefined;
-      const cents = boe.draft.items.reduce((n, i) => n + Math.round(boxNumber(i.boxes, "42") * 100), 0);
-      return two(usd(cents / 100), `across ${boe.draft.items.length} ${boe.draft.items.length === 1 ? "item" : "items"}, CIF`);
-    }
     default:
       return undefined;
   }

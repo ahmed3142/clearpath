@@ -10,8 +10,9 @@ import { bdt, count, usd } from "@/lib/format";
 import type { DeclarationLine } from "@/lib/current-declaration";
 import { cx } from "@/lib/cx";
 import { CANDIDATE_COLUMNS, CandidateOption } from "./CandidateOption";
-import { confirmedOption, taxSpread, withOwnCodes, type CodeOption } from "./classify-options";
+import { codeCost, confirmedOption, costSentence, withOwnCodes, type CodeOption } from "./classify-options";
 import { OwnCodeForm } from "./OwnCodeForm";
+import { CodeCost } from "./WrongCodeCost";
 
 type Props = {
   line: DeclarationLine;
@@ -27,7 +28,7 @@ type Props = {
   boe?: LiveBoe;
   /** The sample agent's note on a line it confirmed. */
   agentNote?: string;
-  /** What the wrong code would cost, on the sample's low-confidence line. */
+  /** The sample's own account of what the wrong code would cost, on its low-confidence line. */
   cost?: ReactNode;
   /** Looks up a code the agent typed. Absent when there is no API to ask. */
   lookUp?(code: string, signal: AbortSignal): Promise<HsOption>;
@@ -112,7 +113,7 @@ export function LineBlock({
   // A confirmed line with no unsaved choice: the codes not in Box 33 shrink to one line.
   const settled = hs.confirmed && !pending;
   const others = options.length - 1;
-  const spread = live && !settled ? taxSpread(options) : undefined;
+  const compared = live ? codeCost(options, hs.code) : undefined;
 
   function confirm() {
     if (!chosen) return;
@@ -237,11 +238,14 @@ export function LineBlock({
         </p>
       )}
 
-      {spread ? (
-        <p className="mt-2 px-3 text-sm text-ink">
-          The choice changes the tax on this line: {bdt(spread.low.taxBdt)} at {spread.low.code}, {bdt(spread.high.taxBdt)}{" "}
-          at {spread.high.code}.
-        </p>
+      {compared ? (
+        settled ? (
+          <p className="mt-2 px-3 text-sm text-ink">{costSentence(compared, hs.code)}</p>
+        ) : (
+          <div className="mt-3">
+            <CodeCost cost={compared} confirmed={hs.code} />
+          </div>
+        )
       ) : null}
 
       {lookUp && source !== "loading" && (!settled || expanded) ? <OwnCodeForm lineNo={line.lineNo} onCheck={check} /> : null}

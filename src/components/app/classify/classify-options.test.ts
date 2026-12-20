@@ -3,7 +3,16 @@ import boeFixture from "@/lib/api/__fixtures__/boe-sample-response.json";
 import { toLiveBoe, type BoeResponse } from "@/lib/api/boe";
 import { classificationFor, resolveHs, type HsCodeInfo } from "@/lib/declaration";
 import { lineItems } from "@/lib/sample-data";
-import { confirmedOption, nearestHeading, sampleOptions, taxSpread, withOwnCodes, type CodeOption } from "./classify-options";
+import {
+  codeCost,
+  confirmedOption,
+  costSentence,
+  nearestHeading,
+  sampleOptions,
+  taxSpread,
+  withOwnCodes,
+  type CodeOption,
+} from "./classify-options";
 
 const led = classificationFor(3)!;
 const line = lineItems[2];
@@ -81,5 +90,33 @@ describe("taxSpread", () => {
   test("is nothing when the codes cost the same or too few are priced", () => {
     expect(taxSpread([option("a", 10), option("b", 10)])).toBeUndefined();
     expect(taxSpread([option("a", 10), option("b")])).toBeUndefined();
+  });
+});
+
+describe("what the choice of code changes", () => {
+  const options = [option("b", 20_000), option("a", 10_000), option("c", 1_40_000), option("by hand")];
+  const pair = (confirmed?: string) => {
+    const cost = codeCost(options, confirmed);
+    return cost && [cost.low.code, cost.high.code, costSentence(cost, confirmed)];
+  };
+
+  test("before a code is confirmed, sets the least taxed against the most, and calls neither right", () => {
+    expect(pair()).toEqual(["a", "c", "Declared as c, these goods carry ৳1,30,000 more tax than as a."]);
+  });
+
+  test("after, compares the agent's own code with the most taxed, or the least if theirs is the most", () => {
+    expect(pair("b")).toEqual([
+      "b",
+      "c",
+      "You confirmed b. Declared as c, the same goods would have carried ৳1,20,000 more tax.",
+    ]);
+    expect(pair("c")).toEqual(["a", "c", "You confirmed c. These goods now carry ৳1,30,000 more tax than as a."]);
+  });
+
+  test("says nothing when the confirmed code has no tax to compare, or the codes cost the same", () => {
+    expect(pair("by hand")).toBeUndefined();
+    expect(pair("not in the list")).toBeUndefined();
+    expect(codeCost([option("a", 10), option("b", 10)], "a")).toBeUndefined();
+    expect(codeCost([option("a", 10)])).toBeUndefined();
   });
 });

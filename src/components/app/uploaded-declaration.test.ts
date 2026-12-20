@@ -2,21 +2,31 @@
 // sample consignment. The draft is the API's real answer to uploadedRequest(UPLOADED, …);
 // save a fresh one when the response shape changes (see boe.contract.test.ts).
 
+import { createElement, Fragment } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
 import draft from "@/lib/api/__fixtures__/boe-uploaded-response.json";
 import extraction from "@/lib/api/__fixtures__/extract-clean.json";
 import { DETAILS, UPLOADED, UPLOADED_PICK as PICK } from "@/lib/api/__fixtures__/uploaded-invoice";
-import { toLiveBoe, uploadedRequest, type BoeResponse } from "@/lib/api/boe";
+import { toLiveBoe, uploadedRequest, type BoeResponse, type LiveBoe } from "@/lib/api/boe";
 import type { Extraction } from "@/lib/api/extract";
 import { hsConsignment } from "@/lib/api/hs";
-import { declarationOf, doneSteps, permitsOf, type UploadedDeclaration } from "@/lib/current-declaration";
-import { allHsConfirmed, resolveHs, type HsCodeInfo } from "@/lib/declaration";
-import { actions, getSnapshot, parse } from "@/lib/demo-store";
+import {
+  declarationOf,
+  doneSteps,
+  permitsOf,
+  type CurrentDeclaration,
+  type UploadedDeclaration,
+} from "@/lib/current-declaration";
+import { allHsConfirmed, DEFAULT_HS_PICK, resolveHs, type HsCodeInfo } from "@/lib/declaration";
+import { actions, getSnapshot, parse, type DemoApi } from "@/lib/demo-store";
+import { usd } from "@/lib/format";
 import { DETAIL_KEYS } from "@/lib/shipment-details";
 import { consignment, lineItems, queue } from "@/lib/sample-data";
 import { withDetail, withHeader, withLine } from "@/lib/uploaded";
 import { asycudaText, checkViews, draftOf, itemViews } from "./boe/boe-model";
-import { dutyRows, valueBasis } from "./duty/duty-rows";
+import { RAIL_BOXES } from "./DeclarationRail";
+import { countOf, dutyRows, dutySums, valueBasis } from "./duty/duty-rows";
 import { tickStep } from "./duty/TaxStackChart";
 import { goodsOf, triggerLines } from "./permits/permit-view";
 
@@ -78,6 +88,46 @@ describe("nothing of the sample reaches an uploaded declaration", () => {
     expect(checkViews(own, PICK, {})).toEqual([]);
     expect(permitsOf(own, undefined)).toEqual([]);
     expect(asycudaText(own, PICK)).toBe("");
+  });
+});
+
+describe("Box 42 in the rail", () => {
+  const box42 = (declaration: CurrentDeclaration, live?: LiveBoe, hsPick: Record<string, string> = PICK) => {
+    const state = { declaration, hsPick, hsInfo: {} } as unknown as DemoApi;
+    const shown = RAIL_BOXES.find((b) => b.box === 42)!.value(state, { boe: live, working: false });
+    return renderToStaticMarkup(createElement(Fragment, null, shown)).replace(/<[^>]+>/g, "|");
+  };
+  /** The API's answer, had it worked out no tax for these lines. */
+  const without = (...lines: number[]): LiveBoe => {
+    const answer = structuredClone(draft) as BoeResponse;
+    answer.draft.items = answer.draft.items.map((i) =>
+      lines.includes(i.lineNo) ? { ...i, taxes: [], taxTotal: null, noTaxReason: "Duty is set by hand" } : i,
+    );
+    return toLiveBoe(answer);
+  };
+
+  test("adds up every line when each has its tax", () => {
+    expect(box42(own, boe)).toContain("USD 46,516.50|across 4 items, CIF");
+  });
+
+  test("leaves out a line with no tax worked out, names it, and agrees with the Duty step", () => {
+    const rows = dutyRows(own, PICK, without(2));
+    const shown = box42(own, without(2));
+
+    expect(shown).toContain(usd(dutySums(rows).cifUsd));
+    expect(shown).not.toContain("46,516.50");
+    expect(shown).toContain("across 3 of 4 items, CIF|");
+    expect(shown).toContain("Leaves out line 2, with no tax worked out");
+    expect(box42(own, without(1, 2, 3, 4))).toBe("Not worked out");
+  });
+
+  test("is the invoice's CIF total on the sample too", () => {
+    expect(box42(declarationOf(null), undefined, DEFAULT_HS_PICK)).toContain(`${usd(consignment.invoice.cifTotalUsd)}|across 6 items, CIF`);
+  });
+
+  test("one line is one item", () => {
+    const rows = dutyRows(own, PICK, boe).slice(0, 1);
+    expect(countOf(dutySums(rows), rows, "items")).toBe("1 item");
   });
 });
 

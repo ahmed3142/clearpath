@@ -195,9 +195,10 @@ export function dutySums(rows: DutyRow[]): DutySums {
   };
 }
 
-/** "6 items", or "5 of 6 items" when the sums leave some out. */
+/** "6 items", "1 item", or "5 of 6 items" when the sums leave some out. */
 export function countOf(sums: DutySums, rows: DutyRow[], noun: "items" | "lines"): string {
-  return sums.leftOut ? `${sums.taxedLines} of ${rows.length} ${noun}` : `${rows.length} ${noun}`;
+  if (sums.leftOut) return `${sums.taxedLines} of ${rows.length} ${noun}`;
+  return `${rows.length} ${rows.length === 1 ? noun.slice(0, -1) : noun}`;
 }
 
 /** The line that carries the most tax: the chart's default selection. */

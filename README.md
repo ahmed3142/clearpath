@@ -60,7 +60,7 @@ ClearPath prepares and checks the declaration. It does not submit anything to AS
 - There is no database. The server keeps no invoice after answering; your upload, corrections and choices stay in the browser tab (`sessionStorage`, and page images in memory only). Competition rule 5.3 banned backend, database, API integration and AI/ML code before 11 Dec 2026, 12:00 PM, so all of it was written from then on.
 - Only the commercial invoice is read. The packing list, bill of lading and L/C are not.
 - Reading with Claude or OpenAI needs a key on the server. Neither is chosen yet (above).
-- HS accuracy on Bangladesh's 8-digit codes is not measured yet. It will be reported here once our 200-product test set is labelled.
+- HS accuracy on Bangladesh's 8-digit codes is not measured yet. It will be reported here once our 200-product test set, now labelled, is frozen and scored.
 - **Without the API** (the default build, and the live site until it is connected), every extraction, HS suggestion, confidence score, Duty-step figure, permit flag, check and Bill of Entry box is precomputed in `src/lib/sample-data.ts`, and app screens carry a "Round 1 prototype · sample data" label. The upload step then uses only the sample documents. Confirming an HS code or marking a permit switches between precomputed states; a code other than the preset pick is worked out in the browser from its sample rates (`dutyFor()`, plain arithmetic). The confidence scores there are made-up numbers, not measured accuracy, and the live Classify step shows none.
 
 ### Invented for the demo
@@ -259,9 +259,9 @@ Status on 19 Dec 2026. The build window closes on 20 Dec at 11:59 PM. Demo Day i
 | Backend: tariff, duty, permits, HS model, Bill of Entry, reading invoices | Done |
 | Website: every step worked out by the API, for an uploaded invoice or the sample | Done; live once the backend is online |
 | Backend online and the live site connected to it | To do: [task 1](#1-put-the-backend-online) |
-| Small fixes on the Duty and Classify steps | To do: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
+| Small fixes on the Duty and Classify steps | Done: tasks [2](#2-connect-the-duty-step) and [3](#3-connect-the-classify-step) |
 | Choose Claude or OpenAI for reading invoices | To do: [task 4](#4-read-real-documents); needs keys |
-| Test set labelled, frozen and scored | To do: tasks [5](#5-finish-and-freeze-the-test-set) and [6](#6-measure-the-8-digit-choice) |
+| Test set labelled, frozen and scored | Labelled, with one line to settle. To do: freeze and score it ([task 5](#5-finish-and-freeze-the-test-set)), and [task 6](#6-measure-the-8-digit-choice) |
 | A product, proof and release | Partly done: tasks [7](#7-make-it-a-product) to [9](#9-release) |
 
 ### How we work
@@ -281,20 +281,19 @@ This blocks the live demo. The site on Vercel is static files; the backend runs 
 2. Deploy `backend/` with its `Dockerfile`.
 3. On the host, set `CLEARPATH_ALLOWED_ORIGINS=https://clearpath-bd.vercel.app`. To test from a Vercel preview, add its address after a comma.
 4. Check that `https://<your-host>/health` answers and `https://<your-host>/docs` opens.
-5. On Vercel, in the repo owner's account: connect the project to this repo, with `main` as the production branch. Under Settings → Environment Variables, set `NEXT_PUBLIC_API_URL=https://<your-host>`. Then redeploy, since Next.js writes the value in at build time.
+5. On Vercel, in the repo owner's account: connect the project to this repo, with `main` as the production branch. On 19 Dec the live site was still the Round 1 build, so merging to `main` does not update it yet. Under Settings → Environment Variables, set `NEXT_PUBLIC_API_URL=https://<your-host>`. Then redeploy, since Next.js writes the value in at build time.
 6. Open `/app/declaration/bill-of-entry/` on the live site. Under the title it should say "Worked out by the ClearPath API".
 
 **Before you put a Claude or OpenAI key on the host,** set a monthly spending limit in that provider's console. The API has no daily cap on paid reads yet, so anyone with the site's address can spend the key's budget, 10 uploads a minute per address. Also set `CLEARPATH_CLIENT_IP_HEADER` as `docs/deploy.md` says; without it, every visitor shares one rate limit.
 
 ### 2. Connect the Duty step
 
-Done in PR #17. One thing is left: the rail's Box 42 total adds up every line, including one with no tax worked out, while the Duty step leaves that line out and names it (`src/components/app/rail-values.tsx`). Leave such lines out there too, and say so.
+Done. The draft rail's Box 42 now counts the same lines as the Duty step: one with no tax worked out is left out and named.
 
 ### 3. Connect the Classify step
 
-Done in PR #17: the top 3 with their wording, reason, total tax and tax in taka, or a code the agent types, checked against the tariff. No score is shown, and no line starts confirmed. Left:
+Done in PR #17: the top 3 with their wording, reason, total tax and tax in taka, or a code the agent types, checked against the tariff. No score is shown, and no line starts confirmed. Every line whose codes differ in tax now shows by how much ("declared as X, these goods carry ৳… more tax than as Y"), from the tax each code carries. It doesn't say which code is right. Left:
 
-- The wrong-code warning ("declared as X, the same goods would carry ৳… more tax") exists only for the sample's LED line (`WrongCodeCost.tsx`). Showing it on every line, from the tax each option already carries, makes the clearest point in the demo.
 - How well the model chooses between the 8-digit lines inside a subheading is still untested (task 6), so the agent's confirmation stays required.
 
 ### 4. Read real documents
@@ -312,9 +311,9 @@ Built in PRs #17 and #18: the reader in `backend/app/extract/` (Claude, OpenAI a
 
 We test the HS search on 200 invoice-style lines that no model has seen. AI drafted the lines and their first labels. Each team member gives a second label, blind, to 50 lines; it takes about an hour.
 
-- Sheet 2 is done. Sheets 1, 3 and 4 are still to label. The sheets are shared inside the team, not in this repo.
+- **All four sheets are back (19 Dec).** The second labels agree with the first on 199 of the 200 lines. The other was marked "Can't tell", and the team has still to settle it. The labellers chose between four close codes that included the first label, so this is easier than finding a code from nothing: say so whenever you quote it. The sheets are shared inside the team, not in this repo.
 - **Labelling rules:** no AI, and no comparing with teammates. Search the web only to learn what a product is. Read the neighbouring lines on the "All lines" tab.
-- When all four sheets are back, one person compares them with the first labels, using the tool that comes with the private answers. The team settles each disagreement against the tariff's legal text, and then the set is frozen.
+- **Left:** settle that line against the tariff's legal text, not by a vote, then freeze the set.
 - **Score it once,** after every choice has been made on dev data: the right code ranked first, and in the top 3, at 8 digits. Publish the result here, with the method and its limits.
 - **Never** train on the 200, upload them anywhere (Kaggle included), or choose between versions by their score on them. The 50 public lines in PR #5 overlap them, so never tune on those either.
 
