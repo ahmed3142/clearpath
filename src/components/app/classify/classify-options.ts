@@ -4,6 +4,7 @@
 import type { LiveBoe } from "@/lib/api/boe";
 import type { HsOption } from "@/lib/api/hs";
 import { lineByNo, type ClassifiedLine, type HsResolution } from "@/lib/declaration";
+import { bdt } from "@/lib/format";
 import { dutyFor } from "@/lib/sample-data";
 
 export type CodeOption = HsOption & {
@@ -74,13 +75,39 @@ export function nearestHeading(context: string | undefined): string | undefined 
   return headings.findLast((h) => !/^other[:;.]?$/i.test(h.trim())) ?? headings.at(-1);
 }
 
-export type TaxSpread = { low: CodeOption & { taxBdt: number }; high: CodeOption & { taxBdt: number } };
+type PricedOption = CodeOption & { taxBdt: number };
+export type TaxSpread = { low: PricedOption; high: PricedOption };
+
+const isPriced = (o: CodeOption): o is PricedOption => o.taxBdt !== undefined;
 
 /** The least and the most tax the line's codes would put on it, or undefined when they agree. */
 export function taxSpread(options: readonly CodeOption[]): TaxSpread | undefined {
-  const priced = options.filter((o): o is TaxSpread["low"] => o.taxBdt !== undefined);
+  const priced = options.filter(isPriced);
   if (priced.length < 2) return undefined;
   const low = priced.reduce((a, b) => (b.taxBdt < a.taxBdt ? b : a));
   const high = priced.reduce((a, b) => (b.taxBdt > a.taxBdt ? b : a));
   return high.taxBdt > low.taxBdt ? { low, high } : undefined;
+}
+
+/**
+ * The two codes that show how much the choice is worth. Before the agent confirms one, the least
+ * and the most taxed: which of them is right is not known. After, the agent's own code against
+ * the most taxed, or the least when theirs is the most. undefined when there is nothing to compare.
+ */
+export function codeCost(options: readonly CodeOption[], confirmed?: string): TaxSpread | undefined {
+  const spread = taxSpread(options);
+  if (!spread || confirmed === undefined) return spread;
+  const own = options.filter(isPriced).find((o) => o.code === confirmed);
+  if (!own) return undefined;
+  return own.taxBdt < spread.high.taxBdt ? { low: own, high: spread.high } : { low: spread.low, high: own };
+}
+
+export function costSentence({ low, high }: TaxSpread, confirmed?: string): string {
+  const extra = bdt(high.taxBdt - low.taxBdt);
+  if (confirmed === undefined) {
+    return `Declared as ${high.code}, these goods carry ${extra} more tax than as ${low.code}.`;
+  }
+  return confirmed === high.code
+    ? `You confirmed ${high.code}. These goods now carry ${extra} more tax than as ${low.code}.`
+    : `You confirmed ${low.code}. Declared as ${high.code}, the same goods would have carried ${extra} more tax.`;
 }
