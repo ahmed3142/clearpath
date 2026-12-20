@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s · ClearPath",
   },
   description:
-    "ClearPath turns a commercial invoice into a file-ready Bangladesh Bill of Entry: line items, HS codes the agent confirms, the duty stack and the BSW permits to clear before filing. Round 1 prototype with sample data.",
+    "ClearPath turns a commercial invoice into a file-ready Bangladesh Bill of Entry: line items, HS codes the agent confirms, the duty stack and the BSW permits to clear before filing. A working prototype, not customs or legal advice.",
   applicationName: "ClearPath",
   authors: [{ name: "Team TI_TS" }],
 };
