@@ -21,10 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
+      # Without it the one test that reads a real photo with OCR is skipped.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-eng
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+      - run: uv run pytest -rs --cov=app --cov-report=term-missing --cov-fail-under=80
 
   ml:
     runs-on: ubuntu-latest
