@@ -37,7 +37,7 @@ export type RailBox = {
   explain: string;
   /** The same, where explain speaks of the sample. */
   explainUploaded?: string;
-  /** The sample's value, or for boxes 33, 46 and 47 whichever declaration is on screen. */
+  /** The sample's value, or for boxes 33, 42, 46 and 47 whichever declaration is on screen. */
   value: (s: DemoApi, answer: RailAnswer) => ReactNode;
   state?: (s: DemoApi) => SadCellState;
 };
@@ -56,8 +56,6 @@ const CODES_SHOWN = 12;
 
 const WORKING = "Being worked out by the ClearPath API…";
 
-/** Box 42 per item is CIF in USD (FOB plus allocated freight and insurance); the rail shows their sum. */
-const totalItemPriceUsd = lineItems.reduce((n, l) => n + l.cifUsd, 0);
 const countryOfExport = sadBoxes.general.find((f) => f.box === "15")?.value ?? consignment.exporter.country;
 
 /** Boxes shown in the rail, in SAD order. Box labels as printed on NBR's ASYCUDA World form. */
@@ -196,12 +194,19 @@ export const RAIL_BOXES: RailBox[] = [
     ...BOX_LABELS[42],
     filledBy: "extract",
     explain: "The price of each item including its share of freight and insurance, added up here.",
-    value: () => (
-      <>
-        {usd(totalItemPriceUsd)}
-        <Sub>across {lineItems.length} items, CIF</Sub>
-      </>
-    ),
+    // Counts the lines the Duty step counts, so the two never disagree.
+    value: (s, { boe }) => {
+      const rows = dutyRows(s.declaration, s.hsPick, boe, s.hsInfo);
+      const sums = dutySums(rows);
+      if (sums.taxedLines === 0) return "Not worked out";
+      return (
+        <>
+          {usd(sums.cifUsd)}
+          <Sub>across {countOf(sums, rows, "items")}, CIF</Sub>
+          {sums.leftOut ? <Sub>Leaves out {sums.leftOut}, with no tax worked out</Sub> : null}
+        </>
+      );
+    },
   },
   {
     box: 46,
@@ -257,6 +262,7 @@ function boxValue(b: RailBox, demo: DemoApi, answer: RailAnswer): ReactNode | un
   if (b.box === 33) {
     return done.extract || Object.keys(demo.hsPick).length > 0 ? b.value(demo, answer) : undefined;
   }
+  if (b.box === 42) return answer.boe ? b.value(demo, answer) : undefined;
   if (b.box === 46 || b.box === 47) return walked.duty && answer.boe ? b.value(demo, answer) : undefined;
   return uploadedValue(b.box, demo.declaration.upload, answer.boe);
 }
