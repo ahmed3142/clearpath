@@ -68,13 +68,13 @@ class ClaudeReader:
             raise ReaderError(f"Claude refused the request (HTTP {error.status_code}).") from error
         except (anthropic.AnthropicError, TypeError) as error:  # no key or sign-in to use
             raise ReaderError("Claude is not set up on this server.") from error
-        if message.stop_reason == "refusal":
-            raise AnswerError("Claude declined to read this document.")
-        if message.stop_reason == "max_tokens":
-            raise AnswerError("Claude's answer was cut off: the invoice is too long.")
-        answer = "".join(block.text for block in message.content if block.type == "text")
         usage = Usage(message.model, message.usage.input_tokens, message.usage.output_tokens)
-        return ReadResult(parse_answer(answer), usage)
+        if message.stop_reason == "refusal":
+            raise AnswerError("Claude declined to read this document.", usage)
+        if message.stop_reason == "max_tokens":
+            raise AnswerError("Claude's answer was cut off: the invoice is too long.", usage)
+        answer = "".join(block.text for block in message.content if block.type == "text")
+        return ReadResult(parse_answer(answer, usage), usage)
 
 
 def _content(document: Document) -> list[dict[str, Any]]:

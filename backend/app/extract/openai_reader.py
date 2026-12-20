@@ -89,16 +89,16 @@ class OpenAIReader:
             raise ReaderError(f"OpenAI refused the request (HTTP {error.status_code}).") from error
         except openai.OpenAIError as error:  # no key to use
             raise ReaderError("OpenAI is not set up on this server.") from error
-        if response.status == "incomplete":
-            raise AnswerError("OpenAI's answer was cut off: the invoice is too long.")
-        parts = [p for item in response.output if item.type == "message" for p in item.content]
-        if any(part.type == "refusal" for part in parts):
-            raise AnswerError("OpenAI declined to read this document.")
         used = response.usage
         usage = Usage(
             response.model, used.input_tokens if used else 0, used.output_tokens if used else 0
         )
-        return ReadResult(parse_answer(response.output_text), usage)
+        if response.status == "incomplete":
+            raise AnswerError("OpenAI's answer was cut off: the invoice is too long.", usage)
+        parts = [p for item in response.output if item.type == "message" for p in item.content]
+        if any(part.type == "refusal" for part in parts):
+            raise AnswerError("OpenAI declined to read this document.", usage)
+        return ReadResult(parse_answer(response.output_text, usage), usage)
 
 
 def _content(document: Document, detail: str) -> list[dict[str, Any]]:
