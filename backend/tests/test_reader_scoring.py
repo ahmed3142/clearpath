@@ -136,7 +136,6 @@ def test_a_wrong_total_with_no_warning_is_silent():
     [
         {"code": "fob-sum", "field": None},
         {"code": "cif-sum"},
-        {"code": "value-not-on-page", "field": "fobTotalUsd"},
         {"code": "missing-field", "field": "header.fobTotalUsd"},
     ],
 )
@@ -145,6 +144,18 @@ def test_a_wrong_total_with_a_warning_is_not_silent(issue: dict[str, Any]):
     answer["header"]["fobTotalUsd"]["value"] = 1205.5
     answer["issues"] = [issue]
     assert graded(answer).silent == ()
+
+
+def test_a_total_not_found_on_the_page_is_still_silent():
+    # A reader that "corrects" a printed total gets value-not-on-page, which names the total.
+    # That is not a warning that the total is wrong, so it must not excuse it.
+    answer = right_answer()
+    answer["header"]["fobTotalUsd"]["value"] = 1205.5
+    answer["issues"] = [
+        {"code": "value-not-on-page", "field": "fobTotalUsd"},
+        {"code": "wrong-column", "field": "header.fobTotalUsd"},
+    ]
+    assert graded(answer).silent == ("fobTotalUsd is 1250.5, read as 1205.5",)
 
 
 def test_a_warning_about_something_else_does_not_excuse_a_wrong_total():
@@ -308,6 +319,17 @@ def test_a_chosen_reader_that_could_not_run_stops_a_decision():
 def test_the_backup_reader_does_not_hold_up_a_decision():
     both = [summary("claude", "a", cost="0.005"), summary("openai", "b")]
     assert decide([*both, summary("local", "local", unanswered=3)], RATE).winner == "a"
+
+
+def test_an_answer_that_broke_the_form_is_paid_for_by_the_usable_ones():
+    one = summary("claude", "a")
+    broken = Run("one", 5, failure="schema", error="did not fit", cost_usd=Decimal("0.01"))
+    lost = Run("one", 5, failure="no-answer", error="unreachable")
+    with_broken = replace(one, runs=(*one.runs[:9], broken, lost))
+    assert len(with_broken.billed) == 10
+    assert with_broken.cost_usd == Decimal("0.10") / 9
+    unpriced = replace(broken, cost_usd=None)
+    assert replace(with_broken, runs=(*one.runs[:9], unpriced)).cost_usd is None
 
 
 def test_a_reader_with_no_answer_at_all_has_no_figures():

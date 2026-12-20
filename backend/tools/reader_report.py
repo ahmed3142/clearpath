@@ -64,9 +64,9 @@ def seconds(value: float | None) -> str:
 
 
 def reader_section(summary: Summary, exchange: Exchange) -> list[str]:
-    answered = len(summary.answered)
-    tokens_in = sum(run.input_tokens for run in summary.answered)
-    tokens_out = sum(run.output_tokens for run in summary.answered)
+    billed = len(summary.billed)
+    tokens_in = sum(run.input_tokens for run in summary.billed)
+    tokens_out = sum(run.output_tokens for run in summary.billed)
     rows: list[tuple[str, str]] = [
         ("Runs scored", f"{len(summary.scored)} of {summary.planned}"),
         ("Fields right, all documents", pct(summary.accuracy())),
@@ -91,10 +91,10 @@ def reader_section(summary: Summary, exchange: Exchange) -> list[str]:
         ("No answer, so not scored", tally(summary.no_answer)),
         ("Calls tried again", tally(summary.retries)),
         (
-            f"Input and output tokens, {answered} answered runs",
+            f"Input and output tokens, {billed} billed runs",
             f"{tokens_in:,} in, {tokens_out:,} out",
         ),
-        ("Cost per document, answered runs", money(summary.cost_usd, exchange)),
+        ("Cost per usable answer, broken ones paid for too", money(summary.cost_usd, exchange)),
         ("Time per document, median", seconds(summary.median_seconds)),
         ("Time per document, slowest", seconds(summary.slowest_seconds)),
     ]
@@ -194,8 +194,9 @@ def render(
         "earlier tries are not in it.",
         "- Cost is the tokens the API reported times the standard price. No prompt caching is "
         "used: Claude caches only when asked, and our OpenAI call switches it off. So there are no "
-        "cache discounts, and no charges for writing to a cache. Runs with no usable answer report "
-        "no tokens, so what they cost is not included.",
+        "cache discounts, and no charges for writing to a cache. An answer that broke the form "
+        "was billed too: its cost is added in, then divided by the usable answers. A call with "
+        "no answer at all reports no tokens, so it costs nothing here.",
         f"- OpenAI was sent the page images with detail `{image_detail}`. Claude has no such "
         "setting.",
         "",

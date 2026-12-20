@@ -173,6 +173,16 @@ def test_an_answer_that_breaks_the_form_counts_against_the_reader(waits):
     assert waits == []
 
 
+def test_an_answer_that_breaks_the_form_is_still_paid_for(waits):
+    fault = AnswerError("It did not fit the form.")
+    fault.usage = SimpleNamespace(input_tokens=3000, output_tokens=1000)
+    reader = FakeReader("claude", "m", fault, CASES[3].filename)
+    [summary], _, _ = run(engine(claude=reader), [CLAUDE])
+    [broken] = [r for r in summary.runs if r.failure == "schema"]
+    assert (broken.input_tokens, broken.output_tokens) == (3000, 1000)
+    assert summary.cost_usd == Decimal("0.016") * 10 / 9
+
+
 @pytest.mark.parametrize("fault", [refused(429), refused(500), refused(529), timed_out()])
 def test_a_passing_failure_is_tried_again_and_costs_no_accuracy(fault: ReaderError, waits):
     reader = FakeReader("claude", "m", fault, CASES[1].filename, times=2)

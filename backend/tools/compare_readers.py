@@ -157,8 +157,18 @@ def read_once(
             break
         except engine.answer_error as error:
             seconds = time.perf_counter() - start
+            # The answer is useless, but the call was billed all the same.
+            usage = getattr(error, "usage", None)
+            tokens_in, tokens_out = (usage.input_tokens, usage.output_tokens) if usage else (0, 0)
             return Run(
-                case.name, seconds, failure="schema", error=str(error), retries=tuple(retries)
+                case.name,
+                seconds,
+                failure="schema",
+                error=str(error),
+                retries=tuple(retries),
+                input_tokens=tokens_in,
+                output_tokens=tokens_out,
+                cost_usd=price.cost(tokens_in, tokens_out) if price else None,
             )
         except Exception as error:
             seconds = time.perf_counter() - start
@@ -323,8 +333,8 @@ def main() -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(report, encoding="utf-8")
     for summary in summaries:
-        tokens_in = sum(run.input_tokens for run in summary.answered)
-        tokens_out = sum(run.output_tokens for run in summary.answered)
+        tokens_in = sum(run.input_tokens for run in summary.billed)
+        tokens_out = sum(run.output_tokens for run in summary.billed)
         each = summary.cost_usd
         spent = "cost unknown"
         if each is not None:

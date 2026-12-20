@@ -156,12 +156,21 @@ class Summary:
         return Counter(error for run in self.runs for error in run.retries)
 
     @property
+    def billed(self) -> list[Run]:
+        """The runs the provider charged for: those it answered, usable or not."""
+        return [run for run in self.runs if run.answer is not None or run.failure == "schema"]
+
+    @property
     def cost_usd(self) -> Decimal | None:
-        """Mean cost of one answered document, or None if any of them has no known cost."""
-        costs = [run.cost_usd for run in self.answered]
-        if not costs or None in costs:
+        """What one usable answer costs: every billed run, over the runs that answered.
+
+        An answer that broke the form was paid for too, so a reader that breaks it often costs
+        more per usable answer. None if any billed run has no known cost.
+        """
+        costs = [run.cost_usd for run in self.billed]
+        if not self.answered or None in costs:
             return None
-        return sum(costs, Decimal(0)) / len(costs)
+        return sum(costs, Decimal(0)) / len(self.answered)
 
     @property
     def _seconds(self) -> list[float]:
@@ -277,7 +286,13 @@ def score(name: str, expected: dict[str, Any], run: Run) -> Scored:
     raised = {issue["code"] for issue in issues if issue["code"] in SUM_CHECKS}
     due = set(expected["expectedIssues"]) & set(SUM_CHECKS)
     doubted = {total for code in raised for total in SUM_CHECKS[code]}
-    doubted |= {(issue.get("field") or "").rsplit(".", 1)[-1] for issue in issues}
+    # A total left blank with a warning is in doubt too. Any other warning on it is not enough: a
+    # reader that "corrects" a total gets value-not-on-page, and must not escape the rule.
+    doubted |= {
+        (issue.get("field") or "").rsplit(".", 1)[-1]
+        for issue in issues
+        if issue["code"] == "missing-field"
+    }
     silent = []
     if run.answer is not None:
         silent += [
