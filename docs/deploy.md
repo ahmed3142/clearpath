@@ -18,7 +18,7 @@ Read from each host's own pages on 17 Dec 2026. Prices are in US dollars a month
 
 ## What the container needs
 
-Measured on 17 Dec 2026 with `docker run --cpus 1 --memory 1g -e PORT=9137`, on an Apple silicon laptop. A host's CPU will differ. The document reader is not in these numbers: measure again once it is in.
+Measured on 17 Dec 2026 with `docker run --cpus 1 --memory 1g -e PORT=9137`, on an Apple silicon laptop. A host's CPU will differ. The document reader is not in these numbers; it is measured in the next table.
 
 | | |
 |---|---|
@@ -27,6 +27,21 @@ Measured on 17 Dec 2026 with `docker run --cpus 1 --memory 1g -e PORT=9137`, on 
 | Highest memory, with 8 requests of 100 long lines at once | 344 MB |
 | HS codes for 6 invoice lines | 0.1 seconds |
 | HS codes for 100 lines of 500 characters | 3 seconds |
+
+### With the document reader, under attack
+
+Measured on 20 Dec 2026, the same way: `--cpus 1 --memory 1g`, the offline reader, a fresh container for each row. A normal upload (`clean-01-router-earbuds.pdf`) was sent during each attack and after it.
+
+| Attack | Its answer | Normal upload during / after | Highest memory |
+|---|---|---|---|
+| None | | 200 in 0.2 s / 0.2 s | 338 MB |
+| A 7060 × 7060 see-through PNG, 190 KB | 422, too many pixels, in 0.2 s | 200 in 0.2 s / 0.2 s | 255 MB |
+| A 9 KB PDF that draws one self-crossing shape 200,000 times | 422, could not be opened, in 3.4 s | 200 in 2.6 s / 0.2 s | 840 MB |
+| Three of that PDF at once | 422 each, the last in 10.4 s | 200 in 9.5 s / 0.2 s | 841 MB |
+| A 10-page scan, 3000 × 3000 pixels a page, 9 MB | 200 in 5.1 s | 200 in 4.3 s / 0.2 s | 506 MB |
+| Four photos at once | 200 each, the last in 3.2 s | 200 in 2.4 s / 0.2 s | 350 MB |
+
+The kernel killed nothing, and the container never restarted. Documents are read one at a time, so a normal upload waits behind an attack, by up to about 10 seconds. The highest reading is the PDF process, held to 900 MB of address space (`MEMORY` in `app/extract/worker.py`), on top of the API's own 330 MB. That leaves about 180 MB to spare in 1 GB. **Give the host 2 GB:** Railway bills the memory used, not the limit, so the extra room costs nothing until it is needed.
 
 Run **one** copy. The rate limits are counted in its memory, so each extra copy would allow as much again.
 
@@ -39,7 +54,7 @@ Use the team's own Railway account. Check which account is signed in before you 
 3. In the service's **Settings**:
    - Root Directory: `/backend`. Railway then finds the `Dockerfile` there.
    - Region: Southeast Asia (Singapore). One replica.
-   - Deploy → Replica Limits: 1 vCPU and 1 GB or more.
+   - Deploy → Replica Limits: 1 vCPU and 2 GB (see the attack table above).
    - Deploy → Healthcheck Path: `/health`.
    - Deploy → Enable Serverless: **off**.
 4. In **Variables**, add the three below. Leave `PORT` alone; Railway sets it.

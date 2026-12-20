@@ -143,6 +143,37 @@ describe("sums, checked again after a correction", () => {
     expect(issuesOf(withoutLine(same, 5))).toEqual([]);
   });
 
+  test("net weight above gross is checked again, and a value found in another column stands until changed", () => {
+    const flagged = (code: string, lineNo: number, field: LineField) => ({
+      code,
+      severity: "warning" as const,
+      message: "From the API.",
+      lineNo,
+      field,
+    });
+    const x = structuredClone(clean.data) as Extraction;
+    x.issues = [...x.issues, flagged("net-over-gross", 1, "netKg"), flagged("wrong-column", 2, "quantity")];
+    const read = fromExtraction(x, "invoice.pdf", "k1");
+    expect(codes(read)).toEqual(["wrong-column"]);
+
+    const net = read.lines[0].cells.grossKg.value as number;
+    const swapped = withLine(read, 1, "netKg", net + 1);
+    expect(issuesOf(swapped).find((i) => i.code === "net-over-gross")).toMatchObject({
+      lineNo: 1,
+      field: "netKg",
+      message: `Line 1: the net weight ${net + 1} kg is more than the gross weight ${net} kg. Check they are not swapped.`,
+    });
+    expect(codes(withLine(swapped, 1, "netKg", net))).toEqual(["wrong-column"]);
+
+    const quantity = read.lines[1].cells.quantity.value;
+    expect(codes(withLine(read, 2, "quantity", quantity))).toEqual(["wrong-column"]);
+    const corrected = withLine(read, 2, "quantity", 1);
+    expect(codes(corrected)).not.toContain("wrong-column");
+    expect(codes(withoutLine(read, 2))).not.toContain("wrong-column");
+    // Stored by an older version of the site, which kept the API's own net-over-gross.
+    expect(codes({ ...read, notices: [...read.notices, flagged("net-over-gross", 1, "netKg")] })).toEqual(["wrong-column"]);
+  });
+
   test("an invoice in another currency is flagged", () => {
     const u = withHeader(load(clean), "currency", "EUR");
     expect(codes(u)).toContain("currency-not-usd");
