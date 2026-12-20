@@ -104,13 +104,17 @@ describe("what the choice of code changes", () => {
     expect(pair()).toEqual(["a", "c", "Declared as c, these goods carry ৳1,30,000 more tax than as a."]);
   });
 
-  test("after, compares the agent's own code with the most taxed, or the least if theirs is the most", () => {
+  test("after, compares the agent's own code with the most taxed", () => {
     expect(pair("b")).toEqual([
       "b",
       "c",
       "You confirmed b. Declared as c, the same goods would have carried ৳1,20,000 more tax.",
     ]);
-    expect(pair("c")).toEqual(["a", "c", "You confirmed c. These goods now carry ৳1,30,000 more tax than as a."]);
+  });
+
+  test("points to no cheaper code once the agent confirms the most taxed", () => {
+    expect(pair("c")).toBeUndefined();
+    expect(codeCost([...options, option("d", 1_40_000)], "d")).toBeUndefined();
   });
 
   test("says nothing when the confirmed code has no tax to compare, or the codes cost the same", () => {
