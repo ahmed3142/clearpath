@@ -143,6 +143,7 @@ const RECHECKED = new Set([
   "fob-sum",
   "cif-sum",
   "duplicate-line",
+  "net-over-gross",
 ]);
 
 function cells<K extends string>(fields: readonly K[], from: Record<K, { value: Value; source: SourceRef | null }>) {
@@ -385,6 +386,32 @@ function duplicateIssues(u: Uploaded): Issue[] {
   });
 }
 
+/** Net weight above gross: the two may be swapped. */
+function weightIssues(u: Uploaded): Issue[] {
+  return u.lines.flatMap((l) => {
+    const net = num(l.cells.netKg);
+    const gross = num(l.cells.grossKg);
+    if (net === undefined || gross === undefined || net <= gross) return [];
+    const message = `Line ${l.lineNo}: the net weight ${net} kg is more than the gross weight ${gross} kg. Check they are not swapped.`;
+    return [{ code: "net-over-gross", severity: "warning" as const, message, lineNo: l.lineNo, field: "netKg" }];
+  });
+}
+
+/**
+ * What the API found that cannot be checked here. "wrong-column" needs the page's layout, so it
+ * stands until the agent changes that value or removes the line: then the value is theirs.
+ */
+function standingNotices(u: Uploaded): Issue[] {
+  return u.notices.filter((n) => {
+    if (RECHECKED.has(n.code)) return false; // kept by an older version of the site
+    if (n.code !== "wrong-column" || n.lineNo === null) return true;
+    const line = u.lines.find((l) => l.lineNo === n.lineNo);
+    if (!line) return false;
+    const cell: Cell | undefined = line.cells[n.field as LineField];
+    return cell === undefined || !isEdited(cell);
+  });
+}
+
 /** Everything to look at, worked out again from the values as they are now. Errors first. */
 export function issuesOf(u: Uploaded): Issue[] {
   const currency = text(u.header.currency);
@@ -401,12 +428,13 @@ export function issuesOf(u: Uploaded): Issue[] {
         ]
       : [];
   const all = [
-    ...u.notices,
+    ...standingNotices(u),
     ...foreign,
     ...missingIssues(u),
     ...offPageIssues(u),
     ...sumIssues(u),
     ...duplicateIssues(u),
+    ...weightIssues(u),
   ];
   return [...all.filter((i) => i.severity === "error"), ...all.filter((i) => i.severity !== "error")];
 }
