@@ -213,8 +213,9 @@ def test_a_failure_is_reported_at_once_and_not_retried(build, reply, failure, st
     ],
 )
 def test_an_answer_in_the_wrong_shape_is_refused(build, reply, answer):
-    with pytest.raises(AnswerError, match="did not fit the form"):
+    with pytest.raises(AnswerError, match="did not fit the form") as raised:
         build(Provider(reply(answer))).read(DOCUMENT)
+    assert raised.value.usage is not None and raised.value.usage.input_tokens > 0
 
 
 def test_refusals_and_cut_off_answers():
@@ -224,8 +225,9 @@ def test_refusals_and_cut_off_answers():
         (openai(Provider(openai_reply("No.", kind="refusal"))), "declined"),
         (openai(Provider(openai_reply("{", status="incomplete"))), "cut off"),
     ]:
-        with pytest.raises(AnswerError, match=message):
+        with pytest.raises(AnswerError, match=message) as raised:
             reader.read(DOCUMENT)
+        assert raised.value.usage is not None  # billed all the same
 
 
 def test_openai_may_leave_out_the_usage():

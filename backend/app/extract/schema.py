@@ -16,7 +16,11 @@ class ReaderError(Exception):
 
 
 class AnswerError(ReaderError):
-    """The reader answered, but not in the shape it was asked for."""
+    """The reader answered, but not in the shape it was asked for. The call was still billed."""
+
+    def __init__(self, message: str, usage: "Usage | None" = None) -> None:
+        super().__init__(message)
+        self.usage = usage
 
 
 class Strict(Contract):

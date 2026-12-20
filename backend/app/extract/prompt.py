@@ -18,6 +18,7 @@ from app.extract.schema import (
     RawLine,
     Strict,
     Unread,
+    Usage,
 )
 from app.extract.values import date, line_number, number
 
@@ -119,8 +120,9 @@ def text_of(page: Page) -> str:
     return f"<document_text page={page.number} note={origin!r}>\n{text}\n</document_text>"
 
 
-def parse_answer(answer: str) -> RawInvoice:
-    """The model's JSON as an invoice, or an AnswerError when it broke the form.
+def parse_answer(answer: str, usage: Usage | None = None) -> RawInvoice:
+    """The model's JSON as an invoice, or an AnswerError, carrying the call's usage, when it
+    broke the form.
 
     One value that is not the number or date it should be is left blank and listed as unread.
     """
@@ -128,7 +130,7 @@ def parse_answer(answer: str) -> RawInvoice:
         form = InvoiceAnswer.model_validate_json(answer)
     except ValidationError as error:
         # Its text would quote the document, so only the fact is passed on.
-        raise AnswerError("The AI reader's answer did not fit the form.") from error
+        raise AnswerError("The AI reader's answer did not fit the form.", usage) from error
     values, odd = _values(form.header)
     header = RawHeader(**values)
     unread = [Unread(field=field) for field in odd]
