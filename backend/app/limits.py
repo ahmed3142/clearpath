@@ -7,6 +7,7 @@ would keep its own.
 import math
 import time
 from collections import OrderedDict
+from datetime import date
 from ipaddress import IPv6Address, ip_address
 
 from fastapi.responses import JSONResponse
@@ -72,6 +73,40 @@ class RateLimiter:
         if len(self._full_at) > self._max_clients:
             self._full_at.popitem(last=False)
         return 0
+
+
+class DailyAllowance:
+    """Paid AI reads a day: so many in all, and so many for each client address.
+
+    A key on a public site can be spent by anyone who finds it. Once a day's allowance is used,
+    uploads are read by the offline reader instead, so nobody is turned away and the key's
+    budget is safe. Days are counted in UTC.
+    """
+
+    def __init__(self, total: int, per_client: int, max_clients: int = MAX_CLIENTS) -> None:
+        self.total = total
+        self.per_client = per_client
+        self._max_clients = max_clients
+        self._day: date | None = None
+        self._used = 0
+        self._by_client: OrderedDict[str, int] = OrderedDict()
+
+    def take(self, client: str, day: date) -> str | None:
+        """Count one AI read and return None, or say why there is none left today."""
+        if day != self._day:
+            self._day, self._used = day, 0
+            self._by_client.clear()
+        if self._used >= self.total:
+            return "Today's limit on AI reads for this site is reached."
+        used = self._by_client.get(client, 0)
+        if used >= self.per_client:
+            return "Today's limit on AI reads from your network is reached."
+        self._used += 1
+        self._by_client[client] = used + 1
+        self._by_client.move_to_end(client)
+        if len(self._by_client) > self._max_clients:
+            self._by_client.popitem(last=False)
+        return None
 
 
 def _reads_a_document(scope: Scope) -> bool:

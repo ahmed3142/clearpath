@@ -9,7 +9,7 @@ from starlette.datastructures import Headers
 
 import app.main as main
 from app.config import Settings
-from app.limits import RateLimiter, client_key
+from app.limits import DailyAllowance, RateLimiter, client_key
 
 SITE = "https://clearpath.example"
 
@@ -234,3 +234,25 @@ def test_settings_refuse_a_limit_of_nothing():
     for name in ("requests_per_minute", "extracts_per_minute", "max_body_kb", "max_upload_mb"):
         with pytest.raises(ValueError, match=name):
             Settings(_env_file=None, **{name: 0})
+
+
+def test_paid_reads_are_capped_per_address_and_in_all_each_day():
+    from datetime import date
+
+    today, tomorrow = date(2026, 12, 21), date(2026, 12, 22)
+    cap = DailyAllowance(total=3, per_client=2)
+    assert [cap.take("a", today) for _ in range(3)] == [None, None, cap.take("a", today)]
+    assert cap.take("a", today) == "Today's limit on AI reads from your network is reached."
+    assert cap.take("b", today) is None
+    assert cap.take("c", today) == "Today's limit on AI reads for this site is reached."
+    assert cap.take("a", tomorrow) is None  # a new day starts again
+
+
+def test_the_paid_read_counts_stay_bounded():
+    from datetime import date
+
+    cap = DailyAllowance(total=100, per_client=1, max_clients=2)
+    day = date(2026, 12, 21)
+    assert [cap.take(c, day) for c in "abc"] == [None, None, None]
+    assert cap.take("c", day) is not None
+    assert cap.take("a", day) is None  # forgotten, but the total still holds

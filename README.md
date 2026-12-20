@@ -294,7 +294,7 @@ This blocks the live demo. The site on Vercel is static files; the backend runs 
 5. On Vercel, in the repo owner's account: connect the project to this repo, with `main` as the production branch. On 19 Dec the live site was still the Round 1 build, so merging to `main` does not update it yet. Under Settings → Environment Variables, set `NEXT_PUBLIC_API_URL=https://<your-host>`. Then redeploy, since Next.js writes the value in at build time.
 6. Open `/app/declaration/bill-of-entry/` on the live site. Under the title it should say "Worked out by the ClearPath API".
 
-**Before you put a Claude or OpenAI key on the host,** set a monthly spending limit in that provider's console. The API has no daily cap on paid reads yet, so anyone with the site's address can spend the key's budget, 10 uploads a minute per address. Also set `CLEARPATH_CLIENT_IP_HEADER` as `docs/deploy.md` says; without it, every visitor shares one rate limit.
+**Before you put a Claude or OpenAI key on the host,** set a monthly spending limit in that provider's console. The API caps paid reads at 150 a day in all and 15 per address, then reads offline; lower the caps if the budget is small. Also set `CLEARPATH_CLIENT_IP_HEADER` as `docs/deploy.md` says; without it, every visitor shares one rate limit.
 
 ### 2. Connect the Duty step
 
@@ -334,7 +334,8 @@ Build a separate dev set of Bangladesh invoice lines with 8-digit answers. Never
 ### 7. Make it a product
 
 - Done: limits on file type, size, pages and requests; clear messages for a bad file and an AI timeout, with the offline reader taking over. No keys in the browser, and invoice text treated as data. Crafted files (a huge see-through PNG, a PDF that draws one shape 200,000 times, a 10-page scan, four photos at once) were sent to the container at 1 CPU and 1 GB: none crashed it, and a normal upload kept working ([`docs/deploy.md`](docs/deploy.md)).
-- Left: a daily cap on paid AI reads (task 1). A login that keeps each firm's data apart, or, if time runs short, a private link per declaration. The sample consignment already needs no login.
+- Done: a daily cap on paid AI reads, 150 a day in all and 15 per address (`CLEARPATH_AI_READS_PER_DAY`, `CLEARPATH_AI_READS_PER_ADDRESS_PER_DAY`). Past it, the offline reader answers and the screen says so.
+- Left: a login that keeps each firm's data apart, or, if time runs short, a private link per declaration. The sample consignment already needs no login.
 - Targets, still to be checked: the whole flow in under 60 seconds, and the whole stack running on one laptop with Wi-Fi off (`docker-compose.yml`).
 
 ### 8. Prove it
