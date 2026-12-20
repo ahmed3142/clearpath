@@ -46,7 +46,7 @@ kaggle kernels output <kaggle-user>/clearpath-hs-export -p build/export-output
 
 ## Results (v1)
 
-On 174 US rulings held out for testing, the right subheading is in the top 3 for **56.3%** with our tuned model, against 23.6% for the same model untuned and 21.3% for keyword search. Details, limits and how to reproduce: [`reports/hs-model-v1.md`](reports/hs-model-v1.md). The real test is our frozen 200 invoice-style products, once they are labelled.
+On 174 US rulings held out for testing, the right subheading is in the top 3 for **56.3%** with our tuned model, against 23.6% for the same model untuned and 21.3% for keyword search. Details, limits and how to reproduce: [`reports/hs-model-v1.md`](reports/hs-model-v1.md). On our own invoice-style products, at 8 digits, it is 46% ([report](../backend/reports/hs-accuracy.json)).
 
 ## Checks
 
