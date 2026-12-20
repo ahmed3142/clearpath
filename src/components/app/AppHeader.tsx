@@ -24,7 +24,8 @@ const control =
  */
 function sampleNote(path: string, live: boolean): string {
   const worksOut = ["/classify", "/duty", "/permits", "/bill-of-entry"].some((s) => path.endsWith(s));
-  return live && worksOut ? "Sample consignment" : "Round 1 prototype · sample data";
+  if (!live) return "Round 1 prototype · sample data";
+  return worksOut ? "Sample consignment" : "Sample data";
 }
 
 /** App shell header: wordmark, Declarations nav, Explain terms, reset or delete, sample marker. */

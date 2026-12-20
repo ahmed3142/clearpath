@@ -42,8 +42,8 @@ export function Footer() {
         </ol>
 
         <p className="mt-10 border-t border-rule pt-6 text-sm text-ink-2">
-          All figures in the demo are sample data. Companies, people, vessels and document numbers are fictional; tariff
-          codes and rates follow the NBR FY2026-27 operative tariff.
+          The figures on this page and in the sample consignment are sample data. Companies, people, vessels and
+          document numbers are fictional; tariff codes and rates follow the NBR FY2026-27 operative tariff.
         </p>
       </Container>
     </footer>

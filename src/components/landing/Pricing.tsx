@@ -111,7 +111,7 @@ export function Pricing() {
         </div>
         <p className="mt-4 max-w-[70ch] text-sm text-ink-2">
           A draft is one Bill of Entry (<span lang="bn">বিল অব এন্ট্রি খসড়া</span>), every item block included.
-          Proposed pricing, in taka. Nothing is charged in the Round 1 prototype.
+          Proposed pricing, in taka. Nothing is charged in this prototype.
         </p>
         </FormRule>
       </Container>

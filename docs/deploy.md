@@ -2,7 +2,7 @@
 
 The website is static files on Vercel. The API is one container, built from `backend/Dockerfile`, that keeps the tariff and the HS model in memory. It needs a host that gives it **1 GB of memory and never puts it to sleep**.
 
-Nothing here has been deployed yet. These are the steps for the owner of the accounts.
+Both have been online since 20 Dec 2026: the API at https://api-production-7cdcb901.up.railway.app and the site at https://clearpath-bd.vercel.app. These are the steps for the owner of the accounts. To update them, go to [Deploying again](#deploying-again).
 
 ## Which host
 
