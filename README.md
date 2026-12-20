@@ -304,7 +304,7 @@ Done. The draft rail's Box 42 now counts the same lines as the Duty step: one wi
 
 ### 3. Connect the Classify step
 
-Done in PR #17: the top 3 with their wording, reason, total tax and tax in taka, or a code the agent types, checked against the tariff. No score is shown, and no line starts confirmed. Every line whose codes differ in tax now shows by how much ("declared as X, these goods carry ৳… more tax than as Y"), from the tax each code carries. It doesn't say which code is right. Left:
+Done in PR #17: the top 3 with their wording, reason, total tax and tax in taka, or a code the agent types, checked against the tariff. No score is shown, and no line starts confirmed. Every line whose codes differ in tax now shows by how much ("declared as X, these goods carry ৳… more tax than as Y"), from the tax each code carries. It doesn't say which code is right. Once the agent confirms the most taxed code, it shows no comparison, because naming a cheaper code could read as a hint to misdeclare. Left:
 
 - How well the model chooses between the 8-digit lines inside a subheading is still untested (task 6), so the agent's confirmation stays required.
 

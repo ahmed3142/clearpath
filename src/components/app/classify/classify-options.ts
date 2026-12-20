@@ -92,22 +92,19 @@ export function taxSpread(options: readonly CodeOption[]): TaxSpread | undefined
 /**
  * The two codes that show how much the choice is worth. Before the agent confirms one, the least
  * and the most taxed: which of them is right is not known. After, the agent's own code against
- * the most taxed, or the least when theirs is the most. undefined when there is nothing to compare.
+ * the most taxed. undefined when there is nothing to compare, or when theirs is the most taxed:
+ * naming a cheaper code then could read as a hint to declare the goods as something they are not.
  */
 export function codeCost(options: readonly CodeOption[], confirmed?: string): TaxSpread | undefined {
   const spread = taxSpread(options);
   if (!spread || confirmed === undefined) return spread;
   const own = options.filter(isPriced).find((o) => o.code === confirmed);
-  if (!own) return undefined;
-  return own.taxBdt < spread.high.taxBdt ? { low: own, high: spread.high } : { low: spread.low, high: own };
+  return own && own.taxBdt < spread.high.taxBdt ? { low: own, high: spread.high } : undefined;
 }
 
 export function costSentence({ low, high }: TaxSpread, confirmed?: string): string {
   const extra = bdt(high.taxBdt - low.taxBdt);
-  if (confirmed === undefined) {
-    return `Declared as ${high.code}, these goods carry ${extra} more tax than as ${low.code}.`;
-  }
-  return confirmed === high.code
-    ? `You confirmed ${high.code}. These goods now carry ${extra} more tax than as ${low.code}.`
+  return confirmed === undefined
+    ? `Declared as ${high.code}, these goods carry ${extra} more tax than as ${low.code}.`
     : `You confirmed ${low.code}. Declared as ${high.code}, the same goods would have carried ${extra} more tax.`;
 }
