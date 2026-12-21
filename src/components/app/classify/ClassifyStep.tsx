@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CircleAlert, CircleCheck, Info } from "lucide-react";
 import { StatusLine } from "@/components/app/LiveStatus";
-import { StepTitle } from "@/components/app/queue/text";
+import { ExplainNote, StepTitle } from "@/components/app/queue/text";
 import { andList } from "@/components/app/permits/permit-view";
 import { Stamp } from "@/components/sad/Stamp";
 import { Button } from "@/components/ui/Button";
@@ -26,6 +26,7 @@ import {
 import { useLiveBoe } from "@/lib/live-declaration";
 import { useLiveSuggestions } from "@/lib/live-suggestions";
 import { confidenceBands, consignment, sampleNotes } from "@/lib/sample-data";
+import { Explain } from "@/components/app/Explain";
 import type { DeclarationLine } from "@/lib/current-declaration";
 import { detailId, headerId, LINES_ID, parseNumber } from "@/lib/uploaded";
 import { stepBySlug } from "@/lib/steps";
@@ -34,6 +35,7 @@ import { sampleOptions } from "./classify-options";
 import { LineBlock } from "./LineBlock";
 import { pressBox33Stamp } from "./stamp-box33";
 import { WrongCodeCost } from "./WrongCodeCost";
+import { BACK, FORWARD } from "@/components/motion/PageTransition";
 
 type Term = [string, string];
 
@@ -54,13 +56,16 @@ const TERMS: Term[] = [
 
 const SAMPLE_TERM: Term = [
   "Confidence",
-  `A score from 0 to 1 for each suggested code. Below ${confidenceBands.medium.toFixed(2)} the line waits for you to confirm it. In this prototype the scores are sample numbers, not measured accuracy.`,
+  `A score from 0 to 1 for each suggested code. Below ${confidenceBands.medium.toFixed(2)} the line waits for you to confirm it. The scores are estimates, not measured accuracy.`,
 ];
 
 const LIVE_TERM: Term = [
   "The order of the codes",
   "Our model puts the tariff lines in order by how close their wording is to the invoice text. First does not mean certain, and the order says nothing about how likely a code is to be right.",
 ];
+
+/** "checked 4 Dec 2026", from the sample's source note. */
+const tariffChecked = noteText(sampleNotes.tariff.match(/checked .+$/)?.[0] ?? "");
 
 type Row = { line: DeclarationLine; cls: ClassifiedLine; hs: HsResolution };
 
@@ -95,6 +100,7 @@ export function ClassifyStep() {
   const [stampTick, setStampTick] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const estimateId = useId();
+  const { label, labelBn } = stepBySlug("classify");
 
   const live = useLiveSuggestions();
   const boe = useLiveBoe();
@@ -131,10 +137,10 @@ export function ClassifyStep() {
 
   const entered = uploaded ? parseNumber(declaration.upload.details.exchangeRate) : undefined;
   const rateUsed = !uploaded
-    ? `at USD 1 = BDT ${fx(consignment.exchangeRate.usdBdt)} (illustrative, not the customs rate)`
+    ? `USD 1 = BDT ${fx(consignment.exchangeRate.usdBdt)}`
     : entered === undefined
-      ? "at the exchange rate you enter"
-      : `at the exchange rate you entered, USD 1 = BDT ${fx(entered)}`;
+      ? "Exchange rate not entered"
+      : `USD 1 = BDT ${fx(entered)}`;
 
   function confirm(line: DeclarationLine, picked: HsCodeInfo) {
     const key = lineKey(line.lineNo);
@@ -156,19 +162,18 @@ export function ClassifyStep() {
 
   function estimateDuty() {
     demo.markDone("classify");
-    router.push(stepBySlug("duty").href);
+    router.push(stepBySlug("duty").href, { transitionTypes: FORWARD });
   }
 
   if (total === 0) {
-    const { label, labelBn } = stepBySlug("classify");
     return (
       <div className="flex flex-col gap-6">
         <StepTitle label={label} labelBn={labelBn}>
-          <p>The invoice has no lines yet, so there is nothing to classify.</p>
+          <p>The invoice has no lines yet</p>
         </StepTitle>
         <div>
-          <Button href={`${stepBySlug("extract").href}#${LINES_ID}`}>
-            Add the invoice&apos;s lines
+          <Button href={`${stepBySlug("extract").href}#${LINES_ID}`} transitionTypes={BACK}>
+            Add invoice lines
             <ArrowRight aria-hidden="true" />
           </Button>
         </div>
@@ -179,49 +184,37 @@ export function ClassifyStep() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        <h1 className="text-[28px] display sm:text-[32px]">
-          Classify{" "}
-          <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
-            এইচএস কোড
-          </span>
-        </h1>
-        <p className="max-w-[64ch] text-ink-2">
-          {source === "sample" ? (
-            <>
-              For each invoice line, the three closest codes in the{" "}
-              <span className="whitespace-nowrap">FY2026-27</span> operative tariff, each with a confidence and a
-              reason. You confirm the code that goes into Box 33.
-            </>
-          ) : (
-            <>
-              For each invoice line, the three codes in the <span className="whitespace-nowrap">FY2026-27</span>{" "}
-              operative tariff that our model ranks closest, each with a reason and the tax it would put on the line.
-              Nothing is confirmed until you confirm it.
-            </>
-          )}
-        </p>
-        <StatusLine
-          live={live}
-          working="Looking for the closest codes with the ClearPath API…"
-          done="Codes and taxes from the ClearPath API, for the text of each invoice line."
-        />
-        {source === "sample" ? null : (
-          <p className="flex max-w-[64ch] items-start gap-2 rounded-card border border-rule bg-paper px-4 py-3 text-sm text-ink">
-            <Info className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
-            <span>
-              In our own test on 191 products, the right code was among the three suggested for 88 (46%), and first for
-              51. Compare the tariff wording with the goods before you confirm, and enter another code if none fits.
-            </span>
+        <StepTitle label={label} labelBn={labelBn}>
+          <p>
+            {source === "sample" ? "Confirm an HS code for each line" : "Three closest codes per line. Confirm each one"}
           </p>
+        </StepTitle>
+        <StatusLine live={live} working="Finding codes…" done="Live from the ClearPath API" />
+        {source === "sample" ? null : (
+          <p className="flex items-center gap-2 text-sm text-ink-2">
+            <Info className="size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+            Right code in the top three: 46% in our test
+          </p>
+        )}
+        {source === "sample" ? null : (
+          <Explain>
+            <ExplainNote title="How good the suggestions are" className="max-w-[72ch]">
+              <p>
+                In our own test on 191 products, the right code was among the three suggested for 88 (46%), and first
+                for 51. Compare the tariff wording with the goods before you confirm, and enter another code if none
+                fits.
+              </p>
+            </ExplainNote>
+          </Explain>
         )}
         {live.invoice.needs ? (
           <p className="text-sm text-ink">
-            <span className="font-medium">No taxes in taka yet.</span> They need {andList(live.invoice.needs)}.{" "}
+            <span className="font-medium">No taxes in taka yet:</span> add {andList(live.invoice.needs)}.{" "}
             <Link
               href={`${stepBySlug("extract").href}#${moneyField(live.invoice.needs)}`}
               className="font-medium underline decoration-rule-strong hover:decoration-ink"
             >
-              Add it on the Extract step
+              Go to Extract
             </Link>
           </p>
         ) : null}
@@ -236,17 +229,21 @@ export function ClassifyStep() {
         {allConfirmed ? (
           <p className="flex items-center gap-2 text-sm text-ink">
             <CircleCheck className="size-4 shrink-0 text-form" strokeWidth={1.5} aria-hidden="true" />
-            All {total} codes confirmed. Box 33 is stamped in the Bill of Entry draft.
+            All {total} codes confirmed · Box 33 stamped in the draft
           </p>
         ) : (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink">
-            <CircleAlert className="size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
-            <span>
-              {confirmedCount} of {total} codes confirmed.
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            <span className="text-ink tabular-nums">
+              {confirmedCount} of {total} confirmed
             </span>
-            <a href={`#line-${waiting[0].line.lineNo}`} className="font-medium text-carbon-ink underline">
-              {waiting[0].line.shortName}, line {waiting[0].line.lineNo}, {waiting.length === 1 ? "needs" : "is the next that needs"} your
-              confirmation
+            <a
+              href={`#line-${waiting[0].line.lineNo}`}
+              className="inline-flex min-h-7 items-center gap-1.5 font-medium text-carbon-ink underline decoration-carbon/50 underline-offset-[0.2em] transition-colors duration-150 ease-form hover:decoration-carbon-ink"
+            >
+              <CircleAlert className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              {waiting.length === 1
+                ? `Line ${waiting[0].line.lineNo} needs your confirmation`
+                : `${waiting.length} lines need your confirmation`}
             </a>
           </p>
         )}
@@ -265,12 +262,12 @@ export function ClassifyStep() {
         </section>
       ) : null}
 
-      <ol className="flex flex-col gap-4">
-        {resolutions.map((row) => {
+      <ol className="flex flex-col border-t border-rule">
+        {resolutions.map((row, i) => {
           const { line, cls, hs } = row;
           return (
             // Keyed by what the codes are for, so a changed line drops a half-made choice.
-            <li key={`${line.lineNo} ${line.lineValueUsd} ${line.rawText}`}>
+            <li key={`${line.lineNo} ${line.lineValueUsd} ${line.rawText}`} className="border-b border-rule">
               <LineBlock
                 line={line}
                 hs={hs}
@@ -279,6 +276,7 @@ export function ClassifyStep() {
                 boe={boe}
                 agentNote={source === "sample" ? presetNote(row) : undefined}
                 cost={source === "sample" ? wrongCodeCost(row) : undefined}
+                columns={i === 0}
                 uploaded={uploaded}
                 invoiceNumber={declaration.invoiceNumber}
                 lookUp={
@@ -295,15 +293,21 @@ export function ClassifyStep() {
 
       <div className="flex flex-col gap-1 text-xs text-ink-2">
         {source === "sample" ? (
-          <>
-            <p>{sampleNotes.confidence}</p>
-            <p>{noteText(sampleNotes.tariff)}</p>
-          </>
-        ) : (
           <p>
-            Tax on a line is CD, RD, SD, VAT, AT and AIT at that code&apos;s FY2026-27 rates, with freight and insurance
-            split over the lines by value, {rateUsed}.
+            NBR tariff <span className="whitespace-nowrap">FY2026-27</span> · {tariffChecked}
           </p>
+        ) : (
+          <>
+            <p>
+              NBR tariff <span className="whitespace-nowrap">FY2026-27</span> · {rateUsed}
+            </p>
+            <Explain>
+              <p>
+                Line tax is CD, RD, SD, VAT, AT and AIT at the code&apos;s rates. Freight and insurance are split over
+                the lines by value.
+              </p>
+            </Explain>
+          </>
         )}
       </div>
 
@@ -318,8 +322,10 @@ export function ClassifyStep() {
         </Button>
         <p className="text-sm text-ink-2">
           {allConfirmed
-            ? `${total} of ${total} HS codes confirmed`
-            : `Confirm ${waiting.length === 1 ? "the last code" : `${waiting.length} more codes`} to estimate duty`}
+            ? `${total} of ${total} codes confirmed`
+            : waiting.length === 1
+              ? "1 code left to confirm"
+              : `${waiting.length} codes left to confirm`}
         </p>
         {allConfirmed ? (
           // Below lg the rail is in a closed drawer, so Box 33's stamp is echoed here, where

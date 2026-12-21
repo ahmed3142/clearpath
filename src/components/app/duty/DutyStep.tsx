@@ -10,6 +10,8 @@ import { sentence } from "@/components/app/boe/boe-model";
 import { DraftPending, useDraftPending } from "@/components/app/DraftPending";
 import { LiveStatus } from "@/components/app/LiveStatus";
 import { STEP_BAR } from "@/components/app/step-bar";
+import { Explain } from "@/components/app/Explain";
+import { StepTitle } from "@/components/app/queue/text";
 import { cx } from "@/lib/cx";
 import { boxLabel } from "@/lib/sad-labels";
 import { useDemo } from "@/lib/demo-store";
@@ -22,6 +24,7 @@ import { FormulaDisclosure } from "./FormulaDisclosure";
 import { RouterVatWarning } from "./RouterVatWarning";
 import { TaxStackChart } from "./TaxStackChart";
 import { ValueBasis } from "./ValueBasis";
+import { FORWARD } from "@/components/motion/PageTransition";
 
 const TERMS: Array<[string, string]> = [
   ["Assessable value (AV)", "The value customs taxes: the CIF price plus a 1% landing charge, converted to taka."],
@@ -61,90 +64,90 @@ function Duty() {
   const box46 = boxLabel(46);
   const box47 = boxLabel(47);
   const next = stepBySlug("permits");
+  const { label, labelBn } = stepBySlug("duty");
 
   function continueToPermits() {
     demo.markDone("duty");
-    router.push(next.href);
+    router.push(next.href, { transitionTypes: FORWARD });
   }
+
+  const tag = "inline-flex h-6 items-center rounded-[4px] bg-carbon-tint px-2 text-xs font-medium text-carbon-ink";
 
   return (
     <div className="@container flex flex-col gap-8">
       <header className="flex flex-col gap-3">
-        <h1 className="text-[28px] display sm:text-[32px]">
-          Duty{" "}
-          <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
-            শুল্ক হিসাব
-          </span>
-        </h1>
-        <p className="max-w-[64ch] text-ink-2">
-          CD, RD, SD, VAT, AT and AIT for each line at the codes you confirmed, from the{" "}
-          <span className="whitespace-nowrap">FY2026-27</span> operative tariff. Amounts are in taka.
-        </p>
+        <StepTitle label={label} labelBn={labelBn}>
+          <p>Import taxes per line at your confirmed codes</p>
+        </StepTitle>
         <LiveStatus />
       </header>
 
-      {waiting.length > 0 ? (
-        <section className="-mt-4 rounded-card border border-carbon/40 bg-carbon-tint px-4 py-3" aria-label="Codes waiting">
-          <p className="flex items-start gap-2 text-sm text-ink">
-            <CircleAlert className="mt-0.5 size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
-            <span>
-              <span className="font-medium text-carbon-ink">
-                {waiting.length > 3
-                  ? `${waiting.length} lines`
-                  : waiting.map((w, i) => `${i === 0 ? "Line" : "line"} ${w.line.lineNo}, ${w.line.shortName},`).join(" and ")}{" "}
-                {waiting.length === 1 ? "needs" : "need"} your confirmation.
-              </span>{" "}
-              {waiting.length === 1
-                ? `Until you confirm its HS code, the line is counted at ${waiting[0].hsCode} and these totals are provisional.`
-                : `Until you confirm their HS codes, the lines are counted at ${waiting.length > 3 ? "their first suggestions" : waiting.map((w) => w.hsCode).join(" and ")} and these totals are provisional.`}{" "}
-              <Link
-                href={`${stepBySlug("classify").href}#line-${waiting[0].line.lineNo}`}
-                className="font-medium whitespace-nowrap text-carbon-ink underline"
-              >
-                Confirm it on the Classify step
-              </Link>
-            </span>
-          </p>
-        </section>
-      ) : null}
-
-      {untaxed.length > 0 ? (
-        <section className="-mt-4 rounded-card border border-carbon/40 bg-carbon-tint px-4 py-3" aria-label="Lines with no tax">
-          <div className="flex items-start gap-2 text-sm text-ink">
-            <CircleAlert className="mt-0.5 size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
-            <div>
-              <p>
-                <span className="font-medium text-carbon-ink">No tax could be worked out for {sums.leftOut}.</span>{" "}
-                {anyTax ? "The totals below are for the other lines only, not the whole consignment." : null}
+      {waiting.length > 0 || untaxed.length > 0 || demo.explain ? (
+        <div className="-mt-4 flex flex-col gap-2">
+          {waiting.length > 0 ? (
+            <section className="rounded-card border border-rule-strong bg-card px-4 py-3" aria-label="Codes waiting">
+              <p className="flex items-start gap-2 text-sm text-ink">
+                <CircleAlert className="mt-0.5 size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
+                <span>
+                  <span className="font-medium text-carbon-ink">
+                    {waiting.length > 3
+                      ? `${waiting.length} lines`
+                      : waiting.map((w, i) => `${i === 0 ? "Line" : "line"} ${w.line.lineNo}`).join(" and ")}{" "}
+                    {waiting.length === 1 ? "needs" : "need"} your confirmation
+                  </span>{" "}
+                  <span className="text-ink-2">
+                    · counted at {waiting.length > 3 ? "first suggestions" : waiting.map((w) => w.hsCode).join(" and ")}
+                  </span>{" "}
+                  <Link
+                    href={`${stepBySlug("classify").href}#line-${waiting[0].line.lineNo}`}
+                    className="font-medium whitespace-nowrap text-carbon-ink underline decoration-carbon/60 hover:decoration-carbon-ink"
+                  >
+                    Review
+                  </Link>
+                </span>
               </p>
-              <ul className="mt-1 flex flex-col gap-0.5">
-                {untaxed.map((r) => (
-                  <li key={r.line.lineNo}>
-                    Line {r.line.lineNo}, {r.line.shortName}: {sentence(r.noTaxReason ?? "")}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      ) : null}
+            </section>
+          ) : null}
 
-      {demo.explain ? (
-        <section aria-label="Plain-language notes" className="-mt-4 rounded-card bg-raised/60 px-4 py-3">
-          <dl className="grid gap-x-6 gap-y-3 @2xl:grid-cols-2">
-            {TERMS.map(([term, text]) => (
-              <div key={term}>
-                <dt className="text-sm font-medium text-ink">{term}</dt>
-                <dd className="text-sm text-ink-2">{text}</dd>
+          {untaxed.length > 0 ? (
+            <section className="rounded-card border border-rule-strong bg-card px-4 py-3" aria-label="Lines with no tax">
+              <div className="flex items-start gap-2 text-sm text-ink">
+                <CircleAlert className="mt-0.5 size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
+                <div>
+                  <p>
+                    <span className="font-medium text-carbon-ink">No tax worked out for {sums.leftOut}</span>
+                    {anyTax ? " · totals leave it out" : null}
+                  </p>
+                  <ul className="mt-1 flex flex-col gap-0.5 text-ink-2">
+                    {untaxed.map((r) => (
+                      <li key={r.line.lineNo}>
+                        Line {r.line.lineNo}, {r.line.shortName}: {sentence(r.noTaxReason ?? "")}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            ))}
-          </dl>
-        </section>
+            </section>
+          ) : null}
+
+          {demo.explain ? (
+            <section aria-label="Plain-language notes" className="rounded-card bg-raised px-4 py-3">
+              <dl className="grid gap-x-6 gap-y-3 @2xl:grid-cols-2">
+                {TERMS.map(([term, text]) => (
+                  <div key={term}>
+                    <dt className="text-sm font-medium text-ink">{term}</dt>
+                    <dd className="text-sm text-ink-2">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+        </div>
       ) : null}
 
       <div
         aria-busy={working}
-        className={cx("flex flex-col gap-8 transition-opacity duration-150 ease-form", working && "opacity-60")}
+        className={cx("flex flex-col gap-10 transition-opacity duration-150 ease-form", working && "opacity-60")}
       >
         <div className="flex flex-col gap-3">
           <div className="grid gap-px @2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -155,9 +158,9 @@ function Duty() {
               value={
                 anyTax ? (
                   <>
-                    <span className="block text-xl leading-tight font-medium">{bdt(sums.avBdt)}</span>
+                    <span className="block text-2xl leading-tight display-soft tabular-nums">{bdt(sums.avBdt)}</span>
                     <span className="mt-1 block text-xs font-normal text-ink-2">
-                      {countOf(sums, rows, "items")}, CIF plus 1% landing charge
+                      {countOf(sums, rows, "items")}
                     </span>
                   </>
                 ) : (
@@ -172,11 +175,11 @@ function Duty() {
               value={
                 anyTax ? (
                   <>
-                    <span className="block text-[28px] leading-none display-soft">{bdt(sums.totalTax)}</span>
-                    <span className="mt-1.5 block text-xs font-normal text-ink-2">
-                      {pct(sums.effectivePct)} of assessable value · CD, RD, SD, VAT, AT, AIT
-                      {sums.provisional ? " · provisional" : ""}
+                    <span className="block text-4xl leading-tight display-soft tabular-nums">{bdt(sums.totalTax)}</span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-ink-2">
+                      {pct(sums.effectivePct)} of value
                       {sums.leftOut ? ` · leaves out ${sums.leftOut}` : ""}
+                      {sums.provisional ? <span className={tag}>Provisional</span> : null}
                     </span>
                   </>
                 ) : (
@@ -187,9 +190,9 @@ function Duty() {
           </div>
           {anyTax ? (
             <p className="text-sm text-ink-2">
-              Assessable value plus taxes{sums.leftOut ? ` for ${countOf(sums, rows, "lines")}` : ""}:{" "}
-              <span className="font-medium text-ink">{bdt(sums.avPlusTax)}</span>, before port, shipping-line, C&amp;F and
-              bank charges.
+              Value plus taxes{sums.leftOut ? ` for ${countOf(sums, rows, "lines")}` : ""}{" "}
+              <span className="font-medium text-ink tabular-nums">{bdt(sums.avPlusTax)}</span>
+              <Explain>, before port, shipping-line, C&amp;F and bank charges</Explain>
             </p>
           ) : null}
         </div>
@@ -199,33 +202,37 @@ function Duty() {
             <RouterVatWarning
               key={r.line.lineNo}
               result={r.result}
-              line={declaration.kind === "upload" ? r.line : undefined} consignmentTax={sums.totalTax}
+              line={declaration.kind === "upload" ? r.line : undefined}
+              consignmentTax={sums.totalTax}
               leftOut={sums.leftOut}
             />
           ) : null,
         )}
 
         {anyTax ? (
-          <section aria-labelledby={chartTitleId} className="flex flex-col gap-3">
+          <section aria-labelledby={chartTitleId} className="flex flex-col gap-4">
             <div>
-              <h2 id={chartTitleId} className="text-lg display-soft">
-                Taxes against value, line by line
+              <h2 id={chartTitleId} className="text-xl display-soft">
+                Taxes against value
               </h2>
-              <p className="mt-1 max-w-[64ch] text-sm text-ink-2">
-                Each bar is one invoice line: its assessable value, then each tax on it. Select a line to see its taxes
-                split and worked through below.
-              </p>
+              <Explain>
+                <p className="mt-1 max-w-[64ch] text-sm text-ink-2">
+                  Each bar is one invoice line: its assessable value, then each tax on it (CD, RD, SD, VAT, AT, AIT).
+                  The figure at the bar end is the line&rsquo;s total tax. Select a line to see its taxes worked
+                  through below.
+                </p>
+              </Explain>
             </div>
             <TaxStackChart rows={rows} selected={selectedRow.line.lineNo} onSelect={setPicked} />
           </section>
         ) : null}
 
         <section aria-labelledby={tableTitleId} className="flex flex-col gap-3">
-          <div>
+          <div className="flex items-baseline justify-between gap-4">
             <h2 id={tableTitleId} className="text-lg display-soft">
               Duty per line
             </h2>
-            <p className="mt-1 text-sm text-ink-2">Amounts in taka. The rate sits under each tax.</p>
+            <p className="text-xs text-ink-2">Taka</p>
           </div>
           <DutyTable rows={rows} sums={sums} selected={selectedRow.line.lineNo} />
         </section>
@@ -241,10 +248,9 @@ function Duty() {
           <ArrowRight aria-hidden="true" />
         </Button>
         <p className="text-sm text-ink-2">
-          Box 46 and Box 47 fill in the draft when you continue
-          {sums.leftOut ? `, without ${sums.leftOut}` : ""}
-          {sums.provisional ? "; Box 47 stays provisional until every code is confirmed" : ""}
+          Fills Box 46 and 47{sums.leftOut ? `, without ${sums.leftOut}` : ""}
         </p>
+        {sums.provisional ? <span className={tag}>Box 47 provisional</span> : null}
       </div>
     </div>
   );

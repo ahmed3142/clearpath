@@ -22,7 +22,7 @@ export function tickStep(max: number): number {
 /** Room kept right of the plot for the end label ("+৳11,28,489", the line's total tax). */
 const END_LABEL_REM = 6.25;
 /** Width of the line-name column in the side-by-side layout; keep in step with the row grid class. */
-const LABEL_COL_REM = 9.5;
+const LABEL_COL_REM = 10;
 
 type Segment = { key: string; label: string; name: string; value: number; rate?: number; tax: boolean };
 
@@ -93,20 +93,19 @@ export function TaxStackChart({
 
   return (
     <div className="@container">
-      <ul className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
+      <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-2">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-rule-strong" />
+          <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[2px] bg-rule-strong" />
           Assessable value
         </li>
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-ink-3" />
-          Taxes, one block each for CD, RD, SD, VAT, AT and AIT
+          <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[2px] bg-ink-3/60" />
+          Taxes
         </li>
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-2 w-3 rounded-[2px] bg-form" />
-          Selected line
+          <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[2px] bg-form" />
+          Selected
         </li>
-        <li>Number at the bar end: the line&rsquo;s total tax</li>
       </ul>
 
       <div ref={plotRef} className="relative" onPointerLeave={() => setTip(null)}>
@@ -117,12 +116,16 @@ export function TaxStackChart({
           style={{ left: `calc(${LABEL_COL_REM}rem + 1rem + 0.5rem)`, right: `calc(${END_LABEL_REM}rem + 0.5rem)` }}
         >
           {ticks.map((t) => (
-            <span key={t} className="absolute inset-y-0 w-px bg-rule" style={{ left: `${x(t)}%` }} />
+            <span
+              key={t}
+              className={cx("absolute inset-y-0 w-px", t === 0 ? "bg-rule-strong" : "bg-rule")}
+              style={{ left: `${x(t)}%` }}
+            />
           ))}
         </div>
 
         <fieldset>
-          <legend className="sr-only">Select a line to highlight in the chart</legend>
+          <legend className="sr-only">Select a line</legend>
           <div className="grid gap-1">
             {rows.map((row, i) => {
               const isSel = row.line.lineNo === sel.line.lineNo;
@@ -133,9 +136,9 @@ export function TaxStackChart({
                 <label
                   key={row.line.lineNo}
                   className={cx(
-                    "grid cursor-pointer grid-cols-1 gap-x-4 gap-y-1.5 rounded-[4px] px-2 py-1.5 transition-colors duration-150 ease-form @lg:grid-cols-[9.5rem_minmax(0,1fr)] @lg:items-center",
+                    "grid cursor-pointer grid-cols-1 gap-x-4 gap-y-1.5 rounded-[4px] px-2 py-2 transition-colors duration-150 ease-form @lg:grid-cols-[10rem_minmax(0,1fr)] @lg:items-center",
                     "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-form has-[:focus-visible]:outline-solid",
-                    isSel ? "bg-form-tint/40" : "hover:bg-raised/50",
+                    isSel ? "bg-form-tint/50" : "hover:bg-raised/60",
                   )}
                 >
                   <input
@@ -152,10 +155,9 @@ export function TaxStackChart({
                     <span className={cx("block truncate text-sm", isSel ? "font-medium text-ink" : "text-ink-2")}>
                       {row.line.shortName}
                     </span>
-                    <span className="mt-0.5 block text-xs text-ink-2">
-                      {row.hsCode ?? "No HS code"}
-                      {r ? ` · TTI ${pct(r.ttiPct)}` : ""}
-                      {r && !row.confirmed ? " · provisional" : ""}
+                    <span className="mt-0.5 block text-xs text-ink-2 tabular-nums">
+                      {r ? `TTI ${pct(r.ttiPct)}` : (row.hsCode ?? "No HS code")}
+                      {r && !row.confirmed ? <span className="text-carbon-ink"> · provisional</span> : null}
                     </span>
                   </span>
                   {r ? (
@@ -164,14 +166,14 @@ export function TaxStackChart({
                       style={{ paddingRight: `${END_LABEL_REM}rem` }}
                       aria-hidden="true"
                     >
-                      <span ref={i === firstTaxed ? measureRef : undefined} className="relative block h-5">
+                      <span ref={i === firstTaxed ? measureRef : undefined} className="relative block h-6">
                         {segs.map((s, si) => {
                           const left = x(cum);
                           const w = x(s.value);
                           cum += s.value;
                           const last = si === segs.length - 1;
                           const px = (w / 100) * trackPx;
-                          const fits = isSel && trackPx > 0 && px >= s.label.length * 6.5 + 12;
+                          const fits = isSel && trackPx > 0 && px >= s.label.length * 7.5 + 12;
                           return (
                             <span
                               key={s.key}
@@ -180,14 +182,14 @@ export function TaxStackChart({
                               className={cx(
                                 "absolute inset-y-0 flex items-center overflow-visible transition-opacity duration-150 ease-form hover:opacity-80",
                                 last && "rounded-r-[4px]",
-                                s.tax ? (isSel ? "bg-form" : "bg-ink-3") : isSel ? "bg-form/25" : "bg-rule-strong",
+                                s.tax ? (isSel ? "bg-form" : "bg-ink-3/60") : isSel ? "bg-form/25" : "bg-rule-strong",
                               )}
                               style={{ left: `${left}%`, width: last ? `${w}%` : `calc(${w}% - 2px)` }}
                             >
                               {fits ? (
                                 <span
                                   className={cx(
-                                    "pl-1.5 text-[11px] leading-none font-medium whitespace-nowrap",
+                                    "pl-1.5 text-xs leading-none font-medium whitespace-nowrap",
                                     s.tax ? "text-white" : "text-form-ink",
                                   )}
                                 >
@@ -220,7 +222,7 @@ export function TaxStackChart({
         </fieldset>
 
         {/* Axis: taka, in lakh. */}
-        <div aria-hidden="true" className="mt-1 grid grid-cols-1 gap-x-4 px-2 @lg:grid-cols-[9.5rem_minmax(0,1fr)]">
+        <div aria-hidden="true" className="mt-1.5 grid grid-cols-1 gap-x-4 px-2 @lg:grid-cols-[10rem_minmax(0,1fr)]">
           <span className="hidden @lg:block" />
           <span className="relative block h-4" style={{ marginRight: `${END_LABEL_REM}rem` }}>
             {ticks.map((t, i) => (
@@ -250,12 +252,16 @@ export function TaxStackChart({
         ) : null}
       </div>
 
-      <p className="mt-3 text-sm text-ink-2" aria-live="polite">
+      <p className="mt-4 text-sm text-ink-2 tabular-nums" aria-live="polite">
         <span className="font-medium text-ink">{sel.line.shortName}</span>
         {sel.hsCode ? `, ${sel.hsCode}` : ""}:{" "}
-        {sel.result
-          ? `assessable value ${bdt(sel.result.avBdt)}, taxes ${bdt(sel.result.totalTax)}, which is ${pct(sel.result.effectivePct)} of its value.`
-          : "no tax worked out."}
+        {sel.result ? (
+          <>
+            value {bdt(sel.result.avBdt)} · taxes <span className="font-medium text-ink">{bdt(sel.result.totalTax)}</span>
+          </>
+        ) : (
+          "no tax worked out"
+        )}
       </p>
     </div>
   );

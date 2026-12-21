@@ -7,86 +7,86 @@
       "form": {
         "role": "primary",
         "displayName": "Customs-Form Green",
-        "canonical": "#0e6b4f",
+        "canonical": "#2a3ca0",
         "tonalRamp": [
           "#052a1f",
           "#08402f",
-          "#0a5a42",
-          "#0e6b4f",
+          "#1f2d82",
+          "#2a3ca0",
           "#2f8a6c",
           "#6fb39a",
           "#b5dccb",
-          "#e4f1ea"
+          "#edeff8"
         ]
       },
       "form-ink": {
         "role": "primary",
         "displayName": "Deep Form Green",
-        "canonical": "#0a5a42"
+        "canonical": "#1f2d82"
       },
       "form-tint": {
         "role": "primary",
         "displayName": "Form Wash",
-        "canonical": "#e4f1ea"
+        "canonical": "#edeff8"
       },
       "stamp": {
         "role": "secondary",
         "displayName": "Stamp Red",
-        "canonical": "#c8321f",
+        "canonical": "#bf3320",
         "tonalRamp": [
           "#4a120b",
           "#76200f",
           "#a02916",
-          "#c8321f",
+          "#bf3320",
           "#dd5a48",
           "#ec9184",
           "#f6c6be",
-          "#fbeae7"
+          "#fbeeeb"
         ]
       },
       "stamp-tint": {
         "role": "secondary",
         "displayName": "Stamp Wash",
-        "canonical": "#fbeae7"
+        "canonical": "#fbeeeb"
       },
       "carbon": {
         "role": "tertiary",
         "displayName": "Carbon Amber",
-        "canonical": "#e2a23b",
+        "canonical": "#d6961c",
         "tonalRamp": [
           "#3d2803",
           "#5c3c05",
-          "#7a4e06",
+          "#764800",
           "#a96f12",
-          "#e2a23b",
+          "#d6961c",
           "#eebf73",
           "#f7dcad",
-          "#fdf3e0"
+          "#faf3e3"
         ]
       },
       "carbon-ink": {
         "role": "tertiary",
         "displayName": "Carbon Ink",
-        "canonical": "#7a4e06"
+        "canonical": "#764800"
       },
       "carbon-tint": {
         "role": "tertiary",
         "displayName": "Carbon Wash",
-        "canonical": "#fdf3e0"
+        "canonical": "#faf3e3"
       },
       "paper": {
         "role": "neutral",
         "displayName": "Cool Form Paper",
-        "canonical": "#f6f7f4",
+        "canonical": "#f5f5f3",
         "tonalRamp": [
-          "#172033",
+          "#141519",
           "#2e3748",
-          "#4a5468",
-          "#667085",
+          "#484a52",
+          "#666870",
           "#9aa1ab",
           "#c9cdd0",
-          "#eef0ec",
-          "#f6f7f4"
+          "#ececea",
+          "#f5f5f3"
         ]
       },
       "card": {
@@ -97,32 +97,32 @@
       "raised": {
         "role": "neutral",
         "displayName": "Raised Paper",
-        "canonical": "#eef0ec"
+        "canonical": "#ececea"
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink Navy",
-        "canonical": "#172033",
+        "canonical": "#141519",
         "tonalRamp": [
           "#0b1019",
-          "#172033",
+          "#141519",
           "#2e3748",
-          "#4a5468",
-          "#667085",
+          "#484a52",
+          "#666870",
           "#9aa1ab",
           "#c9cdd0",
-          "#eef0ec"
+          "#ececea"
         ]
       },
       "ink-2": {
         "role": "neutral",
         "displayName": "Ink Navy Secondary",
-        "canonical": "#4a5468"
+        "canonical": "#484a52"
       },
       "ink-3": {
         "role": "neutral",
         "displayName": "Ink Navy Tertiary",
-        "canonical": "#667085"
+        "canonical": "#666870"
       },
       "rule": {
         "role": "neutral",
@@ -217,7 +217,7 @@
       "refersTo": "button-primary",
       "description": "The one main action per view, e.g. Open the demo declaration.",
       "html": "<button class=\"ds-btn-primary\">Open the demo declaration</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:8px;background:#0e6b4f;color:#fff;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-primary:hover{background:#0a5a42}.ds-btn-primary:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:8px;background:#2a3ca0;color:#fff;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-primary:hover{background:#1f2d82}.ds-btn-primary:focus-visible{outline:2px solid #2a3ca0;outline-offset:2px}"
     },
     {
       "name": "Secondary Button",
@@ -225,7 +225,7 @@
       "refersTo": "button-secondary",
       "description": "Alternate action on a white sheet, e.g. How it works.",
       "html": "<button class=\"ds-btn-secondary\">How it works</button>",
-      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid rgb(23 32 51/.2);border-radius:8px;background:#fff;color:#172033;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:border-color 150ms cubic-bezier(0.22,1,0.36,1),color 150ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-secondary:hover{border-color:rgb(14 107 79/.5);color:#0a5a42}.ds-btn-secondary:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid rgb(23 32 51/.2);border-radius:8px;background:#fff;color:#141519;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:border-color 150ms cubic-bezier(0.22,1,0.36,1),color 150ms cubic-bezier(0.22,1,0.36,1)}.ds-btn-secondary:hover{border-color:rgb(14 107 79/.5);color:#1f2d82}.ds-btn-secondary:focus-visible{outline:2px solid #2a3ca0;outline-offset:2px}"
     },
     {
       "name": "Quiet Button",
@@ -233,7 +233,7 @@
       "refersTo": "button-quiet",
       "description": "Low-emphasis chrome actions such as Reset demo.",
       "html": "<button class=\"ds-btn-quiet\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/></svg>Reset demo</button>",
-      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#4a5468;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),color 150ms}.ds-btn-quiet:hover{background:#eef0ec;color:#172033}.ds-btn-quiet:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+      "css": ".ds-btn-quiet{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#484a52;font:500 14px/1 'Anek Latin',sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),color 150ms}.ds-btn-quiet:hover{background:#ececea;color:#141519}.ds-btn-quiet:focus-visible{outline:2px solid #2a3ca0;outline-offset:2px}"
     },
     {
       "name": "SAD Cell",
@@ -241,7 +241,7 @@
       "refersTo": "sad-cell",
       "description": "One numbered Bill of Entry box; square against the soft UI.",
       "html": "<div class=\"ds-cell\"><div class=\"ds-cell-head\"><span class=\"ds-boxtag\">31</span><span class=\"ds-cell-label\">Packages and description of goods</span></div><div class=\"ds-cell-value\">Wi-Fi router, dual band, 40 pcs</div></div>",
-      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif;font-variant-numeric:tabular-nums;transition:border-color 150ms,background-color 150ms}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#4a5468}.ds-cell-value{font-size:14px;font-weight:500;line-height:1.35;color:#172033}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#0a5a42;font-size:11px;font-weight:500;line-height:1}"
+      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif;font-variant-numeric:tabular-nums;transition:border-color 150ms,background-color 150ms}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#484a52}.ds-cell-value{font-size:14px;font-weight:500;line-height:1.35;color:#141519}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#1f2d82;font-size:11px;font-weight:500;line-height:1}"
     },
     {
       "name": "SAD Cell, Stamped",
@@ -249,7 +249,7 @@
       "refersTo": "sad-cell-stamped",
       "description": "A confirmed box: form wash fill plus a green rubber stamp.",
       "html": "<div class=\"ds-cell ds-cell--stamped\"><div class=\"ds-cell-head\"><span class=\"ds-boxtag\">33</span><span class=\"ds-cell-label\">Commodity code</span><span class=\"ds-stamp\">Confirmed</span></div><div class=\"ds-cell-value\">8517.62.30</div></div>",
-      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif;font-variant-numeric:tabular-nums}.ds-cell--stamped{border-color:rgb(14 107 79/.4);background:#e4f1ea}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#4a5468}.ds-cell-value{font-size:14px;font-weight:500;color:#172033}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#0a5a42;font-size:11px;font-weight:500;line-height:1}.ds-stamp{margin-left:auto;display:inline-flex;padding:0 6px;border:2px solid #0e6b4f;border-radius:4px;color:#0e6b4f;font-size:12px;font-weight:600;font-stretch:112%;line-height:1.25;transform:rotate(-3deg)}"
+      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif;font-variant-numeric:tabular-nums}.ds-cell--stamped{border-color:rgb(14 107 79/.4);background:#edeff8}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#484a52}.ds-cell-value{font-size:14px;font-weight:500;color:#141519}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#1f2d82;font-size:11px;font-weight:500;line-height:1}.ds-stamp{margin-left:auto;display:inline-flex;padding:0 6px;border:2px solid #2a3ca0;border-radius:4px;color:#2a3ca0;font-size:12px;font-weight:600;font-stretch:112%;line-height:1.25;transform:rotate(-3deg)}"
     },
     {
       "name": "SAD Cell, Blocked",
@@ -257,7 +257,7 @@
       "refersTo": "sad-cell-blocked",
       "description": "The one shipment-stalling block: stamp wash plus a red Missing stamp.",
       "html": "<div class=\"ds-cell ds-cell--blocked\"><div class=\"ds-cell-head\"><span class=\"ds-boxtag\">44</span><span class=\"ds-cell-label\">BTRC NOC</span><span class=\"ds-stamp ds-stamp--red\">Missing</span></div><div class=\"ds-cell-value\">Required before ASYCUDA filing</div></div>",
-      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif}.ds-cell--blocked{border-color:rgb(200 50 31/.5);background:#fbeae7}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#4a5468}.ds-cell-value{font-size:14px;font-weight:500;color:#172033}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#0a5a42;font-size:11px;font-weight:500;line-height:1}.ds-stamp{margin-left:auto;display:inline-flex;padding:0 6px;border:2px solid;border-radius:4px;font-size:12px;font-weight:600;font-stretch:112%;line-height:1.25;transform:rotate(-3deg)}.ds-stamp--red{border-color:#c8321f;color:#c8321f}"
+      "css": ".ds-cell{display:flex;flex-direction:column;gap:4px;max-width:360px;padding:8px 12px 10px;border:1px solid rgb(23 32 51/.1);border-radius:2px;background:#fff;font-family:'Anek Latin',sans-serif}.ds-cell--blocked{border-color:rgb(200 50 31/.5);background:#fbeeeb}.ds-cell-head{display:flex;align-items:center;gap:8px}.ds-cell-label{font-size:12px;color:#484a52}.ds-cell-value{font-size:14px;font-weight:500;color:#141519}.ds-boxtag{display:inline-flex;align-items:center;height:18px;padding:0 4px;border:1px solid rgb(14 107 79/.45);border-radius:2px;background:#fff;color:#1f2d82;font-size:11px;font-weight:500;line-height:1}.ds-stamp{margin-left:auto;display:inline-flex;padding:0 6px;border:2px solid;border-radius:4px;font-size:12px;font-weight:600;font-stretch:112%;line-height:1.25;transform:rotate(-3deg)}.ds-stamp--red{border-color:#bf3320;color:#bf3320}"
     },
     {
       "name": "Confirmation Note",
@@ -265,7 +265,7 @@
       "refersTo": "note-confirm",
       "description": "Carbon amber note, only where a human must confirm.",
       "html": "<section class=\"ds-note-confirm\"><strong>2 codes waiting</strong><p>Confirm the HS codes on lines 3 and 6 to finish the duty estimate.</p></section>",
-      "css": ".ds-note-confirm{max-width:420px;padding:12px 16px;border:1px solid rgb(226 162 59/.4);border-radius:12px;background:#fdf3e0;color:#172033;font:400 14px/1.5 'Anek Latin',sans-serif}.ds-note-confirm strong{font-weight:500;color:#7a4e06}.ds-note-confirm p{margin:4px 0 0;color:#4a5468}"
+      "css": ".ds-note-confirm{max-width:420px;padding:12px 16px;border:1px solid rgb(226 162 59/.4);border-radius:12px;background:#faf3e3;color:#141519;font:400 14px/1.5 'Anek Latin',sans-serif}.ds-note-confirm strong{font-weight:500;color:#764800}.ds-note-confirm p{margin:4px 0 0;color:#484a52}"
     },
     {
       "name": "Landing Navigation",
@@ -273,7 +273,7 @@
       "refersTo": "nav-link",
       "description": "Sticky 56px paper bar with a bottom hairline rule.",
       "html": "<header class=\"ds-nav\"><span class=\"ds-nav-mark\">ClearPath</span><nav><a href=\"#how\">How it works</a><a href=\"#pricing\">Pricing</a><a href=\"#sources\">Sources</a></nav></header>",
-      "css": ".ds-nav{display:flex;align-items:center;gap:24px;height:56px;padding:0 20px;border-bottom:1px solid rgb(23 32 51/.1);background:#f6f7f4;font-family:'Anek Latin',sans-serif}.ds-nav-mark{font-weight:500;font-stretch:118%;color:#172033}.ds-nav nav{display:flex;gap:4px}.ds-nav a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;color:#4a5468;font-size:14px;font-weight:500;text-decoration:none;transition:background-color 150ms,color 150ms}.ds-nav a:hover{background:#eef0ec;color:#172033}.ds-nav a:focus-visible{outline:2px solid #0e6b4f;outline-offset:2px}"
+      "css": ".ds-nav{display:flex;align-items:center;gap:24px;height:56px;padding:0 20px;border-bottom:1px solid rgb(23 32 51/.1);background:#f5f5f3;font-family:'Anek Latin',sans-serif}.ds-nav-mark{font-weight:500;font-stretch:118%;color:#141519}.ds-nav nav{display:flex;gap:4px}.ds-nav a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;color:#484a52;font-size:14px;font-weight:500;text-decoration:none;transition:background-color 150ms,color 150ms}.ds-nav a:hover{background:#ececea;color:#141519}.ds-nav a:focus-visible{outline:2px solid #2a3ca0;outline-offset:2px}"
     },
     {
       "name": "Step Bar Item",
@@ -281,7 +281,7 @@
       "refersTo": "nav-link",
       "description": "App step: round marker (never square), current step on a white sheet.",
       "html": "<ol class=\"ds-steps\"><li><a class=\"ds-step\"><span class=\"ds-step-n ds-step-n--done\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M20 6 9 17l-5-5\"/></svg></span>Extract</a></li><li><a class=\"ds-step ds-step--current\" aria-current=\"step\"><span class=\"ds-step-n ds-step-n--current\">3</span>Classify</a></li><li><a class=\"ds-step\"><span class=\"ds-step-n\">4</span>Duty</a></li></ol>",
-      "css": ".ds-steps{display:flex;flex-direction:column;gap:4px;width:220px;margin:0;padding:0;list-style:none;font-family:'Anek Latin',sans-serif}.ds-step{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:1px solid transparent;border-radius:8px;color:#4a5468;font-size:14px;cursor:pointer;transition:background-color 150ms,color 150ms}.ds-step:hover{background:#eef0ec;color:#172033}.ds-step--current{border-color:rgb(23 32 51/.2);background:#fff;color:#172033;font-weight:500}.ds-step-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#eef0ec;color:#4a5468;font-size:12px;font-variant-numeric:tabular-nums}.ds-step-n--current{background:#172033;color:#fff}.ds-step-n--done{background:#0e6b4f;color:#fff}"
+      "css": ".ds-steps{display:flex;flex-direction:column;gap:4px;width:220px;margin:0;padding:0;list-style:none;font-family:'Anek Latin',sans-serif}.ds-step{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:1px solid transparent;border-radius:8px;color:#484a52;font-size:14px;cursor:pointer;transition:background-color 150ms,color 150ms}.ds-step:hover{background:#ececea;color:#141519}.ds-step--current{border-color:rgb(23 32 51/.2);background:#fff;color:#141519;font-weight:500}.ds-step-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#ececea;color:#484a52;font-size:12px;font-variant-numeric:tabular-nums}.ds-step-n--current{background:#141519;color:#fff}.ds-step-n--done{background:#2a3ca0;color:#fff}"
     }
   ],
   "narrative": {

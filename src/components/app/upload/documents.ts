@@ -29,6 +29,9 @@ export type DocSlot = {
 };
 
 const { invoice, lc, transport, exporter, importer, packages } = consignment;
+
+/** The bank's name as the screens print it: no "(fictional)" mark and no "Sample" prefix. */
+export const bankName = (name: string): string => withoutSampleMark(name).replace(/^Sample\s+/i, "");
 const lcCheck = validations.find((v) => v.id === "lc-covers-invoice");
 
 export const DOCUMENTS: DocSlot[] = [
@@ -39,8 +42,8 @@ export const DOCUMENTS: DocSlot[] = [
     pages: invoice.pages,
     explain: "The supplier's bill: each item, its quantity and price, and the delivery terms.",
     found: [
-      { box: "2", value: exporter.name, sub: "Consignor/Exporter" },
-      { box: "8", value: importer.name, sub: `Consignee/Importer · BIN ${importer.bin}` },
+      { box: "2", value: exporter.name, sub: "Exporter" },
+      { box: "8", value: importer.name, sub: `Importer · BIN ${importer.bin}` },
       { box: "22", value: usd(invoice.cifTotalUsd), sub: `${invoice.incoterm} ${invoice.namedPlace}` },
     ],
   },
@@ -51,9 +54,9 @@ export const DOCUMENTS: DocSlot[] = [
     pages: 1,
     explain: "How the goods are packed: cartons, carton numbers and weights for each invoice line.",
     found: [
-      { box: "6", value: `${count(packages.count)} ${packages.kind}`, sub: `Tot pack. · package code ${packages.code}` },
+      { box: "6", value: `${count(packages.count)} ${packages.kind}`, sub: `Package code ${packages.code}` },
     ],
-    note: `${kg(consignment.grossKg)} gross, ${kg(consignment.netKg)} net. Split by line in the next step.`,
+    note: `${kg(consignment.grossKg)} gross · ${kg(consignment.netKg)} net`,
   },
   {
     id: "bill-of-lading",
@@ -63,7 +66,7 @@ export const DOCUMENTS: DocSlot[] = [
     explain:
       "The shipping line's receipt for the cargo. Customs matches its number and vessel against the import manifest (IGM).",
     found: [
-      { box: "40", value: transport.blNumber, sub: `BL/AWB/TR/RR No · IGM line ${transport.igmLine}` },
+      { box: "40", value: transport.blNumber, sub: `IGM line ${transport.igmLine}` },
       {
         box: "18",
         value: transport.vessel,
@@ -81,10 +84,13 @@ export const DOCUMENTS: DocSlot[] = [
       {
         box: "28",
         value: `L/C ${lc.number}`,
-        sub: `${withoutSampleMark(lc.bankName)}, ${lc.branch}`,
+        sub: `${bankName(lc.bankName)}, ${lc.branch}`,
       },
     ],
-    note: lcCheck?.detail,
+    note:
+      lcCheck?.result === "pass"
+        ? `Covers the invoice, ${usd(lc.amountUsd - invoice.cifTotalUsd)} to spare`
+        : lcCheck?.detail,
   },
 ];
 

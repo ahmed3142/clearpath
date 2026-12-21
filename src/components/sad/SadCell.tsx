@@ -47,13 +47,16 @@ export function SadCell({ box, label, labelBn, value, state = "filled", children
       <div className="flex min-w-0 items-center gap-2">
         <BoxTag n={box} />
         <span className="truncate text-xs text-ink-2">{label}</span>
-        {labelBn ? (
-          <span lang="bn" className="ml-auto shrink-0 text-xs text-ink-2">
-            {labelBn}
+        {labelBn || mark ? (
+          // One right-aligned group, so the stamp stays at the edge when the Bangla label is hidden.
+          <span className="ml-auto flex shrink-0 items-center gap-3">
+            {labelBn ? (
+              <span lang="bn" className="bn text-xs text-ink-2">
+                {labelBn}
+              </span>
+            ) : null}
+            {mark ? <Stamp tone={mark.tone} size="sm" text={mark.text} className="shrink-0" /> : null}
           </span>
-        ) : null}
-        {mark ? (
-          <Stamp tone={mark.tone} size="sm" text={mark.text} className={cx("shrink-0", labelBn ? "ml-1" : "ml-auto")} />
         ) : null}
       </div>
       {isEmpty ? (

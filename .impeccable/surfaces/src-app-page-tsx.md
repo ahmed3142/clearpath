@@ -13,7 +13,7 @@ Scope: `/` is Persuade (judges and prospective C&F agents/importers decide to op
 
 THESIS: The product is the form. Every value on every surface wears its SAD box number, so visitors watch a Bill of Entry assemble instead of reading about a dashboard. Refuses the category default: navy SaaS hero, dashboard screenshot, logo strip, three feature cards.
 
-OWN-WORLD: Customs-form green (#0E6B4F) rules on cool form paper (#F6F7F4); ink navy text (#172033); stamp red (#C8321F) only for a shipment-stalling block, one at a time; carbon amber (#E2A23B) only for "needs your confirmation". Numbered box cells with corner box tags, hairline form rules, square-cornered form cells against softly rounded controls, rubber-stamp marks for confirmed states. Anek Latin + Anek Bangla; tabular figures on every number.
+OWN-WORLD: Ballpoint blue (#2a3ca0) rules on graphite paper (#f5f5f3); near-black ink text and main buttons (#141519); stamp red (#bf3320) only for a shipment-stalling block, one at a time; carbon amber (#d6961c) only for "needs your confirmation". Numbered box cells with corner box tags, hairline form rules, square-cornered form cells against softly rounded controls, rubber-stamp marks for confirmed states. Anek Latin + Anek Bangla; tabular figures on every number.
 
 STORY: A visitor sees one messy invoice line become Bill of Entry boxes in seconds, understands ClearPath catches the missing BTRC permit before ASYCUDA, and opens the demo.
 

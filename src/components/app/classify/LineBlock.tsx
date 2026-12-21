@@ -10,7 +10,8 @@ import { bdt, count, usd } from "@/lib/format";
 import type { DeclarationLine } from "@/lib/current-declaration";
 import { cx } from "@/lib/cx";
 import { CANDIDATE_COLUMNS, CandidateOption } from "./CandidateOption";
-import { codeCost, confirmedOption, costSentence, withOwnCodes, type CodeOption } from "./classify-options";
+import { codeCost, confirmedOption, withOwnCodes, type CodeOption, type TaxSpread } from "./classify-options";
+import { Explain } from "@/components/app/Explain";
 import { OwnCodeForm } from "./OwnCodeForm";
 import { CodeCost } from "./WrongCodeCost";
 
@@ -30,6 +31,8 @@ type Props = {
   agentNote?: string;
   /** The sample's own account of what the wrong code would cost, on its low-confidence line. */
   cost?: ReactNode;
+  /** Print the column names above the codes: only the first line in the list does. */
+  columns?: boolean;
   /** Looks up a code the agent typed. Absent when there is no API to ask. */
   lookUp?(code: string, signal: AbortSignal): Promise<HsOption>;
   onConfirm(code: HsCodeInfo): void;
@@ -38,7 +41,7 @@ type Props = {
 function Status({ hs }: { hs: HsResolution }) {
   if (!hs.confirmed) {
     return (
-      <span className="inline-flex h-7 items-center gap-1.5 rounded-[6px] bg-carbon-tint px-2 text-sm font-medium whitespace-nowrap text-carbon-ink">
+      <span className="inline-flex h-7 items-center gap-1.5 text-sm font-medium whitespace-nowrap text-carbon-ink">
         <CircleAlert className="size-4" strokeWidth={1.5} aria-hidden="true" />
         Needs your confirmation
       </span>
@@ -46,9 +49,9 @@ function Status({ hs }: { hs: HsResolution }) {
   }
   return (
     <span className="inline-flex h-7 items-center gap-1.5 text-sm whitespace-nowrap text-ink-2">
-      <CircleCheck className="size-4 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
+      <CircleCheck className="size-4 text-form" strokeWidth={1.5} aria-hidden="true" />
       {/* "Agent" here would read as an AI agent; the C&F agent is the user. */}
-      {hs.byAgent ? "Confirmed by you" : "Confirmed earlier by you (sample)"}
+      {hs.byAgent ? "Confirmed by you" : "Confirmed"}
     </span>
   );
 }
@@ -62,14 +65,19 @@ function amounts({ quantity, unit, cifUsd, lineValueUsd }: DeclarationLine, uplo
   ].join(" · ");
 }
 
-/** "Tax on this line rises by ৳4,30,643, to ৳8,77,848" and its siblings. */
+/** "Line tax up ৳4,30,643, to ৳8,77,848" and its siblings. */
 function taxSentence(from: CodeOption | undefined, to: CodeOption): string {
-  if (to.manualReason) return "This code's duty is not a percentage, so work out this line's tax by hand";
-  if (to.taxBdt === undefined) return "The tax on this line could not be worked out";
-  if (from?.taxBdt === undefined) return `Tax on this line: ${bdt(to.taxBdt)}`;
+  if (to.manualReason) return "Duty not a percentage: work out by hand";
+  if (to.taxBdt === undefined) return "Line tax not worked out";
+  if (from?.taxBdt === undefined) return `Line tax ${bdt(to.taxBdt)}`;
   const change = to.taxBdt - from.taxBdt;
-  if (change === 0) return `Tax on this line stays at ${bdt(to.taxBdt)}`;
-  return `Tax on this line ${change > 0 ? "rises" : "falls"} by ${bdt(Math.abs(change))}, to ${bdt(to.taxBdt)}`;
+  if (change === 0) return `Line tax unchanged, ${bdt(to.taxBdt)}`;
+  return `Line tax ${change > 0 ? "up" : "down"} ${bdt(Math.abs(change))}, to ${bdt(to.taxBdt)}`;
+}
+
+/** The short version of costSentence, for a line that is settled. */
+function costLine({ low, high }: TaxSpread): string {
+  return `As ${high.code}: ${bdt(high.taxBdt - low.taxBdt)} more tax than ${low.code}`;
 }
 
 /** One invoice line: its text as printed, the codes suggested for it, and the agent's pick. */
@@ -83,6 +91,7 @@ export function LineBlock({
   boe,
   agentNote,
   cost,
+  columns = true,
   lookUp,
   onConfirm,
 }: Props) {
@@ -93,7 +102,8 @@ export function LineBlock({
   const [draft, setDraft] = useState<string>();
   // A code the agent typed that the tariff has.
   const [typed, setTyped] = useState<HsOption>();
-  // Settled lines show the other codes as one-line rows; this shows them in full.
+  // A settled line shows only its own code, and every line clips reasons to one line; this
+  // shows every code in full.
   const [expanded, setExpanded] = useState(false);
   // Confirm and Keep unmount with the bar, so focus moves to the line's status instead of
   // dropping to <body>. (The confirm that completes the set moves it on to "Estimate duty".)
@@ -143,60 +153,63 @@ export function LineBlock({
       id={`line-${line.lineNo}`}
       aria-labelledby={headingId}
       aria-busy={source === "loading"}
-      className={cx(
-        "@container scroll-mt-4 rounded-card border bg-card p-4 transition-colors duration-150 ease-form",
-        needsYou ? "border-carbon/40" : "border-rule",
-      )}
+      className="@container scroll-mt-4 py-5"
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
           <h2 id={headingId} className="text-base leading-snug font-medium text-ink">
             <span className="font-normal text-ink-2">Line {line.lineNo}</span> {line.shortName}
           </h2>
-          <p className="text-sm text-ink-2">
-            {amounts(line, uploaded)}
-          </p>
+          <p className="text-sm text-ink-2 tabular-nums">{amounts(line, uploaded)}</p>
         </div>
         <div ref={statusRef} tabIndex={-1} className="rounded-[4px]">
           <Status hs={hs} />
         </div>
       </div>
 
-      <figure className="mt-3 rounded-cell border border-rule bg-paper px-3 py-2">
-        <figcaption className="text-xs text-ink-2">
-          Commercial invoice {invoiceNumber}
-          {line.row === undefined ? ", line you added" : `, row ${line.row}`}
-        </figcaption>
-        <blockquote className="mt-0.5 text-sm break-words text-ink">
-          {line.rawText || "No description. Add it on the Extract step."}
-        </blockquote>
-      </figure>
+      {/* A settled line folds down to its code; the invoice text comes back with the other codes. */}
+      {settled && !expanded ? null : (
+        <figure className="mt-3 border-l-2 border-rule-strong pl-3">
+          <figcaption className="text-xs text-ink-2" title={`Commercial invoice ${invoiceNumber}`}>
+            {line.row === undefined ? "Line you added" : `Invoice row ${line.row}`}
+          </figcaption>
+          <blockquote className="text-sm break-words text-ink">
+            {line.rawText || "No description. Add it on the Extract step"}
+          </blockquote>
+        </figure>
+      )}
 
-      {agentNote ? <p className="mt-2 text-sm text-ink-2">Your note (sample): {agentNote}</p> : null}
+      {agentNote ? (
+        <Explain>
+          <p className="mt-2 text-sm text-ink-2">Your note: {agentNote}</p>
+        </Explain>
+      ) : null}
 
-      {cost ? <div className="mt-3">{cost}</div> : null}
+      {cost ? <div className="mt-4">{cost}</div> : null}
 
       {options.length > 0 ? (
-        <fieldset className="mt-3">
+        <fieldset className="mt-4">
           <legend className="sr-only">
             HS code for line {line.lineNo}, {line.shortName}
           </legend>
           <div
             aria-hidden="true"
             className={cx(
-              "hidden gap-x-3 px-3 pb-1 text-xs text-ink-2 @xl:grid",
+              "-mx-3 hidden gap-x-3 border-b border-rule px-3 pb-1.5 text-xs text-ink-2",
+              columns && "@xl:grid",
               live ? CANDIDATE_COLUMNS.live : CANDIDATE_COLUMNS.sample,
             )}
           >
             <span />
             <span>HS code</span>
-            <span>{live ? "Tariff wording and reason" : "First Schedule description and reason"}</span>
+            <span>Description</span>
             {live ? null : <span>Confidence</span>}
             <span className="text-right">TTI</span>
-            {live ? <span className="text-right">Tax on this line</span> : null}
+            {live ? <span className="text-right">Line tax</span> : null}
           </div>
-          <div ref={listRef} className="grid gap-1">
-            {options.map((o) => (
+          <div ref={listRef} className="-mx-3 mt-1 grid gap-px">
+            {/* A settled line shows only its code; the others are one click away. */}
+            {(settled && !expanded ? options.filter((o) => o.code === chosen?.code) : options).map((o) => (
               <CandidateOption
                 key={o.code}
                 option={o}
@@ -204,45 +217,48 @@ export function LineBlock({
                 name={groupName}
                 checked={chosen?.code === o.code}
                 inBox={hs.code === o.code}
-                compact={settled && !expanded && chosen?.code !== o.code}
+                brief={settled && !expanded}
+                full={expanded}
                 onSelect={setDraft}
               />
             ))}
           </div>
-          {settled && (others > 0 || lookUp) ? (
+          {settled || others > 0 || lookUp ? (
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
-              className="mt-1 ml-[calc(0.75rem+16px+0.75rem)] text-left text-sm text-ink-2 underline decoration-rule-strong underline-offset-[0.2em] hover:text-ink"
+              className="mt-1 inline-flex min-h-11 items-center pl-[calc(16px+0.75rem)] text-left text-sm text-ink-2 underline decoration-rule-strong underline-offset-[0.2em] transition-colors duration-150 ease-form hover:text-ink sm:min-h-8"
             >
-              {lookUp
+              {settled
                 ? expanded
                   ? "Show less"
-                  : "Show every code in full, or enter another"
+                  : lookUp
+                    ? "Details or another code"
+                    : "Show details"
                 : expanded
-                  ? `Hide the reasons for the other ${others} codes`
-                  : `Show the reasons for the other ${others} codes`}
+                  ? "Shorter reasons"
+                  : "Full reasons"}
             </button>
           ) : null}
         </fieldset>
       ) : (
-        <p className="mt-3 text-sm text-ink-2">
+        <p className="mt-4 text-sm text-ink-2">
           {source === "loading"
-            ? "Looking for the closest codes…"
+            ? "Finding the closest codes…"
             : source === "unavailable"
-              ? "No codes are suggested until the ClearPath API answers."
+              ? "No suggestions until the ClearPath API answers"
               : live
-                ? "No code was suggested for this line. Enter one below."
-              : "The sample has no codes for this line."}
+                ? "No code suggested. Enter one below"
+                : "No codes for this line"}
         </p>
       )}
 
       {compared ? (
         settled ? (
-          <p className="mt-2 px-3 text-sm text-ink">{costSentence(compared, hs.code)}</p>
+          <p className="mt-2 text-sm text-ink-2">{costLine(compared)}</p>
         ) : (
-          <div className="mt-3">
+          <div className="mt-4">
             <CodeCost cost={compared} confirmed={hs.code} />
           </div>
         )
@@ -251,7 +267,7 @@ export function LineBlock({
       {lookUp && source !== "loading" && (!settled || expanded) ? <OwnCodeForm lineNo={line.lineNo} onCheck={check} /> : null}
 
       {source !== "loading" && (needsYou || pending) ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-rule pt-3">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
           <Button onClick={confirm} disabled={!chosen}>
             {chosen ? `Confirm ${chosen.code}` : "Confirm HS code"}
           </Button>
@@ -260,8 +276,8 @@ export function LineBlock({
               Keep {hs.code}
             </Button>
           ) : null}
-          <p className="text-sm text-ink-2" aria-live="polite">
-            {chosen ? taxSentence(find(hs.code), chosen) : "Choose a code, then confirm it"}
+          <p className="text-sm text-ink-2 tabular-nums" aria-live="polite">
+            {chosen ? taxSentence(find(hs.code), chosen) : "Choose a code first"}
           </p>
         </div>
       ) : null}

@@ -21,15 +21,9 @@ export function withoutSampleMark(value: string): string {
   return m ? m[1] : value;
 }
 
-/** A name with its "(sample)" marker in the quiet text colour. */
+/** A name without its "(sample)" marker: the header says once that the screen shows sample data. */
 export function SampleName({ value }: { value: string }) {
-  const m = value.match(SAMPLE_MARK);
-  if (!m) return <>{value}</>;
-  return (
-    <>
-      {m[1]} <span className="font-normal text-ink-3">({m[2]})</span>
-    </>
-  );
+  return <>{withoutSampleMark(value)}</>;
 }
 
 /** Plain-language note shown while "Explain terms" is on. */
@@ -42,17 +36,20 @@ export function ExplainNote({ title, children, className }: { title: string; chi
   );
 }
 
-/** Step page title: the step name with its Bangla name as a quiet second label. */
+/**
+ * Step page title: the step name with its Bangla name as a quiet second label, and at most one
+ * short line under it (12 words or fewer). Anything longer goes in <Explain>.
+ */
 export function StepTitle({ label, labelBn, children }: { label: string; labelBn: string; children?: ReactNode }) {
   return (
     <div>
-      <h1 className="text-[28px] display sm:text-[32px]">
-        {label}{" "}
-        <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
+      <h1 className="flex flex-wrap items-baseline gap-x-3 text-[30px] display sm:text-[36px]">
+        {label}
+        <span lang="bn" className="bn text-lg font-normal text-ink-3 [font-stretch:100%]">
           {labelBn}
         </span>
       </h1>
-      {children ? <div className="mt-2 max-w-[68ch] text-ink-2">{children}</div> : null}
+      {children ? <div className="mt-1 max-w-[60ch] text-ink-2">{children}</div> : null}
     </div>
   );
 }

@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* ClearPath design tokens. The world is a customs form: form-green rules on cool paper,
-   ink-navy text, stamp red for the one shipment-stalling block, carbon amber only for
-   "needs your confirmation". No other hues, no gradients between hues, no glows. */
+/* ClearPath design tokens. The world is a customs desk: black type on graphite paper, the
+   officer's blue ballpoint for the one accent (selection, done, focus, the box tags), stamp
+   red only for what blocks filing, carbon-copy amber only for "needs your confirmation".
+   Main buttons are ink. No other hues, no gradients between hues, no glows. */
 
 @theme {
   --color-*: initial;
@@ -10,22 +11,36 @@
   --color-current: currentColor;
   --color-white: #ffffff;
 
-  --color-paper: #f6f7f4;
+  --color-paper: #f5f5f3;
   --color-card: #ffffff;
-  --color-raised: #eef0ec;
-  --color-ink: #172033;
-  --color-ink-2: #4a5468;
-  --color-ink-3: #667085;
-  --color-rule: rgb(23 32 51 / 0.1);
-  --color-rule-strong: rgb(23 32 51 / 0.2);
-  --color-form: #0e6b4f;
-  --color-form-ink: #0a5a42;
-  --color-form-tint: #e4f1ea;
-  --color-stamp: #c8321f;
-  --color-stamp-tint: #fbeae7;
-  --color-carbon: #e2a23b;
-  --color-carbon-ink: #7a4e06;
-  --color-carbon-tint: #fdf3e0;
+  --color-raised: #ececea;
+  --color-ink: #141519;
+  --color-ink-2: #484a52;
+  --color-ink-3: #666870;
+  --color-rule: rgb(20 21 25 / 0.1);
+  --color-rule-strong: rgb(20 21 25 / 0.2);
+  --color-form: #2a3ca0;
+  --color-form-ink: #1f2d82;
+  --color-form-tint: #edeff8;
+  --color-stamp: #bf3320;
+  --color-stamp-tint: #fbeeeb;
+  --color-carbon: #d6961c;
+  --color-carbon-ink: #764800;
+  --color-carbon-tint: #faf3e3;
+
+  /* type scale: one step larger than Tailwind's, for reading at a customs desk */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2.375rem;
 
   /* radii: controls 8, cards 12, panels 16; SAD cells stay square (2) */
   --radius-cell: 2px;
@@ -66,6 +81,12 @@
 
 /* ---------- base and browser surfaces ---------- */
 
+/* Bangla second labels (.bn) stay hidden until the reader turns them on in the app header
+   (src/lib/bangla.ts). Unlayered on purpose: it must beat display utilities like xl:inline. */
+:root:not([data-bangla="on"]) .bn {
+  display: none;
+}
+
 @layer base {
   html {
     background: var(--color-paper);
@@ -73,7 +94,7 @@
     color-scheme: light;
     accent-color: var(--color-form);
     caret-color: var(--color-form);
-    scrollbar-color: rgb(23 32 51 / 0.28) transparent;
+    scrollbar-color: rgb(20 21 25 / 0.28) transparent;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
@@ -81,6 +102,7 @@
   body {
     min-height: 100dvh;
     font-family: var(--font-sans);
+    font-size: var(--text-base);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
@@ -132,13 +154,13 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgb(23 32 51 / 0.22);
+    background: rgb(20 21 25 / 0.22);
     border: 3px solid transparent;
     border-radius: 999px;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(23 32 51 / 0.36);
+    background-color: rgb(20 21 25 / 0.36);
   }
 }
 
@@ -173,6 +195,81 @@
 
   &:focus {
     top: 12px;
+  }
+}
+
+/* ---------- route transitions (React <ViewTransition>, see components/motion) ----------
+   Moving along the declaration slides the step a short way in that direction; any other
+   route change fades. The header stays put, and the current-step underline glides. */
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-slide-in {
+  from { translate: var(--vt-offset) 0; }
+}
+@keyframes vt-slide-out {
+  to { translate: var(--vt-offset) 0; }
+}
+@keyframes vt-rise {
+  from { translate: 0 8px; }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    120ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out,
+    200ms cubic-bezier(0.4, 0, 1, 1) both vt-slide-out;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    220ms var(--ease-form) 80ms both vt-fade-in,
+    360ms var(--ease-form) 60ms both vt-slide-in;
+}
+::view-transition-old(.nav-forward) { --vt-offset: -28px; }
+::view-transition-new(.nav-forward) { --vt-offset: 28px; }
+::view-transition-old(.nav-back) { --vt-offset: 28px; }
+::view-transition-new(.nav-back) { --vt-offset: -28px; }
+
+::view-transition-old(.page-out) {
+  animation: 120ms cubic-bezier(0.4, 0, 1, 1) both vt-fade-out;
+}
+::view-transition-new(.page-in) {
+  animation:
+    240ms var(--ease-form) 60ms both vt-fade-in,
+    320ms var(--ease-form) 60ms both vt-rise;
+}
+
+::view-transition-group(.step-glide) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-form);
+}
+
+::view-transition-group(app-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(app-header) {
+  display: none;
+}
+::view-transition-new(app-header) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
 
@@ -237,7 +334,7 @@
      band's bottom rule) so a block that starts a new page is still closed at the top. */
   [data-print-root] .boe-keep {
     break-inside: avoid;
-    border-top: 1px solid rgb(14 107 79 / 0.3);
+    border-top: 1px solid rgb(42 60 160 / 0.3);
     margin-top: -1px;
   }
 

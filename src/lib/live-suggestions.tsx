@@ -7,6 +7,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { apiBase } from "./api/client";
+import { appMode } from "./app-mode";
 import { fetchSuggestions, hsConsignment, type HsConsignment, type Suggestions } from "./api/hs";
 import { SAMPLE_DECLARATION, type DeclarationLine } from "./current-declaration";
 import { useDemo } from "./demo-store";
@@ -35,9 +36,10 @@ const SuggestionsContext = createContext<LiveSuggestions>({
 });
 
 export function LiveSuggestionsProvider({ children }: { children: ReactNode }) {
-  const { declaration } = useDemo();
+  const { declaration, done } = useDemo();
   const uploaded = declaration.kind === "upload";
-  const base = apiBase();
+  // Nothing started yet: the sample is not on screen, so do not ask the API about it.
+  const base = appMode(declaration, done) === "empty" ? undefined : apiBase();
   const invoice = useMemo(() => hsConsignment(declaration), [declaration]);
   const body = useMemo(() => JSON.stringify(invoice), [invoice]);
   const [answer, setAnswer] = useState<Answer | null>(null);

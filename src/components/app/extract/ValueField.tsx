@@ -14,12 +14,24 @@ export const INPUT_HEIGHT = "h-11 sm:h-9";
 /** Something to look at, under the field it is about. */
 export function FieldNote({ children }: { children: string }) {
   return (
-    <span className="flex items-start gap-1.5 text-xs leading-4 text-ink">
+    <span className="flex items-start gap-1.5 text-xs text-ink">
       <CircleAlert className="size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
       <span>{children}</span>
     </span>
   );
 }
+
+/** Marks a field the Bill of Entry needs and that is still empty. aria-required says it to screen readers. */
+export function Needed() {
+  return <span aria-hidden="true" title="Needed" className="size-1.5 shrink-0 rounded-full bg-carbon" />;
+}
+
+/**
+ * "Line 2: the unit price was not read. Check the document." under the unit price field of line 2
+ * says the field twice: keep "Not read. Check the document." and anything after it.
+ */
+const UNREAD = /^(?:Line \d+: )?the .+? was not read\. /i;
+const atField = (message: string) => message.replace(UNREAD, "Not read. ");
 
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
@@ -75,7 +87,7 @@ export function ValueField({
     if (next !== cell.value) onChange(next);
   }
 
-  const notes = issues.map((i) => i.message);
+  const notes = issues.map((i) => atField(i.message));
   // A missing value is already reported as not read, where the reader should have found it.
   if (problem && (problem.kind === "invalid" || ((strict || visited) && notes.length === 0))) notes.push(problem.message);
 
@@ -97,7 +109,7 @@ export function ValueField({
         {box && !compact ? <BoxTag n={box} /> : null}
         {label}
         {where ? <span className="sr-only">, {where}</span> : null}
-        {problem?.kind === "missing" && empty ? <span className="text-ink-3">needed</span> : null}
+        {problem?.kind === "missing" && empty && !compact ? <Needed /> : null}
       </label>
       {field === "rawText" ? (
         <textarea
@@ -124,8 +136,8 @@ export function ValueField({
           <FieldNote key={n}>{n}</FieldNote>
         ))}
         {edited ? (
-          <span className="text-xs leading-4 text-ink-2">
-            {cell.read === null ? "Entered by you" : `Corrected by you. Read as ${shown(field, cell.read)}.`}{" "}
+          <span className="text-xs text-ink-2">
+            {cell.read === null ? "Typed by you" : `Read as ${shown(field, cell.read)} ·`}{" "}
             {cell.read === null ? null : (
               <button
                 type="button"

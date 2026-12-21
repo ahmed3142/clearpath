@@ -93,7 +93,7 @@ function Line({ line, ...props }: Props & { line: UploadedLine }) {
             </span>
             <span className="block truncate text-xs text-ink-2">{summary(line)}</span>
           </span>
-          <span className="flex items-center gap-2 text-sm whitespace-nowrap text-ink">
+          <span className="flex items-center gap-2 text-sm whitespace-nowrap text-ink tabular-nums">
             {own.length > 0 && !open ? (
               <span className="inline-flex items-center gap-1 text-xs">
                 <CircleAlert className="size-4 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
@@ -128,7 +128,7 @@ function Line({ line, ...props }: Props & { line: UploadedLine }) {
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {removing ? (
               <>
-                <span className="text-ink">Remove line {line.lineNo} and its values?</span>
+                <span className="text-ink">Remove line {line.lineNo}?</span>
                 <Button variant="secondary" onClick={() => onRemove(line.lineNo)}>
                   Remove
                 </Button>
@@ -139,7 +139,7 @@ function Line({ line, ...props }: Props & { line: UploadedLine }) {
             ) : (
               <Button variant="quiet" className="-ml-3" onClick={() => setRemoving(true)}>
                 <Trash2 aria-hidden="true" />
-                Remove this line
+                Remove line
               </Button>
             )}
           </div>
@@ -160,7 +160,7 @@ export function UploadedLines(props: Props) {
         <h2 id="lines-title" className="text-base display-soft">
           Lines
         </h2>
-        <p className="text-xs text-ink-2">{lines.length}</p>
+        <p className="text-xs text-ink-2 tabular-nums">{lines.length}</p>
       </div>
       {lines.length > 0 ? (
         <ol className="border-y border-rule">
@@ -169,13 +169,13 @@ export function UploadedLines(props: Props) {
           ))}
         </ol>
       ) : (
-        <p className="text-sm text-ink">No lines were read from this invoice. Add each one by hand.</p>
+        <p className="border-y border-rule py-3 text-sm text-ink">No lines read. Add them by hand</p>
       )}
       {problem && (strict || problem.kind === "invalid") ? <FieldNote>{problem.message}</FieldNote> : null}
       <div>
         <Button variant="secondary" onClick={onAdd}>
           <Plus aria-hidden="true" />
-          Add a line
+          Add line
         </Button>
       </div>
     </section>
@@ -192,17 +192,17 @@ export function PackingGrid(props: Props) {
     <section aria-labelledby="packing-title" className="@container flex flex-col gap-3">
       <div>
         <h2 id="packing-title" className="text-lg display-soft">
-          Packages, weights and origin
+          Packages, weights, origin
         </h2>
-        <p className="mt-1 max-w-[64ch] text-sm text-ink-2">
-          Needed for every line. Where the invoice does not print them, take them from the packing list.
-        </p>
+        <p className="mt-0.5 text-sm text-ink-2">Needed for every line, from the packing list</p>
       </div>
       <div className="border-y border-rule">
         <div aria-hidden="true" className={cx("hidden gap-3 border-b border-rule py-2 text-xs text-ink-2 @min-[520px]:grid", columns)}>
           <span>Line</span>
           {PACKING.map((c) => (
-            <span key={c.field}>{c.heading}</span>
+            <span key={c.field} className={c.field === "countryOfOrigin" ? undefined : "text-right"}>
+              {c.heading}
+            </span>
           ))}
         </div>
         {lines.map((line) => (

@@ -263,7 +263,7 @@ function tariffCheck(v: ValidationCheck, hsPick: HsPick): CheckView {
 
 function btrcCheck(v: ValidationCheck, permitAction: PermitActions): CheckView {
   if (blockingPermits(permitAction, permits).length > 0) {
-    return { ...fromData(v), fix: { href: "/app/declaration/permits/", label: "Back to BSW permits" } };
+    return { ...fromData(v), fix: { href: "/app/declaration/permits/", label: "Go to Permits" } };
   }
   const stillToCheck = permitsToCheck(permitAction, permits).length > 0;
   return {
@@ -279,7 +279,7 @@ function btrcCheck(v: ValidationCheck, permitAction: PermitActions): CheckView {
 
 /** Where to fix a check that blocks filing, by the API's check id. */
 const FIX: Readonly<Record<string, { href: string; label: string }>> = {
-  permits: { href: "/app/declaration/permits/", label: "Back to BSW permits" },
+  permits: { href: "/app/declaration/permits/", label: "Go to Permits" },
   "hs-confirmed": { href: "/app/declaration/classify/", label: "Go to Classify" },
   "hs-in-tariff": { href: "/app/declaration/classify/", label: "Go to Classify" },
   "duty-by-hand": { href: "/app/declaration/duty/", label: "Go to Duty" },
@@ -350,7 +350,7 @@ export function asycudaText(
   const from =
     declaration.kind === "upload"
       ? `invoice ${declaration.invoiceNumber} and the shipment details you entered`
-      : `the sample consignment${live ? "" : " (Round 1 prototype, sample results)"}`;
+      : `invoice ${declaration.invoiceNumber}`;
   const out: string[] = [
     `Bill of Entry draft, ${declaration.id}. ${draft.form}`,
     `Prepared with ClearPath from ${from}. Not filed.`,
@@ -397,5 +397,6 @@ export function asycudaText(
         : a.value;
     if (value !== "") out.push(`  ${a.label}: ${value}`);
   }
-  return out.join("\n");
+  // The sample's names carry a "(sample)" or "(fictional)" marker; the keyed values do not.
+  return out.join("\n").replace(/\s*\((?:sample|fictional)[^)]*\)/g, "");
 }

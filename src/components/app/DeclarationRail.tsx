@@ -20,6 +20,7 @@ import type { LiveBoe } from "@/lib/api/boe";
 import { useApiReadyToFile, useLiveBoe, useLiveDeclaration } from "@/lib/live-declaration";
 import { consignment, lineItems, sadBoxes } from "@/lib/sample-data";
 import { uploadedValue } from "./rail-values";
+import { withoutSampleMark } from "./queue/text";
 import { BOX_LABELS } from "@/lib/sad-labels";
 import { stepBySlug, type StepSlug } from "@/lib/steps";
 import { cx } from "@/lib/cx";
@@ -54,7 +55,7 @@ export function Sub({ children }: { children: ReactNode }) {
 /** An uploaded invoice may have hundreds of lines; the rail lists the first. */
 const CODES_SHOWN = 12;
 
-const WORKING = "Being worked out by the ClearPath API…";
+const WORKING = "Working it out…";
 
 const countryOfExport = sadBoxes.general.find((f) => f.box === "15")?.value ?? consignment.exporter.country;
 
@@ -68,7 +69,6 @@ export const RAIL_BOXES: RailBox[] = [
     value: () => (
       <>
         {consignment.declaration.type}
-        <Sub>{consignment.declaration.typeMeaning}</Sub>
       </>
     ),
   },
@@ -77,7 +77,7 @@ export const RAIL_BOXES: RailBox[] = [
     ...BOX_LABELS[2],
     filledBy: "upload",
     explain: "The supplier who sold and shipped the goods.",
-    value: () => consignment.exporter.name,
+    value: () => withoutSampleMark(consignment.exporter.name),
   },
   {
     box: 8,
@@ -86,7 +86,7 @@ export const RAIL_BOXES: RailBox[] = [
     explain: "The importer in Bangladesh, with its VAT Business Identification Number (BIN).",
     value: () => (
       <>
-        {consignment.importer.name}
+        {withoutSampleMark(consignment.importer.name)}
         <Sub>BIN {consignment.importer.bin}</Sub>
       </>
     ),
@@ -98,7 +98,7 @@ export const RAIL_BOXES: RailBox[] = [
     explain: "The licensed C&F agent filing the declaration, with their Agent Identification Number (AIN).",
     value: () => (
       <>
-        {consignment.cfAgent.name}
+        {withoutSampleMark(consignment.cfAgent.name)}
         <Sub>AIN {consignment.cfAgent.ain}</Sub>
       </>
     ),
@@ -133,7 +133,6 @@ export const RAIL_BOXES: RailBox[] = [
     value: () => (
       <>
         {fx(consignment.exchangeRate.usdBdt)}
-        <Sub>Illustrative, not the customs rate for the filing date</Sub>
       </>
     ),
   },
@@ -145,7 +144,6 @@ export const RAIL_BOXES: RailBox[] = [
     value: () => (
       <>
         {lineItems.length} items, {count(consignment.packages.count)} {consignment.packages.kind}
-        <Sub>{lineItems.map((l) => l.shortName).join(" · ")}</Sub>
       </>
     ),
   },
@@ -166,7 +164,7 @@ export const RAIL_BOXES: RailBox[] = [
                 <span>{hs.code}</span>
               ) : (
                 <span className="rounded-cell bg-carbon-tint px-1 text-xs font-medium text-carbon-ink">
-                  Needs your confirmation
+                  To confirm
                 </span>
               )}
               <span className="sr-only">{lineName(s.declaration, c.lineNo)}</span>
@@ -220,7 +218,7 @@ export const RAIL_BOXES: RailBox[] = [
       return (
         <>
           <span className={working ? "text-ink-2" : undefined}>{bdt(sums.avBdt)}</span>
-          <Sub>{working ? WORKING : `across ${countOf(sums, rows, "items")}`}</Sub>
+          {working ? <Sub>{WORKING}</Sub> : null}
         </>
       );
     },
@@ -240,11 +238,8 @@ export const RAIL_BOXES: RailBox[] = [
         <>
           <span className={settled ? undefined : "text-ink-2"}>{bdt(sums.totalTax)}</span>
           {working ? <Sub>{WORKING}</Sub> : null}
-          {settled ? <Sub>CD, RD, SD, VAT, AT, AIT</Sub> : null}
-          {!working && sums.leftOut ? <Sub>Leaves out {sums.leftOut}, with no tax worked out</Sub> : null}
-          {!working && sums.provisional ? (
-            <Sub>Provisional until you confirm the HS code for {pending.join(", ")}</Sub>
-          ) : null}
+          {!working && sums.leftOut ? <Sub>Leaves out {sums.leftOut}</Sub> : null}
+          {!working && sums.provisional ? <Sub>Provisional: confirm {pending.join(", ")}</Sub> : null}
         </>
       );
     },
@@ -329,7 +324,7 @@ export function DeclarationRail({ className, placement = "aside" }: { className?
       </div>
       {title ? <p className="-mt-2 text-xs break-words text-ink-2">{title}</p> : null}
 
-      {/* One form-green hairline between cells, as on the hero excerpt and the SAD sheet */}
+      {/* One form-blue hairline between cells, as on the hero excerpt and the SAD sheet */}
       <div className="grid gap-px bg-form/30 p-px">
         {RAIL_BOXES.map((b) => {
           const value = boxValue(b, demo, { boe, working });
@@ -363,14 +358,14 @@ export function DeclarationRail({ className, placement = "aside" }: { className?
           {blocking.length > 0 ? (
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <Stamp tone="stamp" text={`${permitName(blocking[0])} missing`} />
-              <span className="text-xs text-ink">The Bill of Entry will stall until it is on file</span>
+              <span className="text-xs text-ink">Blocks filing</span>
             </div>
           ) : (
-            <p className="mt-1 text-sm font-medium">No permit blocks the Bill of Entry</p>
+            <p className="mt-1 text-sm font-medium">None blocks filing</p>
           )}
           {toCheck.length > 0 ? (
             <p className="mt-1.5 text-xs text-ink-2">
-              Also check:{" "}
+              To check:{" "}
               {toCheck
                 .map(
                   (p) =>

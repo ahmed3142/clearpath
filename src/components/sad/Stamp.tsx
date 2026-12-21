@@ -2,7 +2,7 @@ import { cx } from "@/lib/cx";
 
 type StampProps = {
   text: string;
-  /** form = confirmed / ready (green); stamp = the one shipment-stalling block (red) */
+  /** form = confirmed / ready (blue); stamp = the one shipment-stalling block (red) */
   tone: "form" | "stamp";
   /** sm = inside a SAD cell header; md = default; lg = the "Ready to file" mark */
   size?: "sm" | "md" | "lg";

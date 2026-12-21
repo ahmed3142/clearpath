@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, CircleAlert, Info } from "lucide-react";
+import { Explain } from "@/components/app/Explain";
 import { ExplainNote, StepTitle } from "@/components/app/queue/text";
 import { STEP_BAR } from "@/components/app/step-bar";
 import { READER_NAMES } from "@/components/app/upload/readers";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import type { HeaderField, Issue } from "@/lib/api/extract";
 import type { UploadedDeclaration } from "@/lib/current-declaration";
 import { useDemo, usePageMemory } from "@/lib/demo-store";
+import { cx } from "@/lib/cx";
 import { groupWestern, type SourceRef } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { cifSum, classifiable, fobSum, headerId, issuesOf, lineId, lineOfId, LINES_ID, type Sum } from "@/lib/uploaded";
@@ -17,23 +19,24 @@ import { ACTIVE_ID, hasPictures, PageViewer } from "./PageViewer";
 import { MORE_BOXES_ID, ShipmentForm } from "./ShipmentForm";
 import { PackingGrid, UploadedLines } from "./UploadedLines";
 import { ValueField } from "./ValueField";
+import { FORWARD } from "@/components/motion/PageTransition";
 
 const step = stepBySlug("extract");
 const classify = stepBySlug("classify");
 
 /** The invoice's own fields, and the SAD boxes they land in. */
 const INVOICE: { field: HeaderField; box?: string; label?: string }[] = [
-  { field: "number", box: "44" },
-  { field: "date", box: "44" },
+  { field: "number", box: "44", label: "Number" },
+  { field: "date", box: "44", label: "Date" },
   { field: "incoterm", box: "20" },
-  { field: "namedPlace", box: "20" },
+  { field: "namedPlace", box: "20", label: "Named place" },
   { field: "currency" },
 ];
 const TOTALS: { field: HeaderField; label: string }[] = [
-  { field: "fobTotalUsd", label: "FOB total, USD" },
-  { field: "freightUsd", label: "Freight, USD" },
-  { field: "insuranceUsd", label: "Insurance, USD" },
-  { field: "cifTotalUsd", label: "CIF total, USD" },
+  { field: "fobTotalUsd", label: "FOB total" },
+  { field: "freightUsd", label: "Freight" },
+  { field: "insuranceUsd", label: "Insurance" },
+  { field: "cifTotalUsd", label: "CIF total" },
 ];
 
 /** Keeps a focused field out from under the pinned pages above it and the step bar below. */
@@ -59,9 +62,9 @@ function revealOnPage(viewer: HTMLElement | null, id: string) {
 function Agrees({ sum, children }: { sum: Sum | undefined; children: string }) {
   if (!sum?.agrees) return null;
   return (
-    <p className="flex items-start gap-1.5 text-xs text-ink-2">
-      <Check className="size-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-      {children} {groupWestern(sum.workedOut, 2)}.
+    <p className="flex items-start gap-1.5 text-xs text-ink-2 tabular-nums">
+      <Check className="size-4 shrink-0 text-form" strokeWidth={1.5} aria-hidden="true" />
+      {children} {groupWestern(sum.workedOut, 2)}
     </p>
   );
 }
@@ -76,7 +79,7 @@ function issueTarget(i: Issue): string | undefined {
 /** Step 2 for an uploaded invoice: check and correct what was read, and add what it does not say. */
 export function UploadedExtract({ declaration }: { declaration: UploadedDeclaration }) {
   const router = useRouter();
-  const { explain, markDone, setHeader, setLine, addLine, removeLine, setDetail } = useDemo();
+  const { markDone, setHeader, setLine, addLine, removeLine, setDetail } = useDemo();
   const { pageImages, saved } = usePageMemory();
   const { upload, problems } = declaration;
   const [selected, setSelected] = useState<number | null>(upload.lines[0]?.lineNo ?? null);
@@ -159,7 +162,7 @@ export function UploadedExtract({ declaration }: { declaration: UploadedDeclarat
 
   function goOn() {
     markDone("extract");
-    router.push(classify.href);
+    router.push(classify.href, { transitionTypes: FORWARD });
   }
 
   const header = (field: HeaderField) => ({
@@ -193,19 +196,19 @@ export function UploadedExtract({ declaration }: { declaration: UploadedDeclarat
     <div className="flex flex-col gap-6">
       <StepTitle label={step.label} labelBn={step.labelBn}>
         <p>
-          Check each value against the invoice, correct what is wrong, and add what is missing. ClearPath flags a sum
-          that does not add up, but never changes a value.
+          Check each value against the invoice
+          <Explain>. ClearPath flags a sum that does not add up, but never changes a value.</Explain>
         </p>
       </StepTitle>
 
       {backup ? (
-        <p
-          role="note"
-          className="flex items-start gap-2 rounded-card border border-carbon/40 bg-carbon-tint px-4 py-3 text-sm text-ink"
-        >
+        <p role="note" className="flex items-start gap-2 rounded-control border border-rule-strong bg-card px-3 py-2 text-sm text-ink">
           <CircleAlert className="mt-0.5 size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
           <span>
-            <span className="font-medium text-carbon-ink">The backup reader was used.</span> {backup.message}
+            <span className="font-medium text-carbon-ink">Backup reader used.</span> Check every value
+            <Explain>
+              <span className="mt-1 block text-ink-2">{backup.message}</span>
+            </Explain>
           </span>
         </p>
       ) : null}
@@ -218,27 +221,33 @@ export function UploadedExtract({ declaration }: { declaration: UploadedDeclarat
       {saved ? null : (
         <p className="flex items-start gap-2 text-sm text-ink">
           <Info className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
-          This browser could not keep a copy of this declaration. A reload will lose it.
+          Not saved here: a reload loses it
         </p>
       )}
 
-      {explain ? (
+      <Explain>
         <ExplainNote title="What a Bill of Entry box is">
           <p>
             The Bill of Entry is the import declaration you file in ASYCUDA World, laid out as the numbered boxes of the
             SAD form. Each invoice line becomes one item on it. The small tag next to a value is the box it goes into.
           </p>
         </ExplainNote>
-      ) : null}
+      </Explain>
 
       <div className="@container">
-        <div className="flex flex-col gap-6 @min-[860px]:grid @min-[860px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @min-[860px]:items-start">
+        {/* Without the page pictures (after a reload) the values take the full width. */}
+        <div
+          className={cx(
+            "flex flex-col gap-6",
+            pictures && "@min-[860px]:grid @min-[860px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @min-[860px]:items-start",
+          )}
+        >
           {pictures ? (
             <figure className="min-w-0 bg-card @min-[560px]:sticky @min-[560px]:top-[100px] @min-[560px]:z-10 @min-[560px]:before:absolute @min-[560px]:before:inset-x-0 @min-[560px]:before:-top-4 @min-[560px]:before:h-4 @min-[560px]:before:bg-card @min-[560px]:after:absolute @min-[560px]:after:inset-x-0 @min-[560px]:after:top-full @min-[560px]:after:h-3 @min-[560px]:after:bg-card lg:@min-[560px]:top-[72px]">
               <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs text-ink-2">
                 <span className="min-w-0 font-medium break-words text-ink">{upload.fileName}</span>
                 <span>
-                  {pages} {pages === 1 ? "page" : "pages"}, read by {READER_NAMES[upload.reader]}
+                  {pages} {pages === 1 ? "page" : "pages"} · read by {READER_NAMES[upload.reader]}
                 </span>
               </figcaption>
               <PageViewer
@@ -251,35 +260,36 @@ export function UploadedExtract({ declaration }: { declaration: UploadedDeclarat
               />
             </figure>
           ) : (
-            <p className="flex items-start gap-2 rounded-card border border-rule bg-paper px-4 py-3 text-sm text-ink">
+            <p className="flex items-start gap-2 rounded-card bg-paper px-4 py-3 text-sm text-ink">
               <Info className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
-              <span>
-                The pictures of {upload.fileName} are not kept after a reload. Your values and corrections are still
-                here: check them against your own copy of the invoice.
+              <span className="min-w-0">
+                <span className="font-medium break-words">{upload.fileName}</span>
+                <span className="block text-ink-2">Pages are not kept after a reload. Check against your copy</span>
               </span>
             </p>
           )}
 
           <div className={`flex min-w-0 flex-col gap-6 ${CLEAR_OF_PINNED}`}>
             {toCheck.length > 0 ? (
-              <p className="text-sm text-ink">
-                <span className="font-medium">
-                  {toCheck.length} {toCheck.length === 1 ? "thing" : "things"} to check on the invoice.
-                </span>{" "}
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <CircleAlert className="size-4 shrink-0 text-carbon-ink" strokeWidth={1.5} aria-hidden="true" />
+                  {toCheck.length} to check
+                </span>
                 <button
                   type="button"
                   onClick={() => goTo(issueTarget(toCheck[0]) as string)}
                   className="font-medium underline decoration-rule-strong hover:decoration-ink"
                 >
-                  Go to the first
+                  Go to first
                 </button>
               </p>
             ) : null}
             <section aria-labelledby="invoice-title" className="@container flex flex-col gap-3">
-              <h2 id="invoice-title" className="text-base display-soft">
+              <h2 id="invoice-title" className="text-lg display-soft">
                 Invoice
               </h2>
-              <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 @min-[560px]:grid-cols-3">
+              <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 @min-[560px]:grid-cols-3 @min-[800px]:grid-cols-5">
                 {INVOICE.map(({ field, ...more }) => (
                   <ValueField key={field} {...header(field)} {...more} />
                 ))}
@@ -289,16 +299,16 @@ export function UploadedExtract({ declaration }: { declaration: UploadedDeclarat
             <UploadedLines {...lines} />
 
             <section aria-labelledby="totals-title" className="@container flex flex-col gap-3">
-              <h2 id="totals-title" className="text-base display-soft">
-                Totals
+              <h2 id="totals-title" className="text-lg display-soft">
+                Totals, USD
               </h2>
               <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 @min-[560px]:grid-cols-4">
                 {TOTALS.map(({ field, label }) => (
                   <ValueField key={field} {...header(field)} label={label} />
                 ))}
               </div>
-              <Agrees sum={fobSum(upload)}>The lines add up to the FOB total,</Agrees>
-              <Agrees sum={cifSum(upload)}>FOB, freight and insurance add up to the CIF total,</Agrees>
+              <Agrees sum={fobSum(upload)}>Lines add up to FOB</Agrees>
+              <Agrees sum={cifSum(upload)}>FOB, freight and insurance add up to CIF</Agrees>
             </section>
           </div>
         </div>
@@ -313,23 +323,24 @@ export function UploadedExtract({ declaration }: { declaration: UploadedDeclarat
 
       <div className={STEP_BAR}>
         <Button onClick={goOn} disabled={!ready}>
-          Classify the lines
+          Classify lines
           <ArrowRight aria-hidden="true" />
         </Button>
         <p className="min-w-0 flex-1 basis-[28ch] text-sm text-ink-2" aria-live="polite">
           {problems.length === 0 ? (
-            "Everything the Bill of Entry needs is filled in."
+            "Everything is filled in"
           ) : (
             <>
-              {problems.length} {problems.length === 1 ? "detail" : "details"} still needed for duty, permits and the
-              Bill of Entry.{" "}
-              {ready ? null : "Classifying needs a description on every line. "}
+              {problems.length} {problems.length === 1 ? "detail" : "details"} still needed
+              <Explain> for duty, permits and the Bill of Entry</Explain>
+              {ready ? null : ". Every line needs a description"}
+              {" · "}
               <button
                 type="button"
                 onClick={() => goTo(problems[0].id)}
                 className="font-medium text-ink underline decoration-rule-strong hover:decoration-ink"
               >
-                Go to the first
+                Go to first
               </button>
             </>
           )}

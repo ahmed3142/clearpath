@@ -34,8 +34,7 @@ export function DraftPending({ slug }: { slug: StepSlug }) {
       <StepTitle label={step.label} labelBn={step.labelBn}>
         {status === "incomplete" ? (
           <p>
-            This step is worked out from the whole declaration. {problems.length}{" "}
-            {problems.length === 1 ? "detail is" : "details are"} still needed on the Extract step.
+            {problems.length} {problems.length === 1 ? "detail" : "details"} still needed on Extract
           </p>
         ) : null}
       </StepTitle>

@@ -1,6 +1,8 @@
 import { topCandidate, type HsResolution } from "@/lib/declaration";
 import { bdt, count, pct } from "@/lib/format";
 import type { HsCandidate, LineClassification, LineItem } from "@/lib/sample-data";
+import { Explain } from "@/components/app/Explain";
+import { cx } from "@/lib/cx";
 import { costSentence, nearestHeading, type CodeOption, type TaxSpread } from "./classify-options";
 
 // Short names for the two readings of the LED line. The official First Schedule text sits
@@ -33,25 +35,12 @@ export function WrongCodeCost({ cls, line, hs }: { cls: LineClassification; line
   const costly = cls.candidates.reduce((a, b) => (b.taxIfChosenBdt > a.taxIfChosenBdt ? b : a));
   if (costly.code === likely.code) return null;
 
-  const extra = costly.taxIfChosenBdt - likely.taxIfChosenBdt;
-  const goods = `${count(line.quantity)} ${line.shortName}`;
   const reading = READING[costly.code];
-
-  let verdict: string;
-  if (hs.code === costly.code) {
-    verdict = `You confirmed ${costly.code}. These ${goods} now carry ${bdt(extra)} more tax than as ${likely.code}.`;
-  } else if (hs.confirmed) {
-    verdict = `You confirmed ${hs.code}. Declared as ${costly.code}, the same ${goods} would have carried ${bdt(extra)} more tax.`;
-  } else {
-    verdict = `Declared as ${costly.code}, these ${goods} carry ${bdt(extra)} more tax.`;
-  }
-
   return (
     <CostPanel
-      title="What the wrong code would cost"
-      why={reading ? reading.why(costly, likely) : costly.reason}
+      title="Cost of the wrong code"
+      why={`${count(line.quantity)} ${line.shortName}. ${reading ? reading.why(costly, likely) : costly.reason}`}
       rows={[likely, costly].map((c) => ({ code: c.code, name: shortName(c), ttiPct: c.ttiPct, taxBdt: c.taxIfChosenBdt }))}
-      verdict={verdict}
       check={hs.confirmed ? undefined : reading?.check}
     />
   );
@@ -70,65 +59,71 @@ function wording({ description, context }: CodeOption): string {
 export function CodeCost({ cost, confirmed }: { cost: TaxSpread; confirmed?: string }) {
   return (
     <CostPanel
-      title="What the choice of code changes"
+      title="Tax by code"
       why="The same goods at two of these codes. The tariff’s wording decides which is right, not the tax."
       rows={[cost.low, cost.high].map((o) => ({ code: o.code, name: wording(o), ttiPct: o.ttiPct, taxBdt: o.taxBdt }))}
-      verdict={costSentence(cost, confirmed)}
+      check={confirmed === undefined ? undefined : costSentence(cost, confirmed)}
     />
   );
 }
 
 type CostRow = { code: string; name: string; ttiPct: number | null; taxBdt: number };
 
-/** Two codes on one taka scale (a meter list), the tax figure at each bar end. */
+/** Two codes on one taka scale (a meter list), the tax figure at each bar end, then the difference. */
 function CostPanel({
   title,
   why,
   rows,
-  verdict,
   check,
 }: {
   title: string;
   why: string;
   rows: CostRow[];
-  verdict: string;
   check?: string;
 }) {
   const max = Math.max(...rows.map((r) => r.taxBdt));
+  const min = Math.min(...rows.map((r) => r.taxBdt));
+  const grid = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 @lg:grid-cols-[16rem_minmax(0,1fr)_8rem]";
   return (
-    <div className="rounded-[4px] border border-rule bg-paper px-3 py-3">
+    <div className="rounded-card bg-raised/60 px-4 py-3">
       <h3 className="text-sm font-medium text-ink">{title}</h3>
-      <p className="mt-0.5 text-sm text-ink-2">{why}</p>
+      <Explain>
+        <p className="mt-0.5 max-w-[72ch] text-sm text-ink-2">
+          {why}
+          {check ? ` ${check}` : ""}
+        </p>
+      </Explain>
 
-      <dl className="mt-3 grid gap-3">
+      <dl className="mt-2 grid gap-2">
         {rows.map((c) => (
-          <div
-            key={c.code}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 @lg:grid-cols-[15rem_minmax(0,1fr)_5.5rem]"
-          >
+          <div key={c.code} className={cx(grid, "gap-y-1.5")}>
             <dt className="min-w-0 text-sm leading-snug">
-              <span className="line-clamp-3">
-                <span className="font-medium text-ink">{c.code}</span> <span className="text-ink-2">{c.name}</span>
+              <span className="block truncate" title={c.name}>
+                <span className="font-medium text-ink tabular-nums">{c.code}</span>{" "}
+                <span className="text-ink-2">{c.name}</span>
               </span>
-              {c.ttiPct === null ? null : <span className="block text-xs text-ink-2">TTI {pct(c.ttiPct)}</span>}
             </dt>
             <dd className="col-span-2 row-start-2 flex h-2 items-center @lg:col-span-1 @lg:row-start-auto">
               <span
                 aria-hidden="true"
-                className={c.taxBdt === max ? "h-2 rounded-r-[4px] bg-ink" : "h-2 rounded-r-[4px] bg-ink-3"}
+                className={cx("h-2 rounded-r-[4px]", c.taxBdt === max ? "bg-ink" : "bg-ink-3/60")}
                 style={{ width: `${(c.taxBdt / max) * 100}%` }}
               />
             </dd>
-            <dd className="text-right text-sm font-medium text-ink tabular-nums">
+            <dd className="text-right text-sm text-ink tabular-nums">
               {bdt(c.taxBdt)}
-              <span className="sr-only"> tax on this line</span>
+              <span className="sr-only"> line tax</span>
+              {c.ttiPct === null ? null : (
+                <span className="block text-xs text-ink-2">TTI {pct(c.ttiPct)}</span>
+              )}
             </dd>
           </div>
         ))}
+        <div className={cx(grid, "items-baseline border-t border-rule-strong pt-2")}>
+          <dt className="text-sm text-ink @lg:col-span-2">Difference</dt>
+          <dd className="text-right text-xl whitespace-nowrap text-ink tabular-nums display-soft">+{bdt(max - min)}</dd>
+        </div>
       </dl>
-
-      <p className="mt-3 text-sm text-ink">{verdict}</p>
-      {check ? <p className="mt-1 text-sm text-ink-2">{check}</p> : null}
     </div>
   );
 }

@@ -4,20 +4,27 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Explain } from "@/components/app/Explain";
 import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
-import { consignment, lineItems, validations } from "@/lib/sample-data";
+import { lineItems, validations } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { ExplainNote, StepTitle } from "@/components/app/queue/text";
 import { ExtractedLines } from "./ExtractedLines";
 import { InvoiceDocument, invoiceCaption } from "./InvoiceDocument";
 import { UploadedExtract } from "./UploadedExtract";
+import { FORWARD } from "@/components/motion/PageTransition";
 
 const step = stepBySlug("extract");
 const classify = stepBySlug("classify");
 
 /** The two checks that only need the documents: they run at extraction. */
 const CHECKS = validations.filter((v) => v.id === "invoice-sum" || v.id === "mass-packages");
+/** Their titles, cut to a line. The full check stays under "Explain terms". */
+const CHECK_TITLES: Record<string, string> = {
+  "invoice-sum": "Lines add up to the invoice total",
+  "mass-packages": "Weights and packages agree with the B/L",
+};
 
 function smooth(): ScrollBehavior {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
@@ -151,16 +158,13 @@ function SampleExtract() {
 
   function confirm() {
     markDone("extract");
-    router.push(classify.href);
+    router.push(classify.href, { transitionTypes: FORWARD });
   }
 
   return (
     <div className="flex flex-col gap-6">
       <StepTitle label={step.label} labelBn={step.labelBn}>
-        <p>
-          {lineItems.length} lines read from the commercial invoice and packing list. Select a line in the list or on the
-          invoice to see where each value came from.
-        </p>
+        <p>Select a line to see where it was read</p>
       </StepTitle>
 
       {explain ? (
@@ -193,9 +197,7 @@ function SampleExtract() {
           >
             <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs text-ink-2">
               <span className="font-medium text-ink">{invoiceCaption}</span>
-              <span>
-                Sample document, fictional supplier<span className="sm:hidden">. The invoice scrolls sideways.</span>
-              </span>
+              <span className="sm:hidden">Scrolls sideways</span>
             </figcaption>
             <div
               ref={viewerRef}
@@ -215,11 +217,9 @@ function SampleExtract() {
           </figure>
 
           <div ref={listRef} className="min-w-0">
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h2 className="text-base display-soft">Extracted lines</h2>
-              <p className="text-xs text-ink-2">
-                {consignment.id} · {lineItems.length} items
-              </p>
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 className="text-lg display-soft">Lines</h2>
+              <p className="text-xs text-ink-2 tabular-nums">{lineItems.length}</p>
             </div>
             <ExtractedLines
               selected={selected}
@@ -227,34 +227,32 @@ function SampleExtract() {
               onSelect={selectFromList}
               onHover={setHovered}
               onFocusLine={focusLine}
-              explain={explain}
             />
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-5 border-t border-rule pt-5">
-        <ul className="grid gap-3 md:grid-cols-2">
-          {CHECKS.map((c) => (
-            <li key={c.id} className="flex gap-2.5">
-              <Check className="mt-0.5 size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-ink">
-                  {c.title}
-                  <span className="sr-only">: passed</span>
-                </p>
+      <ul className="grid gap-x-6 gap-y-2 md:grid-cols-2">
+        {CHECKS.map((c) => (
+          <li key={c.id} className="flex gap-2">
+            <Check className="mt-0.5 size-4 shrink-0 text-form" strokeWidth={1.5} aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm text-ink">
+                {CHECK_TITLES[c.id] ?? c.title}
+                <span className="sr-only">: passed</span>
+              </p>
+              <Explain>
                 <p className="text-xs text-ink-2">{c.detail}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+              </Explain>
+            </div>
+          </li>
+        ))}
+      </ul>
       <div ref={barRef} className={STEP_BAR}>
         <Button onClick={confirm}>
           Looks right, classify
           <ArrowRight aria-hidden="true" />
         </Button>
-        <p className="text-sm text-ink-2">Next, HS codes are suggested from the Box 31 descriptions</p>
       </div>
     </div>
   );

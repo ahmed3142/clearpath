@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowRight, FileUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { lineName, permitsOf, SAMPLE_DECLARATION } from "@/lib/current-declaration";
 import { useDemo, type DemoState } from "@/lib/demo-store";
+import { appMode } from "@/lib/app-mode";
 import { allHsConfirmed, blockingPermits, permitName, unconfirmedLines } from "@/lib/declaration";
 import { count, usd } from "@/lib/format";
 import { useApiReadyToFile, useLiveBoe } from "@/lib/live-declaration";
@@ -36,7 +38,7 @@ function countPhrase(status: QueueStatus, n: number): string {
   }
 }
 
-// Status dot: neutral ramp plus form green for "Ready to file". Stamp red stays reserved for
+// Status dot: neutral ramp plus form blue for "Ready to file". Stamp red stays reserved for
 // the demo's single shipment-stalling block, so "Needs permit" is carried by the darkest ink
 // and the flag text, not by a second red.
 const dotClass: Record<QueueStatus, string> = {
@@ -54,8 +56,8 @@ const scrollEdges = {
   background: [
     "linear-gradient(to right, var(--color-card) 40%, transparent) left / 40px 100% no-repeat local",
     "linear-gradient(to left, var(--color-card) 40%, transparent) right / 40px 100% no-repeat local",
-    "linear-gradient(to right, rgb(23 32 51 / 0.09), transparent) left / 16px 100% no-repeat scroll",
-    "linear-gradient(to left, rgb(23 32 51 / 0.09), transparent) right / 16px 100% no-repeat scroll",
+    "linear-gradient(to right, rgb(20 21 25 / 0.09), transparent) left / 16px 100% no-repeat scroll",
+    "linear-gradient(to left, rgb(20 21 25 / 0.09), transparent) right / 16px 100% no-repeat scroll",
     "var(--color-card)",
   ].join(", "),
 };
@@ -98,8 +100,52 @@ function FreeDays({ item }: { item: QueueItem }) {
 
 /** The declaration in this tab: the agent's own invoice alone, or the sample in its sample queue. */
 export function DeclarationsQueue() {
-  const { declaration } = useDemo();
-  return declaration.kind === "upload" ? <UploadedQueue declaration={declaration} /> : <SampleQueue />;
+  const { declaration, done } = useDemo();
+  if (declaration.kind === "upload") return <UploadedQueue declaration={declaration} />;
+  return appMode(declaration, done) === "demo" ? <SampleQueue /> : <EmptyQueue />;
+}
+
+/** The page title row: Declarations and its Bangla name, a quiet line, and the page's actions. */
+function QueueHead({ sub, children }: { sub?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h1 className="flex flex-wrap items-baseline gap-x-3 text-[32px] display sm:text-[40px]">
+          Declarations
+          <span lang="bn" className="bn text-lg font-normal text-ink-3 [font-stretch:100%]">
+            ঘোষণা
+          </span>
+        </h1>
+        {sub ? <p className="mt-1 text-ink-2">{sub}</p> : null}
+      </div>
+      {children ? <div className="flex flex-wrap gap-2">{children}</div> : null}
+    </div>
+  );
+}
+
+/** Nothing started: the first screen of the product. */
+function EmptyQueue() {
+  return (
+    <div className="flex flex-col gap-8">
+      <QueueHead>
+        <Button href={STEPS[0].href} size="lg">
+          <Plus aria-hidden="true" />
+          New declaration
+        </Button>
+      </QueueHead>
+      <div className="flex flex-col items-center gap-4 rounded-panel border border-dashed border-rule-strong bg-card px-6 py-20 text-center">
+        <FileUp className="size-8 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+        <div>
+          <p className="text-xl display-soft">No declarations yet</p>
+          <p className="mt-1 text-ink-2">Upload a commercial invoice to draft your first Bill of Entry</p>
+        </div>
+        <Button href={STEPS[0].href} size="lg">
+          Upload invoice
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function SampleQueue() {
@@ -123,29 +169,18 @@ function SampleQueue() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-[28px] display sm:text-[36px]">
-            Declarations{" "}
-            <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
-              ঘোষণা
-            </span>
-          </h1>
-          <p className="mt-1.5 text-sm text-ink-2">
-            <SampleName value={consignment.cfAgent.name} /> · AIN {consignment.cfAgent.ain} ·{" "}
-            {consignment.customsOffice.name} ({consignment.customsOffice.code})
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button href={demoHref}>
-            Open the demo declaration
-            <ArrowRight aria-hidden="true" />
-          </Button>
-          <Button href={STEPS[0].href} variant="secondary">
-            Upload your own invoice
-          </Button>
-        </div>
-      </div>
+      <QueueHead
+        sub={
+          <>
+            <SampleName value={consignment.cfAgent.name} /> · {consignment.customsOffice.name}
+          </>
+        }
+      >
+        <Button href={demoHref} size="lg">
+          {started ? `Continue ${DEMO_ID}` : `Open ${DEMO_ID}`}
+          <ArrowRight aria-hidden="true" />
+        </Button>
+      </QueueHead>
 
       <p className="text-sm text-ink-2">
         <span className="font-medium text-ink">{count(queue.length)}</span> in the queue:{" "}
@@ -178,7 +213,7 @@ function SampleQueue() {
         <div className="relative overflow-x-auto" style={scrollEdges}>
           <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
             <caption className="sr-only">
-              Declarations in the queue. Only {DEMO_ID} opens in this prototype; the other rows are sample rows.
+              Declarations in the queue. Only {DEMO_ID} opens in the demo.
             </caption>
             <thead>
               <tr className="border-b border-rule text-xs text-ink-2">
@@ -201,7 +236,7 @@ function SampleQueue() {
                   Status
                 </th>
                 <th scope="col" className="w-[120px] px-3 py-2.5 text-right font-medium">
-                  Free days before demurrage
+                  Free days
                 </th>
                 <th scope="col" className="py-2.5 pr-5 pl-3 font-medium">
                   <span className="sr-only">Action</span>
@@ -215,7 +250,7 @@ function SampleQueue() {
                 return (
                   <tr
                     key={item.id}
-                    title={isDemo ? undefined : "Sample row. Only the demo declaration opens in this prototype."}
+                    title={isDemo ? undefined : `Only ${DEMO_ID} opens in the demo`}
                     onClick={isDemo ? () => router.push(demoHref) : undefined}
                     className={cx(
                       "group border-b border-rule align-top last:border-b-0",
@@ -230,19 +265,18 @@ function SampleQueue() {
                           className="rounded-[4px] font-medium text-form-ink underline decoration-form/40 hover:decoration-form"
                         >
                           {item.id}
-                          <span className="sr-only">, open the demo declaration</span>
+                          <span className="sr-only">, open</span>
                         </Link>
                       ) : (
                         <span className={quiet ? "text-ink-2" : "text-ink"}>{item.id}</span>
                       )}
-                      {isDemo ? <span className="mt-0.5 block text-xs text-ink-2">Demo declaration</span> : null}
                     </td>
                     <td className="max-w-[300px] min-w-[240px] px-3 py-3.5">
                       <span className={cx("block font-medium", quiet ? "text-ink-2" : "text-ink")}>
                         <SampleName value={item.importer} />
                       </span>
                       <span className="mt-0.5 block text-xs text-ink-2">
-                        {item.sector} · {item.goods}
+                        {item.goods}
                       </span>
                     </td>
                     <td className="px-3 py-3.5 whitespace-nowrap">
@@ -282,7 +316,7 @@ function SampleQueue() {
                           <ArrowRight className="size-4" strokeWidth={1.5} />
                         </span>
                       ) : (
-                        <span className="text-xs text-ink-3">Sample row</span>
+                        <span className="sr-only">Not available in the demo</span>
                       )}
                     </td>
                   </tr>
@@ -294,9 +328,13 @@ function SampleQueue() {
       </div>
 
       <div className="space-y-1 text-xs text-ink-2">
-        <p>Only {DEMO_ID} opens in this prototype. The other rows are sample rows.</p>
-        <p>{queueNotes.freeDays}</p>
-        <p>{queueNotes.beRef}</p>
+        <p>Only {DEMO_ID} opens in the demo</p>
+        {explain ? (
+          <>
+            <p>{queueNotes.freeDays}</p>
+            <p>{queueNotes.beRef}</p>
+          </>
+        ) : null}
       </div>
     </div>
   );

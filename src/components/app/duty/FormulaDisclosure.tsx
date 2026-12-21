@@ -89,27 +89,26 @@ export function FormulaDisclosure({ row }: { row: DutyRow }) {
         </div>
 
         <div className="mt-5 flex max-w-[72ch] flex-col gap-1.5 text-sm text-ink-2">
-          <p>{consignment.valuation.rounding}</p>
+          <p>Rounding: {consignment.valuation.rounding}</p>
           <p>
-            Not included: the 10% AIT on the C&amp;F agent&rsquo;s commission (ITA 2023 s.122), and port, shipping-line
-            and bank charges.
+            Not included: 10% AIT on the C&amp;F commission (ITA 2023 s.122); port, shipping-line and bank charges
           </p>
           <p>
             Sources:{" "}
             <a href={TARIFF_URL} target="_blank" rel="noreferrer" className="text-ink underline">
-              NBR operative tariff, FY2026-27
+              NBR tariff FY2026-27
             </a>
             {VALUATION_RULES_URL ? (
               <>
                 {" · "}
                 <a href={VALUATION_RULES_URL} target="_blank" rel="noreferrer" className="text-ink underline">
-                  Customs Valuation Rules 2000
+                  Valuation Rules 2000
                 </a>
               </>
             ) : null}
             {" · "}
             <a href={TAX_BASES_URL} target="_blank" rel="noreferrer" className="text-ink underline">
-              Tax bases, KPMG Bangladesh Tax 2026
+              KPMG tax bases 2026
             </a>
           </p>
         </div>

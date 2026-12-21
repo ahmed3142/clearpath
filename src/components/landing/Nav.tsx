@@ -15,7 +15,7 @@ const LINKS = [
 const linkClass =
   "inline-flex h-9 items-center rounded-control px-3 text-sm font-medium text-ink-2 transition-colors duration-150 ease-form hover:bg-raised hover:text-ink";
 
-/** Landing nav: wordmark, three in-page links, the demo button. Links fold into a menu below md. */
+/** Landing nav: wordmark, three in-page links, the app button. Links fold into a menu below md. */
 export function Nav() {
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -45,8 +45,8 @@ export function Nav() {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Button href="/app/declaration/upload/">
-            Open demo
+          <Button href="/app/">
+            Open app
             <ArrowRight aria-hidden="true" />
           </Button>
           <button

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Bangla, Anek_Latin } from "next/font/google";
+import { BANGLA_BOOT } from "@/lib/bangla-boot";
 import "./globals.css";
 
 const anekLatin = Anek_Latin({
@@ -23,19 +24,23 @@ export const metadata: Metadata = {
     template: "%s · ClearPath",
   },
   description:
-    "ClearPath turns a commercial invoice into a file-ready Bangladesh Bill of Entry: line items, HS codes the agent confirms, the duty stack and the BSW permits to clear before filing. A working prototype, not customs or legal advice.",
+    "ClearPath turns a commercial invoice into a file-ready Bangladesh Bill of Entry: line items, HS codes the agent confirms, the duty stack and the BSW permits to clear before filing.",
   applicationName: "ClearPath",
-  authors: [{ name: "Team TI_TS" }],
+  authors: [{ name: "Team TI_TO" }],
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f7f4",
+  themeColor: "#f5f5f3",
   colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${anekLatin.variable} ${anekBangla.variable}`}>
+    // suppressHydrationWarning: the boot script may set data-bangla on <html> before React hydrates.
+    <html lang="en" className={`${anekLatin.variable} ${anekBangla.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BANGLA_BOOT }} />
+      </head>
       <body className="bg-paper text-ink">
         <a href="#main" className="skip-link">
           Skip to content

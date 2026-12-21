@@ -2,20 +2,20 @@
 name: ClearPath
 description: Invoice in, Bill of Entry out. A declaration co-pilot that looks like the customs form it fills.
 colors:
-  form: "#0e6b4f"
-  form-ink: "#0a5a42"
-  form-tint: "#e4f1ea"
-  stamp: "#c8321f"
-  stamp-tint: "#fbeae7"
-  carbon: "#e2a23b"
-  carbon-ink: "#7a4e06"
-  carbon-tint: "#fdf3e0"
-  paper: "#f6f7f4"
+  form: "#2a3ca0"
+  form-ink: "#1f2d82"
+  form-tint: "#edeff8"
+  stamp: "#bf3320"
+  stamp-tint: "#fbeeeb"
+  carbon: "#d6961c"
+  carbon-ink: "#764800"
+  carbon-tint: "#faf3e3"
+  paper: "#f5f5f3"
   card: "#ffffff"
-  raised: "#eef0ec"
-  ink: "#172033"
-  ink-2: "#4a5468"
-  ink-3: "#667085"
+  raised: "#ececea"
+  ink: "#141519"
+  ink-2: "#484a52"
+  ink-3: "#666870"
   rule: "rgb(23 32 51 / 0.1)"
   rule-strong: "rgb(23 32 51 / 0.2)"
 typography:
@@ -132,11 +132,11 @@ components:
 
 **Creative North Star: "The Customs Form"**
 
-ClearPath does not describe a declaration; it is one. Every value that will land in the Bill of Entry wears its SAD box number, sits in a square-cornered numbered cell, and is ruled off with form-green hairlines on cool form paper. The interface around the form (buttons, cards, the step bar, the app panel) is softly rounded, so the eye can always tell the paper form apart from the tool that fills it.
+ClearPath does not describe a declaration; it is one. Every value that will land in the Bill of Entry wears its SAD box number, sits in a square-cornered numbered cell, and is ruled off with blue-ink hairlines on graphite paper. The interface around the form (buttons, cards, the step bar, the app panel) is softly rounded, so the eye can always tell the paper form apart from the tool that fills it.
 
-The palette is a clerk's desk: green form ink, navy writing, one red rubber stamp, one amber carbon copy. Colour is semantic before it is decorative; red means a shipment will stall, amber means a human must confirm, green means the box is settled. Density is desk-grade (36px controls from `sm` up, 44px tap targets on phones), with tabular figures on every number because the product is mostly numbers.
+The palette is a customs desk: black type on graphite paper, the officer's blue ballpoint, one red rubber stamp, one amber carbon copy. Main buttons are ink, so the blue stays rare: it marks what is selected, done or settled. Colour is semantic before it is decorative; red means a shipment will stall, amber means a human must confirm, blue means the box is settled. Density is desk-grade (36px controls from `sm` up, 44px tap targets on phones), with tabular figures on every number because the product is mostly numbers.
 
-Depth is flat. Bands of the landing page are separated by full-width form rules, not by alternating backgrounds or floating cards. Motion is short and settling: a value arrives in its box, a stamp lands, nothing bounces.
+Depth is flat. Bands of the landing page are separated by full-width form rules, not by alternating backgrounds or floating cards. Motion is short and settling: a value arrives in its box, a stamp lands, nothing bounces. Moving to a later step slides the step in from the right (28px, 360ms, `ease-form`), an earlier step from the left, other routes fade and rise 8px; the header stays put and the current-step underline glides to the new step (React `<ViewTransition>`, `components/motion/PageTransition.tsx`).
 
 **Key Characteristics:**
 - Square form cells (2px) against softly rounded controls (8px), cards (12px) and panels (16px).
@@ -144,15 +144,16 @@ Depth is flat. Bands of the landing page are separated by full-width form rules,
 - Rubber-stamp marks (2px border, rotated -3deg) for confirmed and blocked states.
 - Wide Anek (width 112-120%) at weight 500 for display; size carries hierarchy, not weight.
 - Tabular figures everywhere; Anek Bangla for every Bangla label, set with `lang="bn"`.
+- Bangla second labels carry the `bn` class and are off by default; the বাংলা switch in the app header shows them (saved per device). Inline Bangla that is content, not a gloss, keeps `lang="bn"` without `bn`.
 - Flat surfaces, hairline rules, no gradients, no glows.
 
 ## Colors
 
-Four hues, each with one job, on a cool paper-and-ink neutral base.
+Three hues, each with one job, on a graphite paper-and-ink neutral base.
 
 ### Primary
-- **Customs-Form Green** (form): the form's own ink. Primary buttons, box tags, focus rings, accent and caret colour, the "Confirmed" stamp, done step markers, selection highlight.
-- **Deep Form Green** (form-ink): hover for primary actions and the text colour of box numbers and green-on-tint text, where the brighter green would fall short of contrast.
+- **Ballpoint Blue** (form): the officer's pen. Box tags, focus rings, accent and caret colour, the "Confirmed" stamp, done step markers, selection highlight.
+- **Deep Ballpoint** (form-ink): the text colour of box numbers and blue-on-tint text.
 - **Form Wash** (form-tint): the fill of a stamped (confirmed) SAD cell and the text-selection background.
 
 ### Secondary
@@ -228,21 +229,21 @@ Corners show what an element is. Form material is square: SAD cells and box tags
 ### Buttons
 Desk-grade and plain.
 - **Shape:** gently rounded (8px).
-- **Primary:** form-green fill, white 500-weight text. 44px tall on phones, 36px from `sm` up, 14px horizontal padding. The large size is 48px tall with 20px padding.
-- **Hover / Focus:** primary darkens to form-ink. Secondary gets a green border (form at 50%) and form-ink text. The colour transition is 150ms on `ease-form`. Focus is a 2px form-green outline offset by 2px.
+- **Primary:** ink fill, white 500-weight text. 44px tall on phones, 36px from `sm` up, 14px horizontal padding. The large size is 48px tall with 20px padding.
+- **Hover / Focus / Press:** primary lightens to ink at 85%. Secondary gets a blue border (form at 50%) and form-ink text. The colour transition is 150ms on `ease-form`; a press scales to 0.98. Focus is a 2px blue outline offset by 2px.
 - **Secondary:** a white sheet with a strong rule border and ink text.
 - **Quiet:** no fill; ink-2 text; on hover, a raised fill and ink text.
 - **Icons:** Lucide line icons at 16px with a 1.5 stroke.
 
 ### Cards / Containers
 - **Corner Style:** 12px for cards, 16px for the app panel and queue table.
-- **Background:** card white with a hairline border. Plain-language notes use raised at 60% with no border. Confirmation notes use carbon-tint with a carbon border at 40%.
+- **Background:** card white with a hairline border. Plain-language notes use raised at 60% with no border. Confirmation notes are white with a strong rule border and an amber icon; small "Needs your confirmation" tags keep the carbon-tint fill.
 - **Shadow Strategy:** none (see Elevation & Depth).
 - **Internal Padding:** 16px for cards, 12px by 16px for notes, 16px to 24px for the panel.
 
 ### Navigation
 - **Landing:** a sticky 56px paper bar with a bottom rule. Links are ink-2, 14px, weight 500, on 36px rounded hit areas, with a raised fill and ink text on hover. On mobile, a 44px menu toggle opens a full-width list of 44px rows. Escape closes it.
-- **App step bar:** each step is a rounded 8px row (44px tall, 36px at `xl`). The current step gets a white fill and a strong rule border. Each step has a round 24px marker: ink when current, form green with a check when done, raised when pending. Bangla step names appear at `xl`.
+- **App step bar:** each step is a rounded 8px row (44px tall, 36px at `xl`). The current step gets a white fill and a strong rule border. Each step has a round 24px marker: ink when current, ballpoint blue with a check when done, raised when pending. Bangla step names appear at `xl`.
 
 ### SAD Cell (signature)
 One numbered box of the Bill of Entry. Square (2px), white, hairline border, padded 8px by 12px. The header holds the box tag, the English label and an optional Bangla label (12px, ink-2). An empty cell shows a dashed rule-strong baseline. A filled value (14px, weight 500) arrives with the `box-in` animation (320ms, fade plus 4px rise, `ease-form`). A stamped cell turns form-tint with a "Confirmed" stamp. A blocked cell turns stamp-tint with a "Missing" stamp.
@@ -251,7 +252,7 @@ One numbered box of the Bill of Entry. Square (2px), white, hairline border, pad
 The SAD box number: an 18px-tall square chip with a form border at 45%, form-ink 11px tabular number, and an optional Bangla name. It appears on every value bound for the declaration, and nowhere else.
 
 ### Stamp (signature)
-A rubber-stamp mark: 2px border and text in form green (confirmed or ready) or stamp red (blocking), weight 600, width 112%, rotated -3deg. Comes in small (inside a cell), medium, and large (the "Ready to file" mark).
+A rubber-stamp mark: 2px border and text in ballpoint blue (confirmed or ready) or stamp red (blocking), weight 600, width 112%, rotated -3deg. Comes in small (inside a cell), medium, and large (the "Ready to file" mark).
 
 ### Sample Note
 "Round 1 prototype · sample data" in 12px ink-2 plain text, not a badge. Every app screen carries it.
@@ -270,7 +271,7 @@ A rubber-stamp mark: 2px border and text in form green (confirmed or ready) or s
 ### Don't:
 - **Don't** use stamp red for anything except a shipment-stalling block, and show only one at a time.
 - **Don't** use carbon amber except where something waits for the user's confirmation.
-- **Don't** add hues beyond green, red, amber and the navy-on-paper neutrals, and never blend hues in a gradient or add a glow.
+- **Don't** add hues beyond blue, red, amber and the graphite neutrals, and never blend hues in a gradient or add a glow.
 - **Don't** put a shadow on cards, cells, panels or buttons.
 - **Don't** mark state with a coloured stripe down one side of a cell or card.
 - **Don't** use square step markers or square badges outside the form, because they read as SAD box tags.

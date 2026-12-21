@@ -6,10 +6,10 @@ type Variant = "primary" | "secondary" | "quiet";
 type Size = "md" | "lg";
 
 const base =
-  "inline-flex select-none items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-[background-color,border-color,color] duration-150 ease-form disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]";
+  "inline-flex select-none items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-[background-color,border-color,color,scale] duration-150 ease-form active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:stroke-[1.5]";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-form text-white hover:bg-form-ink",
+  primary: "bg-ink text-white hover:bg-ink/85",
   secondary: "border border-rule-strong bg-card text-ink hover:border-form/50 hover:text-form-ink",
   quiet: "text-ink-2 hover:bg-raised hover:text-ink",
 };
@@ -27,7 +27,7 @@ type CommonProps = {
   children: ReactNode;
 };
 
-type ButtonAsLink = CommonProps & { href: string; external?: boolean };
+type ButtonAsLink = CommonProps & { href: string; external?: boolean; transitionTypes?: string[] };
 type ButtonAsButton = CommonProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> & { href?: undefined; ref?: Ref<HTMLButtonElement> };
 
 export type ButtonProps = ButtonAsLink | ButtonAsButton;
@@ -35,7 +35,7 @@ export type ButtonProps = ButtonAsLink | ButtonAsButton;
 /** Primary, secondary and quiet actions. Pass href to render a link. */
 export function Button(props: ButtonProps) {
   if (props.href !== undefined) {
-    const { variant = "primary", size = "md", className, children, href, external } = props;
+    const { variant = "primary", size = "md", className, children, href, external, transitionTypes } = props;
     const classes = cx(base, variants[variant], sizes[size], className);
     if (external) {
       return (
@@ -45,7 +45,7 @@ export function Button(props: ButtonProps) {
       );
     }
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} transitionTypes={transitionTypes}>
         {children}
       </Link>
     );

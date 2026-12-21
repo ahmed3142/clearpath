@@ -4,5 +4,5 @@ import type { Reader } from "@/lib/api/extract";
 export const READER_NAMES: Readonly<Record<Reader, string>> = {
   claude: "Claude (Anthropic)",
   openai: "OpenAI",
-  local: "the offline reader, without AI",
+  local: "the offline reader, no AI",
 };

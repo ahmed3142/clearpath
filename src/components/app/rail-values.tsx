@@ -2,12 +2,10 @@ import type { ReactNode } from "react";
 import type { LiveBoe } from "@/lib/api/boe";
 import { count, fx, noteText } from "@/lib/format";
 import { PACKAGES } from "@/lib/shipment-details";
-import { num, parseNumber, shortNameOf, text, type Uploaded } from "@/lib/uploaded";
+import { num, parseNumber, text, type Uploaded } from "@/lib/uploaded";
 
-/** Goods named in Box 31 of the rail; the rest are counted. */
-const NAMED = 6;
 
-const two = (main: ReactNode, sub: ReactNode): ReactNode => (
+const two = (main: ReactNode, sub?: ReactNode): ReactNode => (
   <>
     {main}
     {sub ? <span className="block text-xs font-normal text-ink-2">{sub}</span> : null}
@@ -23,7 +21,7 @@ export function uploadedValue(box: number, u: Uploaded, boe: LiveBoe | undefined
   const typed = (value: string, sub?: string) => (value.trim() ? two(value.trim(), sub) : undefined);
   switch (box) {
     case 1:
-      return two("IM 4", "Commercial import for home use");
+      return two("IM 4");
     case 2:
       return typed(d.exporterName);
     case 8:
@@ -43,13 +41,10 @@ export function uploadedValue(box: number, u: Uploaded, boe: LiveBoe | undefined
     }
     case 31: {
       if (u.lines.length === 0) return undefined;
-      const names = u.lines.slice(0, NAMED).map((l) => shortNameOf(text(l.cells.rawText), l.lineNo));
-      const more = u.lines.length - names.length;
       const packages = parseNumber(d.packages);
       const kind = PACKAGES.find((p) => p.value === d.packageCode)?.kind ?? "packages";
       return two(
         `${u.lines.length} ${u.lines.length === 1 ? "item" : "items"}${packages === undefined ? "" : `, ${count(packages)} ${kind}`}`,
-        names.join(" · ") + (more > 0 ? ` and ${more} more` : ""),
       );
     }
     case 37:
