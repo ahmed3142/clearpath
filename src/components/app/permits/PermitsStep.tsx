@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { DraftPending, useDraftPending } from "@/components/app/DraftPending";
+import { Explain } from "@/components/app/Explain";
 import { LiveStatus } from "@/components/app/LiveStatus";
+import { ExplainNote, StepTitle } from "@/components/app/queue/text";
 import { STEP_BAR } from "@/components/app/step-bar";
 import { useDemo } from "@/lib/demo-store";
-import { blockingPermits, linesOfDocument, permitActionFor, permitName, permitsToCheck } from "@/lib/declaration";
+import { blockingPermits, linesOfDocument, permitActionFor, permitName } from "@/lib/declaration";
 import { permitsOf, type CurrentDeclaration } from "@/lib/current-declaration";
 import { useLiveBoe, useLiveDeclaration } from "@/lib/live-declaration";
 import { bswFacts, type PermitCheck } from "@/lib/sample-data";
@@ -15,6 +17,7 @@ import { stepBySlug } from "@/lib/steps";
 import { PermitRow } from "./PermitRow";
 import { andList, goodsOf, longDate, permitTone, sortedPermits, type PermitTone } from "./permit-view";
 import { sourceLabel } from "./source-label";
+import { FORWARD } from "@/components/motion/PageTransition";
 
 // Who the checks are against, in data order: "BTRC, BSTI, CCI&E and the L/C-opening bank".
 // The UI spells the document "L/C" throughout, as the invoice prints it.
@@ -37,21 +40,6 @@ function permitFor(declaration: CurrentDeclaration, p: PermitCheck): string {
   return `${permitName(p)} for ${goodsOf(declaration, p)}`;
 }
 
-/** The lede's second sentence: what blocks, what is left to confirm, or nothing. */
-function ledeStatus(declaration: CurrentDeclaration, blocking: PermitCheck[], toCheck: PermitCheck[]): string {
-  const name = (p: PermitCheck) => permitFor(declaration, p);
-  if (blocking.length > 0) {
-    const more = blocking.length > 1 ? ` ${blocking.length - 1} more below must be on file too.` : "";
-    return `${name(blocking[0])} is missing, and the shipment will stall at customs without it.${more}`;
-  }
-  if (toCheck.length > 0) {
-    return `No permit blocks the Bill of Entry. The ${andList(toCheck.map(name))} still ${
-      toCheck.length === 1 ? "needs" : "need"
-    } your confirmation.`;
-  }
-  return "Nothing missing is left to apply for.";
-}
-
 /** Step 5: which Bangladesh Single Window permits the goods need, and which one will stall the shipment. */
 export function PermitsStep() {
   return useDraftPending() ? <DraftPending slug="permits" /> : <Permits />;
@@ -68,7 +56,6 @@ function Permits() {
   const working = useLiveDeclaration().status === "loading";
   const permits = permitsOf(declaration, boe);
   const blocking = blockingPermits(permitAction, permits);
-  const toCheck = permitsToCheck(permitAction, permits);
   const tones = permits.map((p) => permitTone(p, permitActionFor(permitAction, p.id)));
   const tally = (t: PermitTone) => tones.filter((x) => x === t).length;
   const next = stepBySlug("bill-of-entry");
@@ -118,35 +105,36 @@ function Permits() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <h1 className="text-[28px] display sm:text-[32px]">
-          {stepBySlug("permits").label}{" "}
-          <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
-            {stepBySlug("permits").labelBn}
-          </span>
-        </h1>
-        <p className="max-w-[64ch] text-ink-2">
-          Bangladesh Single Window (BSW): {plural(permits.length, "check", "checks")} on the{" "}
-          {plural(declaration.lines.length, "invoice line", "invoice lines")}, across {andList(agenciesOf(permits))}. {ledeStatus(declaration, blocking, toCheck)}
-        </p>
-        <LiveStatus />
-        {uploaded ? (
-          <p className="max-w-[64ch] text-sm text-ink-2">
-            ClearPath does not know which documents the importer already holds. Mark each one that is on file.
+        <StepTitle label={stepBySlug("permits").label} labelBn={stepBySlug("permits").labelBn}>
+          <p>
+            {uploaded
+              ? "Mark each document the importer already holds"
+              : `${plural(permits.length, "check", "checks")} on ${plural(declaration.lines.length, "invoice line", "invoice lines")}`}
           </p>
-        ) : null}
-        <p className="max-w-[64ch] text-sm text-ink-2">
-          Since {longDate(bswFacts.mandatoryFrom)}, permits from {bswFacts.organisations} organisations must be submitted
-          through BSW for customs clearance. {bswFacts.registration}{" "}
-          <a
-            href={bswFacts.sources[0]}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-ink underline decoration-rule-strong hover:decoration-ink"
-          >
-            {sourceLabel(bswFacts.sources[0])}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </p>
+        </StepTitle>
+        <LiveStatus />
+        <Explain>
+          <ExplainNote title="Bangladesh Single Window (BSW)">
+            <p>
+              {uploaded
+                ? `${plural(permits.length, "check", "checks")} on ${plural(declaration.lines.length, "invoice line", "invoice lines")}, across ${andList(agenciesOf(permits))}. ClearPath does not know which documents the importer already holds.`
+                : `Checked against ${andList(agenciesOf(permits))}.`}
+            </p>
+            <p>
+              Since {longDate(bswFacts.mandatoryFrom)}, permits from {bswFacts.organisations} organisations must be
+              submitted through BSW for customs clearance. {bswFacts.registration}{" "}
+              <a
+                href={bswFacts.sources[0]}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink underline decoration-rule-strong underline-offset-2 hover:decoration-ink"
+              >
+                {sourceLabel(bswFacts.sources[0])}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          </ExplainNote>
+        </Explain>
       </div>
 
       <section aria-labelledby="permit-list-title" className="flex flex-col gap-3">
@@ -154,7 +142,7 @@ function Permits() {
           <h2 id="permit-list-title" className="text-lg display-soft">
             Permit checks
           </h2>
-          <p className="text-sm text-ink-2">{summary.join(" · ")}</p>
+          <p className="text-sm text-ink-2 tabular-nums">{summary.join(" · ")}</p>
         </div>
         <ul className="divide-y divide-rule overflow-hidden rounded-card border border-rule">
           {sortedPermits(permits, permitAction).map((p) => (
@@ -180,14 +168,14 @@ function Permits() {
       </section>
 
       <div className={STEP_BAR}>
-        <Button href={next.href} variant={blocking.length > 0 ? "secondary" : "primary"}>
-          Draft the {next.label}
+        <Button href={next.href} transitionTypes={FORWARD} variant={blocking.length > 0 ? "secondary" : "primary"}>
+          {next.label}
           <ArrowRight aria-hidden="true" />
         </Button>
-        <p className="max-w-[52ch] text-sm text-ink-2">
+        <p className="text-sm text-ink-2">
           {blocking.length > 0
-            ? `The Bill of Entry stays blocked until the ${permitName(blocking[0])} is on file${blocking.length > 1 ? `, and ${blocking.length - 1} more` : ""}`
-            : "No permit blocks the Bill of Entry"}
+            ? `Blocked: ${permitName(blocking[0])} missing${blocking.length > 1 ? `, ${blocking.length - 1} more` : ""}`
+            : "No permit blocks filing"}
         </p>
       </div>
     </div>

@@ -1,7 +1,7 @@
 /*
  * SAMPLE DATA for the Round 1 static prototype. Tariff codes and rates: NBR FY2026-27 operative tariff (verified 2026-12-04, sources below). Companies, people, vessels and document numbers are fictional.
  *
- * ClearPath, Team TI_TS. Aethermind 2026, Round 1 static mockup.
+ * ClearPath, Team TI_TO. Aethermind 2026, Round 1 static mockup.
  *
  * Every "AI" result in this file is precomputed sample data: extracted lines, HS
  * suggestions, confidence values, permit flags and validation results. Nothing here

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Stamp } from "@/components/sad/Stamp";
 import { cx } from "@/lib/cx";
 import { pct } from "@/lib/format";
@@ -98,7 +98,7 @@ function TaxTable({ v }: { v: ItemView }) {
           <th scope="row" colSpan={3} className="py-1 pr-1.5 text-left font-medium text-ink">
             Total
           </th>
-          <td className={cx("py-1 pr-1.5 text-right font-semibold", v.provisional ? "text-ink-2" : "text-ink")}>
+          <td className={cx("py-1 pr-1.5 text-right font-medium", v.provisional ? "text-ink-2" : "text-ink")}>
             {sadAmount(v.taxTotal)}
           </td>
           <td />
@@ -114,8 +114,10 @@ function HsCell({ v, explain }: { v: ItemView; explain: boolean }) {
   if (v.hs.confirmed) {
     return (
       <FormCell box="33" label="HS Code" id={id} className="col-span-4" note={explain ? f?.note : undefined}>
-        <span className="block text-[15px] leading-5 font-semibold">{v.hs.code}</span>
-        <span className="block text-[11px] leading-4 font-normal text-ink-2">{v.hs.info?.description}</span>
+        <span className="block text-[15px] leading-5 font-medium">{v.hs.code}</span>
+        {explain && v.hs.info?.description ? (
+          <span className="block text-[11px] leading-4 font-normal text-ink-2">{v.hs.info.description}</span>
+        ) : null}
       </FormCell>
     );
   }
@@ -126,31 +128,101 @@ function HsCell({ v, explain }: { v: ItemView; explain: boolean }) {
       </span>
       <span className="mt-1 block text-[11px] leading-4 font-normal text-ink-2">
         {v.hs.top
-          ? `Top suggestion ${v.hs.top.code}${v.hs.top.confidence === undefined ? "" : `, ${v.hs.top.confidence.toFixed(2)} confidence`}. `
-          : "No code suggested. "}
+          ? `Suggested ${v.hs.top.code}${v.hs.top.confidence === undefined ? "" : ` (${v.hs.top.confidence.toFixed(2)})`} · `
+          : "No suggestion · "}
         <Link
           href="/app/declaration/classify/"
           className="text-ink underline decoration-rule-strong hover:decoration-ink print:hidden"
         >
-          Confirm on Classify
+          Confirm
+          <span className="sr-only"> on Classify</span>
         </Link>
       </span>
     </FormCell>
   );
 }
 
-function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain: boolean }) {
+const tabId = (lineNo: number) => `boe-item-tab-${lineNo}`;
+const panelId = (lineNo: number) => `boe-item-${lineNo}`;
+
+/**
+ * On screen the form shows one item block at a time, picked here; print shows them all. A link to a
+ * box in another item ("#boe-item-3-box-33", from the checks) switches to that item first.
+ */
+function ItemTabs({ items, active, onPick }: { items: ItemView[]; active: number; onPick: (lineNo: number) => void }) {
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const at = items.findIndex((v) => v.item.lineNo === active);
+    const to =
+      e.key === "ArrowRight" ? (at + 1) % items.length
+      : e.key === "ArrowLeft" ? (at - 1 + items.length) % items.length
+      : e.key === "Home" ? 0
+      : e.key === "End" ? items.length - 1
+      : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    onPick(items[to].item.lineNo);
+    tabs.current[to]?.focus();
+  }
+  return (
+    <div
+      role="tablist"
+      aria-label="Items"
+      onKeyDown={onKeyDown}
+      className="flex flex-wrap gap-1 border-r border-b border-form/30 bg-form-tint/60 p-1.5 print:hidden"
+    >
+      {items.map((v, i) => {
+        const selected = v.item.lineNo === active;
+        return (
+          <button
+            key={v.item.itemNo}
+            ref={(el) => {
+              tabs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={tabId(v.item.lineNo)}
+            aria-selected={selected}
+            aria-controls={panelId(v.item.lineNo)}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onPick(v.item.lineNo)}
+            className={cx(
+              "inline-flex h-9 items-center gap-1.5 rounded-control px-2.5 text-sm transition-colors duration-150 ease-form",
+              selected ? "bg-card font-medium text-ink ring-1 ring-rule" : "text-ink-2 hover:bg-card/60 hover:text-ink",
+            )}
+          >
+            <span className="text-form-ink tabular-nums">{v.item.itemNo}</span>
+            {v.shortName}
+            {!v.hs.confirmed ? (
+              <>
+                <span className="size-1.5 rounded-full bg-carbon-ink" aria-hidden="true" />
+                <span className="sr-only">, needs your confirmation</span>
+              </>
+            ) : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ItemBlock({ v, count, explain, shown }: { v: ItemView; count: number; explain: boolean; shown: boolean }) {
   const F = (box: string, className: string) => {
     const f = v.field(box);
     return f ? <FieldCell f={f} id={boxAnchor(box, v.item.lineNo)} className={className} explain={explain} /> : null;
   };
   return (
-    <section aria-label={`Item ${v.item.itemNo} of ${count}, ${v.shortName}`} className="boe-keep grid grid-cols-12">
-      <p className="col-span-12 border-r border-b border-form/30 bg-form-tint/60 px-2 py-1 text-xs font-medium text-form-ink">
+    <section
+      id={panelId(v.item.lineNo)}
+      role="tabpanel"
+      aria-label={`Item ${v.item.itemNo} of ${count}, ${v.shortName}`}
+      className={cx("boe-keep grid-cols-12", shown ? "grid" : "hidden print:grid")}
+    >
+      <p className="col-span-12 hidden border-r border-b border-form/30 bg-form-tint/60 px-2 py-1 text-xs font-medium text-form-ink print:block">
         Item {v.item.itemNo} of {count}
         <span className="font-normal text-ink-2">
           {" "}
-          · {v.shortName} · invoice line {v.item.lineNo}
+          · {v.shortName} · line {v.item.lineNo}
         </span>
       </p>
       <Half>
@@ -170,7 +242,7 @@ function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain:
               <TaxTable v={v} />
               {!v.hs.confirmed ? (
                 <p className="mt-1 text-[11px] leading-4 font-normal text-ink-2">
-                  Provisional: worked out at the top suggestion {v.hs.top?.code} until the HS code is confirmed.
+                  Provisional, at {v.hs.top?.code}
                 </p>
               ) : null}
             </>
@@ -197,12 +269,37 @@ function ItemBlock({ v, count, explain }: { v: ItemView; count: number; explain:
  * halves, one item block per invoice line, accounting box B at the end. Values are the
  * strings to key into ASYCUDA World, verbatim from the draft.
  */
-export function SadSheet({ draft, declaration, live, items, ready, explain, permitBlock }: SheetProps) {
+export function SadSheet({ draft, declaration, items, ready, explain, permitBlock }: SheetProps) {
   const total = declarationTotal(items);
   const provisional = items.some((i) => i.provisional);
   const untaxed = untaxedLines(items);
   const sample = declaration.kind === "sample";
   const office = sample ? consignment.customsOffice.code : declaration.upload.details.officeCode.trim();
+  const [active, setActive] = useState<number | undefined>(undefined);
+  const activeLine = items.some((v) => v.item.lineNo === active) ? active : items[0]?.item.lineNo;
+  const scrollTo = useRef<string | null>(null);
+
+  // A link to a box in an item block that is not on screen: show that item, then scroll to the box.
+  useEffect(() => {
+    function follow() {
+      const m = /^#boe-item-(\d+)-box-/.exec(window.location.hash);
+      if (!m) return;
+      const id = window.location.hash.slice(1);
+      // Already on screen: the browser has scrolled to it.
+      if (document.getElementById(id)?.offsetParent) return;
+      scrollTo.current = id;
+      setActive(Number(m[1]));
+    }
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+  useEffect(() => {
+    const id = scrollTo.current;
+    if (!id) return;
+    scrollTo.current = null;
+    document.getElementById(id)?.scrollIntoView({ block: "center" });
+  }, [activeLine]);
 
   return (
     <DraftContext.Provider value={draft}>
@@ -212,13 +309,11 @@ export function SadSheet({ draft, declaration, live, items, ready, explain, perm
     >
       {/* sheet head: what the form is, and the three header fields at the top right */}
       <div className="grid grid-cols-12 items-stretch">
-        <div className="col-span-6 flex items-start justify-between gap-3 border-r border-b border-form/30 px-3 py-2.5">
-          <div className="min-w-0">
-            <p className="text-base leading-6 font-semibold [font-stretch:112%]">Bill of Entry</p>
+        <div className="col-span-6 flex flex-wrap items-start justify-between gap-x-3 gap-y-1 border-r border-b border-form/30 px-3 py-2.5">
+          <div className="min-w-[180px] flex-1">
+            <p className="text-base leading-6 font-medium [font-stretch:112%]">Bill of Entry</p>
             <p className="text-[11px] leading-4 text-ink-2">{draft.form}</p>
-            <p className="mt-0.5 text-[11px] leading-4 text-ink-2">
-              Draft for {declaration.id}, {sample ? consignment.customsOffice.name : `customs office ${office}`}. Not filed.
-            </p>
+            <p className="mt-0.5 text-[11px] leading-4 text-ink-2">Draft for {declaration.id} · Not filed</p>
           </div>
           {ready ? (
             <Stamp tone="form" size="lg" text="Ready to file" className="mt-1 shrink-0 animate-box-in bg-card/60" />
@@ -301,8 +396,15 @@ export function SadSheet({ draft, declaration, live, items, ready, explain, perm
         </Half>
       </section>
 
+      {activeLine !== undefined ? <ItemTabs items={items} active={activeLine} onPick={setActive} /> : null}
       {items.map((v) => (
-        <ItemBlock key={v.item.itemNo} v={v} count={items.length} explain={explain} />
+        <ItemBlock
+          key={v.item.itemNo}
+          v={v}
+          count={items.length}
+          explain={explain}
+          shown={v.item.lineNo === activeLine}
+        />
       ))}
 
       <section aria-label="Accounting" className="boe-keep grid grid-cols-12">
@@ -310,7 +412,7 @@ export function SadSheet({ draft, declaration, live, items, ready, explain, perm
           <G box="48" className="col-span-3" explain={explain} />
           <G box="49" className="col-span-3" explain={explain} />
           <div className="col-span-6 border-r border-b border-form/30 p-2 text-[11px] leading-4 text-ink-2">
-            Boxes 50 to 54 (principal and transit) are not used for IM 4.
+            Boxes 50–54 not used for IM 4
           </div>
         </Half>
         <FormCell box="B" label="Accounting details" id="boe-box-B" className="col-span-6">
@@ -320,7 +422,7 @@ export function SadSheet({ draft, declaration, live, items, ready, explain, perm
               return (
                 <div key={a.label} className="contents">
                   <dt className={cx("font-normal", isTotal ? "text-ink" : "text-ink-2")}>{a.label}</dt>
-                  <dd className={cx("text-right", isTotal ? "text-[13px] font-semibold" : "font-medium")}>
+                  <dd className={cx("text-right", isTotal ? "text-[13px] font-medium" : "font-medium")}>
                     {isTotal ? sadAmount(total) : a.value || <span className="sr-only">blank</span>}
                   </dd>
                 </div>
@@ -329,25 +431,20 @@ export function SadSheet({ draft, declaration, live, items, ready, explain, perm
           </dl>
           {provisional ? (
             <p className="mt-1 text-[11px] leading-4 font-normal text-ink-2">
-              Provisional until every HS code is confirmed.
+              Provisional until HS codes are confirmed
             </p>
           ) : null}
           {untaxed ? (
             <p className="mt-1 text-[11px] leading-4 font-normal text-ink">
-              Leaves out {untaxed}, with no tax worked out.
+              Excludes {untaxed}: no tax worked out
             </p>
           ) : null}
         </FormCell>
       </section>
 
-      <div className="boe-keep border-r border-b border-form/30 px-3 py-2.5 text-[11px] leading-4 text-ink-2">
-        <ul className="flex flex-col gap-1">
-          {draft.notes
-            .filter((n) => !n.startsWith("Boxes 50 to 54"))
-            .map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          <li>
+      <div className="boe-keep border-r border-b border-form/30 px-3 py-2 text-[11px] leading-4 text-ink-2">
+        <p className="flex flex-wrap gap-x-3 gap-y-1">
+          <span>
             Layout after{" "}
             <a
               href={draft.formSource}
@@ -358,16 +455,22 @@ export function SadSheet({ draft, declaration, live, items, ready, explain, perm
               NBR&apos;s SAD hardcopy
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-            . {draft.colourBand}
-          </li>
-          <li className="text-ink">
-            {!sample
-              ? "Boxes and taxes worked out by the ClearPath API from your invoice and the details you entered"
-              : live
-                ? "Sample consignment · boxes and taxes worked out by the ClearPath API"
-                : "Round 1 prototype · sample data"}
-          </li>
-        </ul>
+          </span>
+          <span>Box 47 tax codes unverified</span>
+          <span className="text-ink">
+            Prepared by ClearPath
+          </span>
+        </p>
+        {explain ? (
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {draft.notes
+              .filter((n) => !n.startsWith("Boxes 50 to 54"))
+              .map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            <li>{draft.colourBand}</li>
+          </ul>
+        ) : null}
       </div>
     </div>
     </DraftContext.Provider>

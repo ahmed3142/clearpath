@@ -20,7 +20,7 @@ Win a Top-50 slot in Aethermind 2026 Round 1 (judged Dec 9). Round 1 is scored o
 
 ## Constraints
 - Deadline: Dec 5, 2026 (assumed 23:59 BDT). Repo private now (user request); must be public at submission.
-- Video voice: built-in macOS AI voice, labelled as AI (rule 7.2). Credits: "Team TI_TS" only.
+- Video voice: built-in macOS AI voice, labelled as AI (rule 7.2). Credits: "Team TI_TO" only.
 - Name: ClearPath.
 
 ## Approaches considered
@@ -46,7 +46,7 @@ Win a Top-50 slot in Aethermind 2026 Round 1 (judged Dec 9). Round 1 is scored o
 
 **Idea Doc**: 7-page A4 PDF in the product's visual style: (1) cover + one-liner + key numbers, (2) problem, (3) users & how they use it (flow), (4) solution & architecture & AI, (5) market & competition, (6) business model + lean canvas, (7) SDG + roadmap + team.
 
-**Video**: 3:00 exactly. 0:00–0:30 intro (Team TI_TS, ClearPath, the problem) · 0:30–2:25 how it works (real footage of the mockup + architecture + stack) · 2:25–2:45 SDG 9.4 with indicators · 2:45–3:00 future plan. Captions burned in. AI voiceover labelled.
+**Video**: 3:00 exactly. 0:00–0:30 intro (Team TI_TO, ClearPath, the problem) · 0:30–2:25 how it works (real footage of the mockup + architecture + stack) · 2:25–2:45 SDG 9.4 with indicators · 2:45–3:00 future plan. Captions burned in. AI voiceover labelled.
 
 ## Left to the builder
 Visual direction and design system (set with the frontend-design, ui-ux-pro-max, impeccable and unslop skills; recorded in `DESIGN.md`), component structure, copy details, motion.

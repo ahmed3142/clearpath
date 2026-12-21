@@ -11,8 +11,8 @@ export function LiveStatus() {
   return (
     <StatusLine
       live={useLiveDeclaration()}
-      working="Working it out with the ClearPath API…"
-      done="Worked out by the ClearPath API for the codes and permits you set."
+      working="Working it out…"
+      done="Live from the ClearPath API"
     />
   );
 }
@@ -33,7 +33,8 @@ export function StatusLine({
 }) {
   const line = useRef<HTMLParagraphElement>(null);
   const { declaration } = useDemo();
-  if (live.status === "sample" || live.status === "incomplete") return null;
+  // Say nothing once it worked: only while working, or after a failure.
+  if (live.status === "sample" || live.status === "incomplete" || live.status === "live") return null;
   const failed = live.status === "error";
 
   function tryAgain() {
@@ -49,7 +50,7 @@ export function StatusLine({
         {failed ? (
           <>
             <span className="font-medium text-ink">{live.error}</span>{" "}
-            {declaration.kind === "sample" ? "Showing the sample results instead." : "Your declaration is kept in this tab."}
+            {declaration.kind === "sample" ? "Showing sample results." : "Your work is kept."}
           </>
         ) : null}
       </span>

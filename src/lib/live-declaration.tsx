@@ -10,6 +10,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { boeRequest, fetchBoe, uploadedRequest, type LiveBoe } from "./api/boe";
+import { appMode } from "./app-mode";
 import { apiBase } from "./api/client";
 import { allHsConfirmed, lineKey } from "./declaration";
 import { useDemo } from "./demo-store";
@@ -43,9 +44,10 @@ function ruleIds(boe: LiveBoe): string[] {
 }
 
 export function LiveDeclarationProvider({ children }: { children: ReactNode }) {
-  const { hsPick, permitAction, declaration, recheckMarks } = useDemo();
+  const { hsPick, permitAction, declaration, recheckMarks, done } = useDemo();
   const uploaded = declaration.kind === "upload";
-  const base = apiBase();
+  // Nothing started yet: the sample is not on screen, so do not ask the API about it.
+  const base = appMode(declaration, done) === "empty" ? undefined : apiBase();
   const { status: suggesting, suggestions } = useLiveSuggestions();
   // A line the agent has not confirmed goes at its top suggestion, so wait for those first.
   const waiting = suggesting === "loading" && !allHsConfirmed(hsPick, declaration.classifications);

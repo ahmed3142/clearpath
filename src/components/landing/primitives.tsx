@@ -7,7 +7,29 @@ export function Container({ children, className }: { children: ReactNode; classN
   return <div className={cx("mx-auto w-full max-w-[1376px] px-5 md:px-8 lg:px-12", className)}>{children}</div>;
 }
 
-/** Section heading plus an optional lead. More space above (section padding) than below (mt-10/12). */
+/**
+ * One landing band: a hairline on top and the same vertical rhythm for every section
+ * (64px on phones, 96px from md), so the page reads as bands of one form.
+ */
+export function Section({
+  id,
+  labelledBy,
+  children,
+  className,
+}: {
+  id?: string;
+  labelledBy: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section id={id} aria-labelledby={labelledBy} className={cx("scroll-mt-14 border-t border-rule py-16 md:py-24", className)}>
+      <Container>{children}</Container>
+    </section>
+  );
+}
+
+/** Section header: a display headline and at most one short line under it. */
 export function SectionHeading({
   id,
   title,
@@ -20,27 +42,27 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cx("max-w-[64ch]", className)}>
-      <h2
-        id={id}
-        className="text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-ink [font-stretch:116%] md:text-[40px]"
-      >
+    <div className={className}>
+      <h2 id={id} className="display max-w-[24ch] text-4xl leading-[1.08] text-ink md:text-5xl">
         {title}
       </h2>
-      {lead ? <p className="mt-4 text-base text-ink-2 md:text-lg">{lead}</p> : null}
+      {lead ? <p className="mt-4 max-w-[56ch] text-lg text-ink-2">{lead}</p> : null}
     </div>
   );
 }
 
+/** Space between a section header and its visual. */
+export const BODY_GAP = "mt-10 md:mt-14";
+
 /**
  * Superscript link to one or more numbered sources in the footer. Several read "4,5", never
- * "45". At least 11px, with a 24px hit area drawn by a pseudo-element so the line spacing
+ * "45". Set in text-xs, with a 24px hit area drawn by a pseudo-element so the line spacing
  * does not change.
  */
 export function Cite({ id }: { id: string | readonly string[] }) {
   const numbers = (typeof id === "string" ? [id] : id).map((x) => sourceNumber(x));
   return (
-    <sup className="text-[max(11px,0.7em)] leading-none font-medium">
+    <sup className="text-xs leading-none font-medium">
       {numbers.map((n, i) => (
         <Fragment key={n}>
           {i > 0 ? <span className="text-ink-2">,</span> : null}
@@ -55,12 +77,4 @@ export function Cite({ id }: { id: string | readonly string[] }) {
       ))}
     </sup>
   );
-}
-
-/**
- * Opens a landing section with a form rule across the content width, so consecutive
- * sections on the paper ground read as bands of one form instead of separate slides.
- */
-export function FormRule({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("border-t border-rule pt-16 md:pt-20", className)}>{children}</div>;
 }

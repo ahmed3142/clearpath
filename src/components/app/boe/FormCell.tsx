@@ -48,6 +48,11 @@ export function FormCell({ box, label, printed = true, na, id, className, note, 
   );
 }
 
+/** The sample's names carry a "(sample)" or "(fictional)" marker; the header says once that it is sample data. */
+export function unmarked(value: string): string {
+  return value.replace(/\s*\((?:sample|fictional)[^)]*\)/g, "").replace(/\bSample (?=Commercial Bank)/g, "");
+}
+
 /** Sub-fields printed inside a box (BIN:, LC No, Marks and numbers…). Blank ones keep their label, as on paper. */
 export function Parts({ parts }: { parts: NonNullable<SadField["parts"]> }) {
   if (parts.length === 0) return null;
@@ -57,7 +62,7 @@ export function Parts({ parts }: { parts: NonNullable<SadField["parts"]> }) {
         <div key={p.label} className="contents">
           <dt className="font-normal text-ink-2">{p.label.replace(/:$/, "")}</dt>
           <dd className="min-w-0 font-medium break-words text-ink">
-            {p.value || <span className="sr-only">blank</span>}
+            {unmarked(p.value) || <span className="sr-only">blank</span>}
           </dd>
         </div>
       ))}
@@ -103,7 +108,7 @@ export function FieldCell({
     >
       {hasBody ? (
         <>
-          {showValue ? <span className="block">{f.value}</span> : null}
+          {showValue ? <span className="block">{unmarked(f.value)}</span> : null}
           <Parts parts={shownParts} />
           {children}
         </>

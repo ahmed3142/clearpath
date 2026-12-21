@@ -5,10 +5,11 @@ import { ArrowRight, FileCheck, FileText } from "lucide-react";
 import { BoxTag } from "@/components/sad/BoxTag";
 import { Button } from "@/components/ui/Button";
 import { useDemo } from "@/lib/demo-store";
-import { consignment } from "@/lib/sample-data";
 import { stepBySlug } from "@/lib/steps";
 import { ExplainNote, SampleName } from "@/components/app/queue/text";
+import { STEP_BAR } from "@/components/app/step-bar";
 import { DOCUMENTS, PAGE_MS, PAGES, type DocId, type DocSlot } from "./documents";
+import { FORWARD } from "@/components/motion/PageTransition";
 
 type Phase = "reading" | "read";
 
@@ -33,7 +34,7 @@ const extract = stepBySlug("extract");
  * The sample consignment's four documents being read, then what each one gives. Shown once the
  * agent has chosen the sample; everything in it comes from src/lib/sample-data.ts.
  */
-export function SampleDocuments({ onStop, onOwn }: { onStop(): void; onOwn(): void }) {
+export function SampleDocuments({ onStop, onOwn }: { onStop?(): void; onOwn(): void }) {
   const { done, markDone, explain } = useDemo();
   const [phase, setPhase] = useState<Phase>(done.upload ? "read" : "reading");
   // Pages finished so far. -1 is a one-frame "everything queued" state, so the first
@@ -79,7 +80,7 @@ export function SampleDocuments({ onStop, onOwn }: { onStop(): void; onOwn(): vo
     const onClick = (e: MouseEvent) => {
       const button = e.target instanceof Element ? e.target.closest("button") : null;
       if (button?.textContent?.includes("Reset demo")) {
-        onStop();
+        onStop?.();
       }
     };
     document.addEventListener("click", onClick, true);
@@ -104,100 +105,90 @@ export function SampleDocuments({ onStop, onOwn }: { onStop(): void; onOwn(): vo
   const currentDoc = current ? DOCUMENTS.find((d) => d.id === current.doc) : undefined;
 
   const status = allRead
-    ? `${DOCUMENTS.length} documents read, ${TOTAL_PAGES} pages. The general boxes of the Bill of Entry draft are filled.`
+    ? `${DOCUMENTS.length} documents · ${TOTAL_PAGES} pages read`
     : current && currentDoc
       ? `Reading ${inSentence(currentDoc.name)}, page ${current.page} of ${currentDoc.pages}`
       : "Starting";
   // Screen readers hear the start and the end only, not every page.
-  const spoken = allRead ? status : `Reading ${DOCUMENTS.length} documents, ${TOTAL_PAGES} pages`;
+  const spoken = allRead
+    ? `${status}. The general boxes of the Bill of Entry draft are filled.`
+    : `Reading ${DOCUMENTS.length} documents, ${TOTAL_PAGES} pages`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <p className="max-w-[68ch] text-ink-2">
-        The four shipping documents for the sample consignment, {consignment.id}. They are fictional and were read
-        beforehand. They fill the general boxes of the Bill of Entry: exporter, importer, invoice value, packages, B/L
-        and L/C.
-      </p>
-
+    <>
       {explain ? (
         <ExplainNote title="What a Bill of Entry box is">
           <p>
-            The Bill of Entry is the import declaration you file in ASYCUDA World. It follows the numbered boxes of the
-            SAD form. A small tag such as <BoxTag n={22} /> next to a value is the box it goes into.
+            These shipping documents fill the general boxes of the Bill of Entry, the import declaration you file in
+            ASYCUDA World. A tag such as <BoxTag n={22} /> next to a value is the SAD box it goes into.
           </p>
         </ExplainNote>
       ) : null}
 
-      <ul className="grid gap-2 sm:grid-cols-2 sm:gap-3">
+      <ul className="border-t border-rule">
         {DOCUMENTS.map((d) => {
           const s = slotState(d);
           const progress = s.kind === "reading" ? s.page / d.pages : 0;
           return (
             <li
               key={d.id}
-              className="flex flex-col rounded-card border border-rule bg-card p-3 sm:min-h-[196px] sm:p-4"
+              className="grid gap-x-6 gap-y-3 border-b border-rule py-4 last:border-b-0 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]"
             >
-              <div className="flex items-start gap-3">
+              <div className="flex min-w-0 items-start gap-3">
                 {s.kind === "read" ? (
                   <FileCheck className="mt-0.5 size-4 shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
                 ) : (
                   <FileText className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-[15px] leading-snug font-medium text-ink">{d.name}</h2>
-                  <p className="truncate text-xs text-ink-2">{d.file}</p>
+                  <h2 className="text-base leading-snug font-medium text-ink">{d.name}</h2>
+                  <p className="truncate text-xs text-ink-2 tabular-nums">
+                    {s.kind === "queued"
+                      ? "Waiting"
+                      : s.kind === "reading"
+                        ? `Page ${s.page} of ${d.pages}`
+                        : `${d.pages} ${d.pages === 1 ? "page" : "pages"}`}
+                  </p>
                 </div>
-                <p className="shrink-0 pt-0.5 text-xs whitespace-nowrap text-ink-2">
-                  {s.kind === "queued"
-                    ? "Waiting"
-                    : s.kind === "reading"
-                      ? `Page ${s.page} of ${d.pages}`
-                      : `Read · ${d.pages} ${d.pages === 1 ? "page" : "pages"}`}
-                </p>
               </div>
 
-              {s.kind === "queued" || s.kind === "reading" ? (
-                <div className="mt-auto pt-6">
+              <div className="@container flex min-h-10 min-w-0 flex-col justify-center gap-2 pl-7 sm:pl-0">
+                {s.kind === "read" ? (
+                  <>
+                    <ul className="grid gap-x-6 gap-y-2 @xl:grid-cols-3">
+                      {d.found.map((f) => (
+                        <li key={f.box} className="flex animate-box-in items-start gap-2">
+                          <BoxTag n={f.box} className="mt-px" />
+                          <span className="min-w-0">
+                            <span className="block text-base leading-snug font-medium text-ink">
+                              <SampleName value={f.value} />
+                            </span>
+                            {f.sub ? <span className="block text-xs text-ink-2">{f.sub}</span> : null}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {d.note ? <p className="text-xs text-ink-2 tabular-nums">{d.note}</p> : null}
+                  </>
+                ) : (
                   <div className="h-1 overflow-hidden rounded-full bg-raised" aria-hidden="true">
                     <div
                       className="h-full rounded-full bg-form transition-[width] ease-form"
                       style={{ width: `${progress * 100}%`, transitionDuration: `${PAGE_MS}ms` }}
                     />
                   </div>
-                </div>
-              ) : null}
-
-              {s.kind === "read" ? (
-                <div className="mt-3 flex flex-1 flex-col gap-2.5">
-                  <ul className="flex flex-col gap-2">
-                    {d.found.map((f) => (
-                      <li key={f.box} className="flex animate-box-in items-start gap-2">
-                        <BoxTag n={f.box} className="mt-px" />
-                        <span className="min-w-0">
-                          <span className="block text-sm leading-snug font-medium text-ink">
-                            <SampleName value={f.value} />
-                          </span>
-                          {f.sub ? <span className="block text-xs text-ink-2">{f.sub}</span> : null}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  {d.note ? <p className="text-xs text-ink-2">{d.note}</p> : null}
-                </div>
-              ) : null}
-
-              {explain ? (
-                <p className="mt-3 border-t border-rule pt-2.5 text-xs text-ink-2">{d.explain}</p>
-              ) : null}
+                )}
+                {explain ? <p className="text-xs text-ink-2">{d.explain}</p> : null}
+              </div>
             </li>
           );
         })}
       </ul>
 
-      <div ref={actionsRef} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-5">
+      <div ref={actionsRef} className={STEP_BAR}>
         {allRead ? (
-          <Button href={extract.href}>
-            Continue to extraction
+          <Button href={extract.href} transitionTypes={FORWARD}>
+            Continue
             <ArrowRight aria-hidden="true" />
           </Button>
         ) : (
@@ -205,7 +196,7 @@ export function SampleDocuments({ onStop, onOwn }: { onStop(): void; onOwn(): vo
             Skip
           </Button>
         )}
-        <p className="min-w-0 flex-1 basis-[28ch] text-sm text-ink-2" aria-hidden="true">
+        <p className="min-w-0 flex-1 basis-[20ch] text-sm text-ink-2 tabular-nums" aria-hidden="true">
           {status}
         </p>
         <p className="sr-only" aria-live="polite">
@@ -213,10 +204,10 @@ export function SampleDocuments({ onStop, onOwn }: { onStop(): void; onOwn(): vo
         </p>
         {allRead ? (
           <Button variant="quiet" onClick={onOwn}>
-            Upload your own invoice instead
+            Upload own invoice
           </Button>
         ) : null}
       </div>
-    </div>
+    </>
   );
 }

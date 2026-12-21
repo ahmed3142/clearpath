@@ -2,6 +2,7 @@
 
 import { useDemo } from "@/lib/demo-store";
 import { consignment, lineItems } from "@/lib/sample-data";
+import { withoutSampleMark } from "./queue/text";
 
 /** One line above the steps: which declaration this is. Empty until there is one. */
 export function DeclarationLine() {
@@ -15,7 +16,8 @@ export function DeclarationLine() {
       {declaration.kind === "sample" ? (
         <>
           {" "}
-          · {consignment.importer.name} · {lineItems.length} lines · {consignment.transport.vessel}
+          · {withoutSampleMark(consignment.importer.name)} · {lineItems.length} lines ·{" "}
+          {withoutSampleMark(consignment.transport.vessel)}
         </>
       ) : (
         [importerName.trim(), `${count} ${count === 1 ? "line" : "lines"}`, vessel.trim()]

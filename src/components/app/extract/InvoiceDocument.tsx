@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { consignment, lineItems } from "@/lib/sample-data";
 import { cx } from "@/lib/cx";
 import { shortDate, withoutSampleMark } from "@/components/app/queue/text";
+import { bankName } from "@/components/app/upload/documents";
 import { usdInWords } from "./amount-words";
 
 // The supplier's commercial invoice, drawn in HTML/CSS on an A4 sheet. Sizes are in cqw
@@ -90,7 +91,7 @@ export function InvoiceDocument({ selected, hovered, onSelect, onHover }: Invoic
             <Label>ISSUING BANK</Label>
           </dt>
           <dd>
-            {caps(lc.bankName)}, {lc.branch.toUpperCase()}
+            {bankName(lc.bankName).toUpperCase()}, {lc.branch.toUpperCase()}
           </dd>
           <dt>
             <Label>TERMS</Label>
@@ -270,4 +271,4 @@ export function InvoiceDocument({ selected, hovered, onSelect, onHover }: Invoic
 }
 
 /** Invoice particulars for the caption above the sheet. */
-export const invoiceCaption = `Commercial invoice ${invoice.number} · ${shortDate(invoice.date)} · page 1 of ${invoice.pages}`;
+export const invoiceCaption = `Invoice ${invoice.number} · ${shortDate(invoice.date)}${invoice.pages > 1 ? ` · page 1 of ${invoice.pages}` : ""}`;

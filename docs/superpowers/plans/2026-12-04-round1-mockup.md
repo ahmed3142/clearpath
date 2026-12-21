@@ -21,7 +21,7 @@
 - Signature detail: `BoxTag` (the SAD box number, e.g. `33`) appears on every value that lands in the declaration, and nowhere else.
 - Motion: one easing `cubic-bezier(0.22, 1, 0.36, 1)`; 120–180ms feedback, 300–500ms entrances; two authored moments only (landing hero box-fill sequence; app Box 33 stamp on HS confirm). Respect `prefers-reduced-motion` (show end state).
 - Icons: lucide-react only, 16/18px, stroke 1.5, colored by text role. No emoji.
-- Copy: plain, specific, no exclamation marks, no hype words ("seamless", "unlock", "AI-powered" everywhere), no trailing periods on labels/buttons. Credits "Team TI_TS" only.
+- Copy: plain, specific, no exclamation marks, no hype words ("seamless", "unlock", "AI-powered" everywhere), no trailing periods on labels/buttons. Credits "Team TI_TO" only.
 - Accessibility: WCAG 2.2 AA contrast, visible focus ring (form green, 2px, offset 2px), skip link, semantic tables with `<th scope>`, labels on icon buttons, keyboard-operable steps. Themed `::selection`, caret, scrollbars, link underline offset.
 - Responsive: 390px mobile through 1600px desktop; the app's three-column declaration layout collapses to steps-top, content, rail-as-drawer on mobile; no horizontal page scroll (wide tables scroll inside their own container).
 - Bangla: navigation labels and SAD box names carry a Bangla secondary label where it helps (`lang="bn"`).
@@ -44,7 +44,7 @@
 - Create: `src/lib/sample-data.ts` (copy of the verified consignment module), `src/lib/format.ts`, `src/lib/demo-store.tsx`, `src/lib/steps.ts`
 - Create: `src/components/sad/BoxTag.tsx`, `src/components/sad/SadCell.tsx`, `src/components/sad/Stamp.tsx`, `src/components/ui/Button.tsx`, `src/components/ui/SampleNote.tsx`, `src/components/brand/Wordmark.tsx`
 - Create: `src/app/app/layout.tsx` (app shell), `src/app/app/declaration/layout.tsx` (stepper + content + DeclarationRail), `src/components/app/DeclarationRail.tsx`, `src/components/app/StepNav.tsx`, placeholder `page.tsx` for `/`, `/app`, and the six steps.
-- Create: `LICENSE` (MIT, "Team TI_TS"), `.gitignore` (Next defaults + `.env*`, `.impeccable/review/`).
+- Create: `LICENSE` (MIT, "Team TI_TO"), `.gitignore` (Next defaults + `.env*`, `.impeccable/review/`).
 
 **Interfaces (Produces):**
 - `format.ts`: `bdt(n: number): string` → "৳ 12,34,567" (en-IN grouping, no decimals); `usd(n: number): string` → "US$ 22,200.00"; `pct(n: number): string` → "64.25%"; `kg(n: number): string`.
@@ -71,7 +71,7 @@
 - [ ] How it works: the six real steps in sequence (numbering allowed: it is a sequence), each with a small true UI fragment from the sample data, not icon cards.
 - [ ] Where free tools stop: honest comparison table (DutyBD, dutycalculatorbd, NBR duty calculator vs ClearPath): duty from a known HS code (all yes) · HS code from invoice text · Bill of Entry draft · BSW permit check · validation before filing.
 - [ ] Built for both: C&F agents and importers, concrete workflows side by side.
-- [ ] Pricing tiers exactly from PRODUCT.md; SDG 9.4 primary with measurable indicators, 8.2 and 16.6 supporting; status line "Round 1 prototype. The working engine is built Dec 11–20, 2026."; footer "Team TI_TS · Aethermind 2026" with sources.
+- [ ] Pricing tiers exactly from PRODUCT.md; SDG 9.4 primary with measurable indicators, 8.2 and 16.6 supporting; status line "Round 1 prototype. The working engine is built Dec 11–20, 2026."; footer "Team TI_TO · Aethermind 2026" with sources.
 - [ ] Verify build; commit `feat: landing page`.
 
 ### Task 3: Declarations queue + Upload + Extract

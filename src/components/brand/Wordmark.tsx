@@ -11,19 +11,35 @@ function Mark() {
   );
 }
 
-/** ClearPath wordmark: a SAD cell with its box tag, then the name in wide Anek. */
-export function Wordmark({ href = "/", className }: { href?: string | null; className?: string }) {
+/**
+ * ClearPath wordmark: a SAD cell with its box tag, then the name in wide Anek.
+ * `compact` shows only the mark on phones, where the app header needs the room for its controls.
+ */
+export function Wordmark({
+  href = "/",
+  compact = false,
+  className,
+}: {
+  href?: string | null;
+  compact?: boolean;
+  className?: string;
+}) {
   const content = (
     <>
       <span className="text-form">
         <Mark />
       </span>
-      <span className="text-[17px] leading-none font-semibold tracking-[-0.01em] text-ink [font-stretch:118%]">
+      <span
+        className={cx(
+          "text-[17px] leading-none font-semibold tracking-[-0.01em] text-ink [font-stretch:118%]",
+          compact && "max-sm:hidden",
+        )}
+      >
         ClearPath
       </span>
     </>
   );
-  const classes = cx("inline-flex min-h-11 items-center gap-2 rounded-control", className);
+  const classes = cx("inline-flex min-h-11 items-center gap-2 rounded-control", compact && "max-sm:min-w-11", className);
   if (href === null) return <span className={classes}>{content}</span>;
   return (
     <Link href={href} className={classes} aria-label="ClearPath home">

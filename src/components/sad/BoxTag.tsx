@@ -23,7 +23,7 @@ export function BoxTag({ n, bn, className }: BoxTagProps) {
       <span className="sr-only">Box </span>
       <span>{n}</span>
       {bn ? (
-        <span lang="bn" className="font-normal text-ink-2">
+        <span lang="bn" className="bn font-normal text-ink-2">
           {bn}
         </span>
       ) : null}

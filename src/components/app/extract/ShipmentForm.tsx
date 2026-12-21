@@ -14,7 +14,8 @@ import {
   type Details,
 } from "@/lib/shipment-details";
 import { detailId } from "@/lib/uploaded";
-import { FieldNote, INPUT, INPUT_HEIGHT } from "./ValueField";
+import { Explain } from "@/components/app/Explain";
+import { FieldNote, INPUT, INPUT_HEIGHT, Needed } from "./ValueField";
 
 export const MORE_BOXES_ID = "f-more-boxes";
 
@@ -27,10 +28,47 @@ const WIDE: ReadonlySet<DetailKey> = new Set([
   "containers",
 ]);
 
+/** Shorter labels and hints for the form. The checks keep the full names in src/lib. */
+const LABELS: Partial<Record<DetailKey, string>> = {
+  exchangeRate: "Taka per US dollar",
+  exchangeRateDate: "Date",
+  exchangeRateSource: "Source",
+  rateIsCustoms: "Customs rate on the day of registration",
+  importerName: "Name",
+  importerBin: "BIN",
+  exporterName: "Name",
+  exporterCountry: "Country of export",
+  agentName: "Name",
+  agentAin: "AIN",
+  officeCode: "Office code",
+  transportMode: "Transport to Bangladesh",
+  blNumber: "B/L or AWB number",
+  packages: "Packages",
+  packageCode: "Kind of package",
+  lcNumber: "Number",
+  lcAmount: "Amount, USD",
+  lcDate: "Date",
+  importerAddress: "Importer",
+  exporterAddress: "Exporter",
+  agentAddress: "C&F agent",
+  vessel: "Vessel, voyage or flight",
+  grossKg: "B/L gross weight, kg",
+  cpc: "Procedure code (CPC)",
+};
+const HINTS: Partial<Record<DetailKey, string>> = {
+  officeCode: "3 digits, such as 301",
+  exporterCountry: "Two letters, such as CN",
+  flag: "Two letters",
+  containers: "Comma-separated",
+};
+/** Hints that only explain a term: shown while "Explain terms" is on. */
+const EXPLAIN_HINTS: ReadonlySet<DetailKey> = new Set(["exchangeRateSource", "agentAin", "agentReference", "portOfEntry", "cpc"]);
+
 type FieldProps = { name: DetailKey; details: Details; strict: boolean; onChange(key: DetailKey, value: string): void };
 
 function DetailInput({ name, details, strict, onChange }: FieldProps) {
-  const f = DETAIL_FIELDS[name];
+  const full = DETAIL_FIELDS[name];
+  const f = { ...full, label: LABELS[name] ?? full.label, hint: HINTS[name] ?? full.hint };
   const id = detailId(name);
   const notesId = useId();
   const [draft, setDraft] = useState<string>();
@@ -71,7 +109,7 @@ function DetailInput({ name, details, strict, onChange }: FieldProps) {
       <label htmlFor={id} className="flex min-h-[18px] flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-ink-2">
         {f.box ? <BoxTag n={f.box} /> : null}
         {f.label}
-        {problem?.kind === "missing" ? <span className="text-ink-3">needed</span> : null}
+        {problem?.kind === "missing" ? <Needed /> : null}
       </label>
       {f.options ? (
         <select {...shared} value={details[name]} onChange={(e) => commit(e.target.value)} onBlur={() => setVisited(true)}>
@@ -99,7 +137,15 @@ function DetailInput({ name, details, strict, onChange }: FieldProps) {
       )}
       <span id={notesId} className="flex flex-col gap-1 empty:hidden">
         {note ? <FieldNote>{note}</FieldNote> : null}
-        {f.hint ? <span className="text-xs leading-4 text-ink-2">{f.hint}</span> : null}
+        {f.hint ? (
+          EXPLAIN_HINTS.has(name) ? (
+            <Explain>
+              <span className="text-xs text-ink-2">{f.hint}</span>
+            </Explain>
+          ) : (
+            <span className="text-xs text-ink-2">{f.hint}</span>
+          )
+        ) : null}
       </span>
     </div>
   );
@@ -108,7 +154,7 @@ function DetailInput({ name, details, strict, onChange }: FieldProps) {
 function Group({ group, ...field }: { group: DetailGroup } & Omit<FieldProps, "name">) {
   return (
     <fieldset className="@container min-w-0 border-t border-rule pt-3">
-      <legend className="float-left mb-2 w-full text-sm font-medium text-ink">{group.title}</legend>
+      <legend className="float-left mb-3 w-full text-base font-medium text-ink">{group.title}</legend>
       <div className="clear-both grid items-start gap-x-4 gap-y-3 @md:grid-cols-2 @3xl:grid-cols-4">
         {group.keys.map((name) => (
           <DetailInput key={name} name={name} {...field} />
@@ -125,13 +171,16 @@ export function ShipmentForm(props: Omit<FieldProps, "name">) {
   const filled = optional.filter((k) => details[k].trim() !== "").length;
   return (
     <section aria-labelledby="shipment-title" className="flex flex-col gap-4">
-      <div>
-        <h2 id="shipment-title" className="text-lg display-soft">
-          Shipment details
-        </h2>
-        <p className="mt-1 max-w-[64ch] text-sm text-ink-2">
-          ClearPath does not read these, and the Bill of Entry needs them. Take them from the B/L, the L/C and your own
-          records.
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+        <div>
+          <h2 id="shipment-title" className="text-lg display-soft">
+            Shipment details
+          </h2>
+          <p className="mt-0.5 text-sm text-ink-2">From the B/L, L/C and your records</p>
+        </div>
+        <p aria-hidden="true" className="flex items-center gap-1.5 text-xs text-ink-2">
+          <Needed />
+          Needed
         </p>
       </div>
       {DETAIL_GROUPS.map((g) => (
@@ -144,9 +193,10 @@ export function ShipmentForm(props: Omit<FieldProps, "name">) {
             strokeWidth={1.5}
             aria-hidden="true"
           />
-          More boxes: L/C, addresses, vessel, manifest, containers
-          <span className="ml-auto text-xs font-normal text-ink-2">
-            Optional{filled > 0 ? `, ${filled} filled` : ". Left blank, they stay blank"}
+          More boxes
+          <span className="hidden font-normal text-ink-2 sm:inline">L/C, addresses, transport</span>
+          <span className="ml-auto text-xs font-normal text-ink-2 tabular-nums">
+            Optional{filled > 0 ? ` · ${filled} filled` : ""}
           </span>
         </summary>
         <div className="flex flex-col gap-4 pt-1 pb-4">

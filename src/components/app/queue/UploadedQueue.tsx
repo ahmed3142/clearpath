@@ -50,14 +50,14 @@ export function UploadedQueue({ declaration }: { declaration: UploadedDeclaratio
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-[28px] display sm:text-[36px]">
+        <h1 className="text-[32px] display sm:text-[40px]">
           Declarations{" "}
-          <span lang="bn" className="text-lg font-normal text-ink-2 [font-stretch:100%]">
+          <span lang="bn" className="bn text-base font-normal text-ink-3 [font-stretch:100%]">
             ঘোষণা
           </span>
         </h1>
         <p className="mt-1.5 max-w-[64ch] text-sm text-ink-2">
-          The invoice you uploaded. It is kept in this browser tab only, one declaration at a time.
+          Kept in this browser tab only
         </p>
       </div>
       <section aria-label={declaration.id} className="rounded-panel border border-rule bg-card p-4 sm:p-6">
