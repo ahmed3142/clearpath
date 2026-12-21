@@ -25,6 +25,8 @@ const bswSince = new Date(`${bswFacts.mandatoryFrom}T00:00:00Z`).toLocaleDateStr
 });
 
 const figure = "display text-4xl leading-none sm:text-5xl md:text-6xl";
+// The two timeline figures share one row, so on the narrowest phones (360px) they shrink a step.
+const rowFigure = "display text-[clamp(1.75rem,9vw,2.25rem)] leading-none sm:text-5xl md:text-6xl";
 
 function Fact({ value, children }: { value: ReactNode; children: ReactNode }) {
   return (
@@ -52,8 +54,8 @@ export function ClearanceTimeline() {
 
         <div aria-hidden="true" className="relative">
           <div className="flex items-end justify-between gap-4">
-            <p className={`${figure} whitespace-nowrap text-form-ink`}>{BEFORE_FILING} days</p>
-            <p className={`${figure} whitespace-nowrap text-right text-ink`}>{TOTAL_DAYS} days</p>
+            <p className={`${rowFigure} whitespace-nowrap text-form-ink`}>{BEFORE_FILING} days</p>
+            <p className={`${rowFigure} whitespace-nowrap text-right text-ink`}>{TOTAL_DAYS} days</p>
           </div>
 
           <div className="relative mt-5 h-10">

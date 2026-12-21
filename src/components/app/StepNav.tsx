@@ -60,13 +60,17 @@ export function StepNav() {
     h1.focus({ preventScroll: true });
   }, [pathname]);
 
-  // On the horizontal strip, keep the current step in view.
+  // On the horizontal strip (phones), keep the current step in view. It also reruns once the
+  // stored declaration arrives (`empty` flips): a reload first renders the steps without a
+  // current link, so measuring on the path change alone found nothing to scroll to.
   useEffect(() => {
     const list = listRef.current;
     const current = list?.querySelector<HTMLElement>('[aria-current="step"]');
     if (!list || !current || list.scrollWidth <= list.clientWidth) return;
-    list.scrollLeft = current.offsetLeft - list.clientWidth / 2 + current.clientWidth / 2;
-  }, [pathname]);
+    const l = list.getBoundingClientRect();
+    const c = current.getBoundingClientRect();
+    list.scrollLeft += c.left - l.left - (l.width - c.width) / 2;
+  }, [pathname, empty]);
 
   return (
     <nav aria-label="Declaration steps">
