@@ -1,11 +1,13 @@
 """ClearPath API."""
 
+import hmac
 import logging
+from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 
@@ -13,10 +15,13 @@ from app.boe.routes import router as boe_router
 from app.config import get_settings
 from app.duty.routes import router as duty_router
 from app.errors import InputError
+from app.extract.routes import ai_allowance
 from app.extract.routes import router as extract_router
 from app.hs.routes import get_suggester
 from app.hs.routes import router as hs_router
 from app.limits import BodyLimitMiddleware, RateLimitMiddleware
+from app.metrics import PATH as METRICS_PATH
+from app.metrics import Metrics, MetricsMiddleware
 from app.permits.routes import router as permits_router
 from app.permits.rules import get_rules
 from app.responses import ApiResponse, fail, ok
@@ -54,6 +59,9 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
         expose_headers=["Retry-After"],
     )
+    # Outermost, so it also times and counts what the limits refuse.
+    app.state.metrics = Metrics()
+    app.add_middleware(MetricsMiddleware, metrics=app.state.metrics)
 
     @app.exception_handler(RequestValidationError)
     def on_invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
@@ -87,6 +95,20 @@ def create_app() -> FastAPI:
     @app.get("/health")
     def health() -> ApiResponse[Health]:
         return ok(Health(status="ok", version=settings.version))
+
+    @app.get(METRICS_PATH, include_in_schema=False)
+    def metrics(request: Request) -> PlainTextResponse:
+        token = settings.metrics_token.get_secret_value() if settings.metrics_token else ""
+        if not token:
+            raise HTTPException(404, "Not Found")
+        given = request.headers.get("authorization", "")
+        if not hmac.compare_digest(given.encode(), f"Bearer {token}".encode()):
+            raise HTTPException(401, "A valid token is needed.", {"WWW-Authenticate": "Bearer"})
+        allowance = ai_allowance(settings)
+        text = app.state.metrics.render(
+            settings.version, allowance.used(datetime.now(UTC).date()), allowance.total
+        )
+        return PlainTextResponse(text, media_type="text/plain; version=0.0.4; charset=utf-8")
 
     return app
 
