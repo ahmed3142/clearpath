@@ -2,7 +2,7 @@
 
 An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and drafts the Bill of Entry: HS codes, a duty estimate and the Single Window permits the goods need, ready to key into ASYCUDA World.
 
-[Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](https://www.youtube.com/watch?v=Nkv7dcJVKDE) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk)
+[Live prototype](https://clearpath-bd.vercel.app) · [Video pitch](https://www.youtube.com/watch?v=Nkv7dcJVKDE) · [Pitch deck](https://drive.google.com/file/d/17kUBS5kPfuTA2uoa-Q1FDIX3quEtEDyu/view?usp=drivesdk) · [API docs (Swagger UI)](https://api-production-7cdcb901.up.railway.app/docs)
 
 > **Build phase, 11 to 20 Dec 2026.** The backend in [`backend/`](backend/README.md) reads an invoice, suggests HS codes, works out the taxes and permits, and drafts the Bill of Entry. The API has been online since 20 Dec, and every step of the live site uses it, for the sample consignment or an invoice you upload. The live site reads invoices with the offline reader until an AI reader is chosen. See [What's real and what's sample data](#whats-real-and-whats-sample-data).
 >
