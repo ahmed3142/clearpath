@@ -80,6 +80,7 @@ Use the team's own Railway account. Check which account is signed in before you 
 | `OPENAI_API_KEY` | none | OpenAI's key. Secret. No `CLEARPATH_` in front |
 | `CLEARPATH_CLAUDE_MODEL`, `CLEARPATH_OPENAI_MODEL` | `claude-sonnet-5-5`, `gpt-6.2-sol` | The model each reader asks for |
 | `CLEARPATH_READER_TIMEOUT` | `60` | Seconds to wait for the AI reader |
+| `CLEARPATH_METRICS_TOKEN` | none | Turns on `GET /metrics`, in the Prometheus format, for anyone who sends `Authorization: Bearer <token>`. Secret. Not set: no `/metrics` |
 | `CLEARPATH_REQUESTS_PER_MINUTE` | `120` | For each address, all requests except the next row and `/health` |
 | `CLEARPATH_EXTRACTS_PER_MINUTE` | `10` | For each address, documents read (`POST /v1/extract`) |
 | `CLEARPATH_MAX_UPLOAD_MB` | `12` | Largest `/v1/extract` request, so a 10 MB file fits with its form data |

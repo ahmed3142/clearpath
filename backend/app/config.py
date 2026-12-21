@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # The largest request body: a whole document, and everything else.
     max_upload_mb: Limit = 12
     max_body_kb: Limit = 512
+    # The token GET /metrics asks for, as "Authorization: Bearer <token>". Not set: no /metrics.
+    metrics_token: SecretStr | None = None
 
     @property
     def origins(self) -> list[str]:

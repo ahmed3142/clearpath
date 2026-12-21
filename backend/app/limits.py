@@ -91,6 +91,10 @@ class DailyAllowance:
         self._used = 0
         self._by_client: OrderedDict[str, int] = OrderedDict()
 
+    def used(self, day: date) -> int:
+        """AI reads counted on that day."""
+        return self._used if day == self._day else 0
+
     def take(self, client: str, day: date) -> str | None:
         """Count one AI read and return None, or say why there is none left today."""
         if day != self._day:

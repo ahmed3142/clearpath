@@ -128,4 +128,10 @@ async def extract_invoice(
             content = await file.read(MAX_BYTES + 1)  # enough to tell that it is too large
             document = await gates.run(open_document, content, filename)
         reader = allowed_reader(get_settings(), request)
-        return ok(await gates.run(read_document, document, reader, backup=LocalReader()))
+        extraction = await gates.run(read_document, document, reader, backup=LocalReader())
+    metrics = getattr(request.app.state, "metrics", None)
+    if metrics is not None:
+        fell_back = any(issue.code == "backup-reader" for issue in extraction.issues)
+        reason = "daily_limit" if isinstance(reader, UsedUp) else "error"
+        metrics.record_read(extraction.reader, reason if fell_back else None)
+    return ok(extraction)
