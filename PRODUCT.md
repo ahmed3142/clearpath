@@ -45,7 +45,7 @@ The only declaration co-pilot built for Bangladesh's NBR operative tariff, the S
 ## Brand Commitments
 
 - Name: ClearPath (team confirmed for Round 1).
-- Team: shown as "Team TI_TS" only, no member names.
+- Team: shown as "Team TI_TO" only, no member names.
 - Competition: Aethermind 2026, track 2.5 Industry & Enterprise Automation; primary SDG target 9.4, secondary 8.2, bonus 16.6.
 - AI-made images/video must carry a visible label (rule 7.2).
 

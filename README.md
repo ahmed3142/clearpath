@@ -8,7 +8,7 @@ An AI customs-clearance co-pilot for Bangladesh. It reads a shipping invoice and
 >
 > **Joining the build?** Start with [Set up the whole project](#set-up-the-whole-project), then [What's left, and how to do it](#whats-left-and-how-to-do-it).
 
-Built by Team TI_TS for Aethermind 2026 (BRAC University Computer Club), track 2.5 Industry & Enterprise Automation.
+Built by Team TI_TO for Aethermind 2026 (BRAC University Computer Club), track 2.5 Industry & Enterprise Automation.
 
 ## The problem
 
@@ -635,7 +635,7 @@ Free tools compared on the landing page:
 
 ## Team
 
-Team TI_TS
+Team TI_TO
 
 ## Competition
 
